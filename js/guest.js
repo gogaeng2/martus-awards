@@ -1,12 +1,16 @@
 // 참석자 휴대폰: 시상식장(#hall) 화면. 사회자가 단계를 넘기면 자동으로 바뀝니다.
 import { db, ensureAnon, doc, getDoc, setDoc, onSnapshot, serverTimestamp, stateRef } from './fb.js';
 import {
-  AWARDS_PART1, AWARDS_PART2, TITLE_PHOTOS, TITLE_MAX, DEFAULT_STATE, stageOf, winnersOf, esc
+  AWARDS_PART1, AWARDS_PART2, TITLE_PHOTOS, TITLE_MAX, NICK_MAX, DEFAULT_STATE, stageOf, winnersOf, esc
 } from './content.js';
 
 const root = document.getElementById('live');
 let state = null, uid = null, started = false, lastKey = '';
 const mine = { title: {}, titleVote: {}, vote: {} };   // 내 제출/투표 캐시 (문서 id → 값|null)
+const NICK_KEY = 'martus-nick';
+const getNick = () => { try { return localStorage.getItem(NICK_KEY) || ''; } catch { return ''; } };
+const saveNick = v => { try { localStorage.setItem(NICK_KEY, v); } catch {} };
+const by = name => name ? `<span class="lv-name">${esc(name)}</span>` : '';
 
 function start() {
   if (started || !root) return;
@@ -63,6 +67,7 @@ function render() {
   if (key === lastKey) return;
   lastKey = key;
   const draft = root.querySelector('#titleInput')?.value;   // 입력 중이던 글 보존
+  const nickDraft = root.querySelector('#nickInput')?.value;
   const s = stageOf(state.stage);
   let html = '';
 
@@ -105,6 +110,8 @@ function render() {
   root.innerHTML = html;
   const input = root.querySelector('#titleInput');
   if (input && draft != null) input.value = draft;
+  const nickIn = root.querySelector('#nickInput');
+  if (nickIn && nickDraft != null) nickIn.value = nickDraft;
   bind();
 }
 
@@ -119,7 +126,10 @@ function renderTitle() {
     const my = mine.title[id];
     return card('Intermission', `${img}
       <form class="lv-form" id="titleForm">
-        <label for="titleInput" class="lv-sub">이 사진에 어울리는 제목을 지어 주세요</label>
+        <label for="nickInput" class="lv-label">닉네임</label>
+        <input id="nickInput" class="lv-input" maxlength="${NICK_MAX}" placeholder="스크린에 함께 보여요 (최대 ${NICK_MAX}자)" value="${esc(my?.name || getNick())}" required autocomplete="nickname">
+        <label for="titleInput" class="lv-label">제목</label>
+        <p class="lv-sub" style="margin-top:-6px">이 사진에 어울리는 제목을 지어 주세요</p>
         <textarea id="titleInput" maxlength="${TITLE_MAX}" rows="2" placeholder="최대 ${TITLE_MAX}자" required>${my ? esc(my.text) : ''}</textarea>
         <button class="lv-btn" type="submit">${my ? '제목 수정하기' : '제목 등록하기'}</button>
         ${my ? `<p class="lv-ok">등록했어요! 스크린에서 확인해 보세요.</p>` : ''}
@@ -132,12 +142,12 @@ function renderTitle() {
     return card('Intermission', `${img}<p class="lv-sub">베스트 제목에 투표해 주세요. 다시 누르면 바꿀 수 있어요.</p>
       <div class="lv-choices">${fin.map((f, i) => `
         <button class="lv-choice ${myv && myv.choice === i ? 'is-on' : ''}" data-tvote="${i}" type="button">
-          <span class="lv-key">${i + 1}</span><span>${esc(f.text)}</span></button>`).join('')}</div>`, head);
+          <span class="lv-key">${i + 1}</span><span>${esc(f.text)}${by(f.name)}</span></button>`).join('')}</div>`, head);
   }
   if (state.titlePhase === 'result' && res) {
     const w = res.winners || [];
     return card('Intermission', `${img}<p class="lv-sub">베스트 제목</p>
-      ${w.map(i => `<p class="lv-big lv-gold">“ ${esc(fin[i]?.text)} ”</p>`).join('') || '<p class="lv-big">투표가 없었어요</p>'}`, head);
+      ${w.map(i => `<p class="lv-big lv-gold">“ ${esc(fin[i]?.text)} ”${by(fin[i]?.name)}</p>`).join('') || '<p class="lv-big">투표가 없었어요</p>'}`, head);
   }
   return card('Intermission', `${img}${live}<p class="lv-big">잠시만 기다려 주세요</p><p class="lv-sub">곧 베스트 제목 투표가 열려요.</p>`, head);
 }
@@ -173,12 +183,15 @@ function bind() {
   if (form) form.addEventListener('submit', async e => {
     e.preventDefault();
     const text = root.querySelector('#titleInput').value.trim().slice(0, TITLE_MAX);
+    const name = root.querySelector('#nickInput').value.trim().slice(0, NICK_MAX);
+    if (!name) { toast('닉네임을 적어 주세요'); root.querySelector('#nickInput').focus(); return; }
     if (!text) return;
+    saveNick(name);
     const btn = form.querySelector('button'); btn.disabled = true;
     const r = state.titleRound, id = r + '_' + uid;
     try {
-      await setDoc(doc(db, 'titles', id), { round: r, uid, text, at: serverTimestamp() });
-      mine.title[id] = { text };
+      await setDoc(doc(db, 'titles', id), { round: r, uid, name, text, at: serverTimestamp() });
+      mine.title[id] = { text, name };
       root.querySelector('#titleInput').value = text;
       lastKey = ''; render(); toast('제목을 등록했어요');
     } catch { btn.disabled = false; toast('지금은 제목을 받을 수 없어요'); }

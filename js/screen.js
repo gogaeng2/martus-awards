@@ -127,7 +127,7 @@ function drawTitle() {
     right = `<div class="title-side"><span class="live">${res ? '결과 발표' : '베스트 제목 투표 중'}</span>
       <h1 class="h1">${res ? '베스트 제목' : '가장 웃긴 제목에 투표!'}</h1>
       <div class="finals ${res ? 'revealed' : ''}">${fin.map((f, i) => `
-        <div class="fin ${res && res.winners.includes(i) ? 'win' : ''}"><span class="n">${i + 1}</span><span>${esc(f.text)}</span>
+        <div class="fin ${res && res.winners.includes(i) ? 'win' : ''}"><span class="n">${i + 1}</span><span>${esc(f.text)}${f.name ? `<small class="by">${esc(f.name)}</small>` : ''}</span>
         <span class="c">${res ? res.counts[i] + '표' : ''}</span></div>`).join('')}</div>
       ${res ? '' : '<p class="sub">총 <b style="color:var(--gold)" id="tvcount">0</b>표</p>'}</div>`;
   }
@@ -153,8 +153,15 @@ function updateWall() {
   for (const [id, node] of wall.seen) if (!ids.has(id)) { node.remove(); wall.seen.delete(id); }
   for (const t of sorted) {
     const node = wall.seen.get(t.id);
-    if (!node) { const n = document.createElement('div'); n.className = 'tw typing'; wall.seen.set(t.id, n); wall.queue.push([n, t.text]); }
-    else if (!node.classList.contains('typing') && node.textContent !== t.text) node.textContent = t.text;
+    if (!node) {
+      const n = document.createElement('div'); n.className = 'tw typing';
+      n.innerHTML = '<span class="tx"></span><span class="nm"></span>';
+      wall.seen.set(t.id, n); wall.queue.push([n, t.text, t.name || '']);
+    } else if (!node.classList.contains('typing')) {
+      const tx = node.querySelector('.tx'), nm = node.querySelector('.nm');
+      if (tx.textContent !== t.text) tx.textContent = t.text;
+      if (nm.textContent !== (t.name || '')) nm.textContent = t.name || '';
+    }
   }
   if (!wall.busy) typeNext(el);
 }
@@ -163,14 +170,15 @@ function typeNext(el) {
   const job = wall.queue.shift();
   if (!job || !el.isConnected) { wall.busy = false; return; }
   wall.busy = true;
-  const [node, text] = job;
+  const [node, text, name] = job;
+  const tx = node.querySelector('.tx');
   el.prepend(node);
   while (el.children.length > 40) el.lastElementChild.remove();
   const chars = [...text]; let i = 0;
   const speed = wall.queue.length > 4 ? 18 : 60;
   const tick = setInterval(() => {
-    node.textContent = chars.slice(0, ++i).join('');
-    if (i >= chars.length) { clearInterval(tick); node.classList.remove('typing'); setTimeout(() => typeNext(el), wall.queue.length ? 120 : 300); }
+    tx.textContent = chars.slice(0, ++i).join('');
+    if (i >= chars.length) { clearInterval(tick); node.classList.remove('typing'); node.querySelector('.nm').textContent = name; setTimeout(() => typeNext(el), wall.queue.length ? 120 : 300); }
   }, speed);
 }
 

@@ -73,7 +73,10 @@ html, body { height: 100%; overflow: hidden; }
 .title-side .h1 { font-size: 4.4vmin; }
 .wall { flex: 1; min-height: 0; overflow: hidden; display: flex; flex-direction: column-reverse; gap: 1.2vmin; mask-image: linear-gradient(to top, #000 75%, transparent); }
 .tw { align-self: flex-start; max-width: 100%; background: rgba(30, 2, 4, .4); border: 1px solid var(--line); border-radius: 1.4vmin; padding: 1.3vmin 2vmin; font: 500 2.9vmin/1.4 var(--sans); animation: rise .4s both; overflow-wrap: anywhere; }
-.tw.typing::after { content: "▍"; color: var(--gold); animation: twinkle .8s infinite; }
+.tw.typing .tx::after { content: "▍"; color: var(--gold); animation: twinkle .8s infinite; }
+.tw .nm { display: block; font: 500 1.9vmin/1.2 var(--sans); color: var(--gold); margin-top: .5vmin; }
+.tw .nm:empty { display: none; }
+.fin .by { display: block; font: 500 2vmin/1.2 var(--sans); color: var(--gold); margin-top: .4vmin; }
 .finals { display: flex; flex-direction: column; gap: 1.4vmin; }
 .fin { display: grid; grid-template-columns: 6vmin 1fr auto; align-items: center; gap: 2vmin; padding: 1.6vmin 2.2vmin; border-radius: 1.6vmin; border: 1px solid var(--line); background: rgba(30, 2, 4, .35); font: 500 3.2vmin/1.35 var(--sans); text-align: left; transition: .5s; }
 .fin .n { width: 5.6vmin; height: 5.6vmin; border-radius: 50%; border: 1px solid var(--gold); display: grid; place-items: center; font: 400 2.8vmin/1 var(--serif); color: var(--gold); }

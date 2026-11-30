@@ -46,6 +46,7 @@ export const TITLE_PHOTOS = [
 ];
 
 export const TITLE_MAX = 30;      // 제목 최대 글자 수
+export const NICK_MAX = 12;       // 닉네임 최대 글자 수
 export const FINALIST_MAX = 5;    // 제목학원 결선 후보 수
 
 export const STAGES = [

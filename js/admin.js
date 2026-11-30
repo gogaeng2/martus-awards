@@ -133,10 +133,10 @@ function titlePanel() {
       <button class="line-btn ${ph === 'result' ? 'is-on' : ''}" data-act="tresult" type="button" ${ph === 'write' ? 'disabled' : ''}>③ 결과 발표</button></div>
       <p class="hint">${ph === 'write' ? `제목이 들어오는 대로 아래에 쌓여요. 재미있는 제목을 <b>결선</b>으로 골라 주세요(최대 ${FINALIST_MAX}개, 2개 이상이면 투표를 열 수 있어요).` : ph === 'vote' ? '참석자 휴대폰에 결선 후보가 떠 있어요. 충분히 모이면 ③ 결과 발표를 누르세요.' : '스크린에 베스트 제목이 발표됐어요. 다음 사진으로 넘어가거나 럭키드로우로 이동하세요.'}</p></div>
     ${fin.length ? `<div class="sec"><span class="lbl">결선 후보 · 투표 ${tvotes.length}표</span><div class="list" style="max-height:none">${fin.map((f, i) => `
-      <div class="item is-fin"><span class="t">${i + 1}. ${esc(f.text)}</span><span class="a">${ph !== 'write' ? `<span class="count">${tc[i]}표</span>` : `<button class="mini" data-act="unfin" data-v="${esc(f.id)}" type="button">결선 빼기</button>`}</span></div>`).join('')}</div></div>` : ''}
+      <div class="item is-fin"><span class="t">${i + 1}. ${esc(f.text)}${f.name ? ` <small class="by">${esc(f.name)}</small>` : ''}</span><span class="a">${ph !== 'write' ? `<span class="count">${tc[i]}표</span>` : `<button class="mini" data-act="unfin" data-v="${esc(f.id)}" type="button">결선 빼기</button>`}</span></div>`).join('')}</div></div>` : ''}
     <div class="sec"><span class="lbl">들어온 제목 · ${titles.length}개</span>
       ${titles.length ? `<div class="list">${titles.map(t => `
-        <div class="item ${finIds.includes(t.id) ? 'is-fin' : ''}"><span class="t">${esc(t.text)}</span><span class="a">
+        <div class="item ${finIds.includes(t.id) ? 'is-fin' : ''}"><span class="t">${esc(t.text)}${t.name ? ` <small class="by">${esc(t.name)}</small>` : ''}</span><span class="a">
           <button class="mini ${finIds.includes(t.id) ? 'on' : ''}" data-act="fin" data-v="${esc(t.id)}" type="button" ${ph !== 'write' ? 'disabled' : ''}>결선</button>
           <button class="mini del" data-act="tdel" data-v="${esc(t.id)}" type="button">삭제</button></span></div>`).join('')}</div>`
         : '<p class="hint">아직 들어온 제목이 없어요.</p>'}</div>`;
@@ -189,7 +189,7 @@ async function act(name, v) {
       const t = titles.find(x => x.id === v); if (!t) return;
       if (fin.some(f => f.id === v)) return setState({ finalists: fin.filter(f => f.id !== v) });
       if (fin.length >= FINALIST_MAX) return toast(`결선은 최대 ${FINALIST_MAX}개예요`);
-      return setState({ finalists: [...fin, { id: t.id, text: t.text }] });
+      return setState({ finalists: [...fin, { id: t.id, text: t.text, name: t.name || '' }] });
     }
     case 'unfin': return setState({ finalists: fin.filter(f => f.id !== v) });
     case 'tdel':
