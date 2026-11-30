@@ -139,10 +139,10 @@ function renderTitle() {
   const res = state.titleResult;
   if (state.titlePhase === 'vote' && fin.length) {
     const myv = mine.titleVote[id];
-    return card('Intermission', `${img}<p class="lv-sub">베스트 제목에 투표해 주세요. 다시 누르면 바꿀 수 있어요.</p>
+    return card('Intermission', `${img}<p class="lv-sub">후보 ${fin.length}개 중 베스트 제목에 투표해 주세요.<br>마감 전까지 다시 눌러 바꿀 수 있어요.</p>
       <div class="lv-choices">${fin.map((f, i) => `
         <button class="lv-choice ${myv && myv.choice === i ? 'is-on' : ''}" data-tvote="${i}" type="button">
-          <span class="lv-key">${i + 1}</span><span>${esc(f.text)}${by(f.name)}</span></button>`).join('')}</div>`, head);
+          <span class="lv-key">${i + 1}</span><span>${esc(f.text)}${by(f.name)}${f.id === id ? '<span class="lv-mine">내 제목</span>' : ''}</span></button>`).join('')}</div>`, head);
   }
   if (state.titlePhase === 'result' && res) {
     const w = res.winners || [];

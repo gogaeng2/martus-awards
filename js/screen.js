@@ -110,6 +110,16 @@ function draw() {
   if (qr && window.qrcode) { const q = window.qrcode(0, 'M'); q.addData(GUEST_URL); q.make(); qr.innerHTML = q.createSvgTag({ cellSize: 8, margin: 0, scalable: true }); }
   requestAnimationFrame(() => requestAnimationFrame(() =>
     main.querySelectorAll('.meter b').forEach(b => { b.style.width = b.dataset.w + '%'; })));
+  // 투표 후보가 화면보다 많으면 천천히 위로 흐르게
+  requestAnimationFrame(() => {
+    const view = document.getElementById('finView');
+    if (!view) return;
+    const track = view.firstElementChild, grid = track.firstElementChild;
+    if (grid.scrollHeight <= view.clientHeight) return;
+    track.appendChild(grid.cloneNode(true));
+    track.style.setProperty('--dur', Math.max(12, grid.offsetHeight / 28) + 's');
+    view.classList.add('scrolling');
+  });
 }
 
 function drawTitle() {
@@ -124,12 +134,23 @@ function drawTitle() {
   } else {
     const fin = state.finalists || [];
     const res = state.titlePhase === 'result' ? state.titleResult : null;
-    right = `<div class="title-side"><span class="live">${res ? '결과 발표' : '베스트 제목 투표 중'}</span>
-      <h1 class="h1">${res ? '베스트 제목' : '가장 웃긴 제목에 투표!'}</h1>
-      <div class="finals ${res ? 'revealed' : ''}">${fin.map((f, i) => `
-        <div class="fin ${res && res.winners.includes(i) ? 'win' : ''}"><span class="n">${i + 1}</span><span>${esc(f.text)}${f.name ? `<small class="by">${esc(f.name)}</small>` : ''}</span>
-        <span class="c">${res ? res.counts[i] + '표' : ''}</span></div>`).join('')}</div>
-      ${res ? '' : '<p class="sub">총 <b style="color:var(--gold)" id="tvcount">0</b>표</p>'}</div>`;
+    const by = n => n ? `<small class="by">${esc(n)}</small>` : '';
+    if (!res) {
+      right = `<div class="title-side"><span class="live">베스트 제목 투표 중</span><h1 class="h1">휴대폰으로 투표해 주세요</h1>
+        <p class="sub">후보 ${fin.length}개 · 총 <b style="color:var(--gold)" id="tvcount">0</b>표</p>
+        <div class="fin-view" id="finView"><div class="track"><div class="finals grid">${fin.map((f, i) => `
+          <div class="fin"><span class="n">${i + 1}</span><span>${esc(f.text)}${by(f.name)}</span></div>`).join('')}</div></div></div></div>`;
+    } else {
+      // 결과: 많이 받은 순 상위 3개 (공동 1위는 모두)
+      const c = res.counts;
+      const order = fin.map((f, i) => i).sort((x, y) => c[y] - c[x] || x - y);
+      const top = order.filter((i, k) => c[i] > 0 && (k < 3 || res.winners.includes(i)));
+      const total = c.reduce((x, y) => x + y, 0);
+      right = `<div class="title-side"><span class="live">결과 발표</span><h1 class="h1">베스트 제목</h1>
+        <div class="finals revealed">${top.map(i => `
+          <div class="fin ${res.winners.includes(i) ? 'win' : ''}"><span class="n">${1 + c.filter(x => x > c[i]).length}위</span><span>${esc(fin[i].text)}${by(fin[i].name)}</span><span class="c">${c[i]}표</span></div>`).join('') || '<p class="sub">투표가 없었어요</p>'}</div>
+        <p class="sub">후보 ${fin.length}개 · 총 ${total}표</p></div>`;
+    }
   }
   return `<div class="title-wrap">${left}${right}</div>`;
 }

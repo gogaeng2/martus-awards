@@ -5,7 +5,7 @@ import {
   doc, setDoc, deleteDoc, onSnapshot, collection, query, where, getDocs, writeBatch
 } from './fb.js';
 import {
-  AWARDS_PART1, AWARDS_PART2, TITLE_PHOTOS, FINALIST_MAX, STAGES, DEFAULT_STATE, winnersOf, esc
+  AWARDS_PART1, AWARDS_PART2, TITLE_PHOTOS, STAGES, DEFAULT_STATE, winnersOf, esc
 } from './content.js';
 
 const app = document.getElementById('app');
@@ -122,24 +122,33 @@ function part1() {
 
 function titlePanel() {
   const r = state.titleRound, ph = state.titlePhase, fin = state.finalists || [];
-  const finIds = fin.map(f => f.id);
+  const res = ph === 'result' ? state.titleResult : null;
   const tc = countBy(tvotes, fin.length);
+  const ranked = fin.map((f, i) => ({ ...f, i, c: tc[i] })).sort((a, b) => b.c - a.c || a.i - b.i);
+  const by = n => n ? ` <small class="by">${esc(n)}</small>` : '';
+  const hint = ph === 'write'
+    ? '제목이 들어오는 대로 아래에 쌓여요. 부적절한 제목은 삭제해 주세요. 2개 이상 모이면 투표를 열 수 있어요.'
+    : ph === 'vote'
+      ? '들어온 제목 전부가 참석자 휴대폰에 투표 후보로 떠 있어요. 투표 중에는 새 제목을 받지 않아요. 충분히 모이면 ③ 결과 발표를 누르세요.'
+      : '스크린에 베스트 제목이 발표됐어요. 다음 사진으로 넘어가거나 럭키드로우로 이동하세요.';
   return `<div class="sec"><span class="lbl">사진</span><div class="row">${TITLE_PHOTOS.map((p, i) => `
       <button class="line-btn ${i === r ? 'is-on' : ''}" data-act="tround" data-v="${i}" type="button">사진 ${i + 1}</button>`).join('')}</div>
       <p class="hint">사진을 바꾸면 그 사진의 제목 접수부터 다시 시작해요.</p></div>
     <div class="sec"><span class="lbl">진행</span><div class="row">
-      <button class="line-btn ${ph === 'write' ? 'is-on' : ''}" data-act="tphase" data-v="write" type="button">① 제목 받기</button>
-      <button class="line-btn ${ph === 'vote' ? 'is-on' : ''}" data-act="tphase" data-v="vote" type="button" ${fin.length < 2 ? 'disabled' : ''}>② 결선 투표 열기</button>
-      <button class="line-btn ${ph === 'result' ? 'is-on' : ''}" data-act="tresult" type="button" ${ph === 'write' ? 'disabled' : ''}>③ 결과 발표</button></div>
-      <p class="hint">${ph === 'write' ? `제목이 들어오는 대로 아래에 쌓여요. 재미있는 제목을 <b>결선</b>으로 골라 주세요(최대 ${FINALIST_MAX}개, 2개 이상이면 투표를 열 수 있어요).` : ph === 'vote' ? '참석자 휴대폰에 결선 후보가 떠 있어요. 충분히 모이면 ③ 결과 발표를 누르세요.' : '스크린에 베스트 제목이 발표됐어요. 다음 사진으로 넘어가거나 럭키드로우로 이동하세요.'}</p></div>
-    ${fin.length ? `<div class="sec"><span class="lbl">결선 후보 · 투표 ${tvotes.length}표</span><div class="list" style="max-height:none">${fin.map((f, i) => `
-      <div class="item is-fin"><span class="t">${i + 1}. ${esc(f.text)}${f.name ? ` <small class="by">${esc(f.name)}</small>` : ''}</span><span class="a">${ph !== 'write' ? `<span class="count">${tc[i]}표</span>` : `<button class="mini" data-act="unfin" data-v="${esc(f.id)}" type="button">결선 빼기</button>`}</span></div>`).join('')}</div></div>` : ''}
-    <div class="sec"><span class="lbl">들어온 제목 · ${titles.length}개</span>
-      ${titles.length ? `<div class="list">${titles.map(t => `
-        <div class="item ${finIds.includes(t.id) ? 'is-fin' : ''}"><span class="t">${esc(t.text)}${t.name ? ` <small class="by">${esc(t.name)}</small>` : ''}</span><span class="a">
-          <button class="mini ${finIds.includes(t.id) ? 'on' : ''}" data-act="fin" data-v="${esc(t.id)}" type="button" ${ph !== 'write' ? 'disabled' : ''}>결선</button>
-          <button class="mini del" data-act="tdel" data-v="${esc(t.id)}" type="button">삭제</button></span></div>`).join('')}</div>`
-        : '<p class="hint">아직 들어온 제목이 없어요.</p>'}</div>`;
+      <button class="line-btn ${ph === 'write' ? 'is-on' : ''}" data-act="twrite" type="button">① 제목 받기</button>
+      <button class="line-btn ${ph === 'vote' ? 'is-on' : ''}" data-act="topen" type="button" ${ph !== 'write' || titles.length < 2 ? 'disabled' : ''}>② 투표 열기 (제목 ${titles.length}개 전부)</button>
+      <button class="gold-btn" data-act="tresult" type="button" ${ph !== 'vote' ? 'disabled' : ''}>③ 결과 발표</button></div>
+      <p class="hint">${hint}</p>
+      ${ph !== 'write' ? '<p class="hint">① 제목 받기로 돌아가면 이 사진의 투표는 지워지고, 투표를 다시 열 때 처음부터 다시 받아요.</p>' : ''}</div>
+    ${ph === 'write'
+      ? `<div class="sec"><span class="lbl">들어온 제목 · ${titles.length}개</span>
+        ${titles.length ? `<div class="list">${titles.map(t => `
+          <div class="item"><span class="t">${esc(t.text)}${by(t.name)}</span><span class="a">
+            <button class="mini del" data-act="tdel" data-v="${esc(t.id)}" type="button">삭제</button></span></div>`).join('')}</div>`
+          : '<p class="hint">아직 들어온 제목이 없어요.</p>'}</div>`
+      : `<div class="sec"><span class="lbl">투표 현황 · 후보 ${fin.length}개 · 총 ${tvotes.length}표 · 많이 받은 순</span>
+        <div class="list">${ranked.map(f => `
+          <div class="item ${res && res.winners.includes(f.i) ? 'is-fin' : ''}"><span class="t">${f.i + 1}. ${esc(f.text)}${by(f.name)}</span><span class="a"><span class="count">${f.c}표</span></span></div>`).join('')}</div></div>`}`;
 }
 
 function luckyPanel() {
@@ -183,19 +192,18 @@ async function act(name, v) {
     case 'p1win': return setState({ part1Winner: +v });
     case 'p1clear': return setState({ part1Winner: null });
     case 'tround': return setState({ titleRound: +v, titlePhase: 'write', finalists: [], titleResult: null });
-    case 'tphase': return setState({ titlePhase: v, titleResult: null });
-    case 'tresult': { const c = countBy(tvotes, fin.length); return setState({ titlePhase: 'result', titleResult: { counts: c, winners: winnersOf(c) } }); }
-    case 'fin': {
-      const t = titles.find(x => x.id === v); if (!t) return;
-      if (fin.some(f => f.id === v)) return setState({ finalists: fin.filter(f => f.id !== v) });
-      if (fin.length >= FINALIST_MAX) return toast(`결선은 최대 ${FINALIST_MAX}개예요`);
-      return setState({ finalists: [...fin, { id: t.id, text: t.text, name: t.name || '' }] });
+    case 'twrite': return setState({ titlePhase: 'write', finalists: [], titleResult: null });
+    case 'topen': {
+      // 이 사진의 이전 투표를 지우고, 들어온 제목 전부를 투표 후보로 고정
+      const r = state.titleRound;
+      const old = await getDocs(query(collection(db, 'titleVotes'), where('round', '==', r)));
+      for (let i = 0; i < old.docs.length; i += 400) {
+        const bt = writeBatch(db); old.docs.slice(i, i + 400).forEach(d => bt.delete(d.ref)); await bt.commit();
+      }
+      return setState({ titlePhase: 'vote', titleResult: null, finalists: titles.map(t => ({ id: t.id, text: t.text, name: t.name || '' })) });
     }
-    case 'unfin': return setState({ finalists: fin.filter(f => f.id !== v) });
-    case 'tdel':
-      await deleteDoc(doc(db, 'titles', v));
-      if (fin.some(f => f.id === v)) await setState({ finalists: fin.filter(f => f.id !== v) });
-      return;
+    case 'tresult': { const c = countBy(tvotes, fin.length); return setState({ titlePhase: 'result', titleResult: { counts: c, winners: winnersOf(c) } }); }
+    case 'tdel': return deleteDoc(doc(db, 'titles', v));
     case 'draw': {
       const max = parseInt(app.querySelector('#luckyMax')?.value, 10);
       if (!max || max < 1) return toast('티켓 마지막 번호를 먼저 적어 주세요');
