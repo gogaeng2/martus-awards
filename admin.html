@@ -1,0 +1,76 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex">
+<title>MARTUS Awards 사회자</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,500;1,400&family=Noto+Sans+KR:wght@400;500;700&display=swap">
+<link rel="stylesheet" href="css/common.css">
+<style>
+/* 사회자 콘솔: 휴대폰에서는 한 줄, PC에서는 왼쪽 단계 목록 + 오른쪽 조작 패널 */
+.wrap { max-width: 1080px; margin: 0 auto; padding-block: 20px 60px; padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); }
+.top { display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap; padding-bottom: 16px; border-bottom: 1px solid var(--line); }
+.top .mark { font-size: 1.3rem; }
+.top .who { display: flex; align-items: center; gap: 10px; font-size: .85rem; color: var(--cream-dim); min-width: 0; }
+.top .who span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.links { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 14px; }
+.links a { color: var(--gold); font-size: .85rem; text-decoration: none; border: 1px solid var(--line); border-radius: 999px; padding: 8px 12px; }
+.login { min-height: 70vh; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 18px; text-align: center; }
+.login h1 { font: 400 2.4rem/1.1 var(--serif); margin: 0; }
+.login p { margin: 0; color: var(--cream-dim); line-height: 1.6; }
+.grid { display: grid; grid-template-columns: 1fr; gap: 16px; margin-top: 18px; }
+@media (min-width: 860px) { .grid { grid-template-columns: 230px 1fr; align-items: start; } .stages { position: sticky; top: 16px; } }
+.stages { display: grid; grid-template-columns: repeat(auto-fill, minmax(130px, 1fr)); gap: 8px; }
+@media (min-width: 860px) { .stages { grid-template-columns: 1fr; } }
+.st { appearance: none; cursor: pointer; text-align: left; display: flex; align-items: center; gap: 10px; padding: 12px 14px; border-radius: 12px; border: 1px solid var(--line); background: rgba(30, 2, 4, .3); color: var(--cream); font: 500 .95rem/1.2 var(--sans); }
+.st .n { width: 24px; height: 24px; flex: none; border-radius: 50%; display: grid; place-items: center; border: 1px solid var(--gold); color: var(--gold); font: 400 .85rem/1 var(--serif); }
+.st.is-on { border-color: var(--gold); background: rgba(243, 180, 67, .16); }
+.st.is-on .n { background: var(--gold); color: var(--red-deep); }
+.panel { border: 1px solid var(--line); border-radius: 16px; padding: 20px; background: rgba(30, 2, 4, .28); display: flex; flex-direction: column; gap: 18px; min-width: 0; }
+.panel h2 { margin: 0; font-size: 1.3rem; display: flex; align-items: baseline; gap: 10px; flex-wrap: wrap; }
+.panel h2 small { font: 400 italic .95rem/1 var(--serif); color: var(--gold); }
+.sec { display: flex; flex-direction: column; gap: 10px; }
+.sec > .lbl { font: 500 .75rem/1 var(--sans); letter-spacing: .14em; color: var(--gold); }
+.row { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+.hint { margin: 0; font-size: .85rem; line-height: 1.6; color: var(--cream-dim); }
+.thumbs { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; }
+.thumb { appearance: none; cursor: pointer; padding: 0; border: 2px solid transparent; border-radius: 12px; overflow: hidden; background: none; color: var(--cream); text-align: left; }
+.thumb img { display: block; width: 100%; aspect-ratio: 4/3; object-fit: cover; }
+.thumb span { display: flex; justify-content: space-between; gap: 6px; padding: 8px 10px; font-size: .85rem; background: rgba(0, 0, 0, .25); }
+.thumb.is-on { border-color: var(--gold); }
+.thumb.is-on span { color: var(--gold); font-weight: 700; }
+.thumb b { color: var(--gold); font-variant-numeric: tabular-nums; }
+.list { display: flex; flex-direction: column; gap: 6px; max-height: 420px; overflow: auto; }
+.item { display: grid; grid-template-columns: 1fr auto; gap: 10px; align-items: center; padding: 10px 12px; border-radius: 10px; border: 1px solid var(--line); background: rgba(0, 0, 0, .15); }
+.item .t { min-width: 0; overflow-wrap: anywhere; font-size: .95rem; }
+.item .a { display: flex; gap: 6px; }
+.item.is-fin { border-color: var(--gold); background: rgba(243, 180, 67, .12); }
+.mini { appearance: none; cursor: pointer; border-radius: 8px; padding: 7px 10px; font: 500 .8rem/1 var(--sans); border: 1px solid var(--line); background: none; color: var(--cream); white-space: nowrap; }
+.mini.on { background: var(--gold); color: var(--red-deep); border-color: var(--gold); }
+.mini.del { color: var(--danger); border-color: rgba(255, 155, 143, .45); }
+.mini:disabled { opacity: .4; cursor: not-allowed; }
+.count { font: 500 .85rem/1 var(--sans); color: var(--gold); font-variant-numeric: tabular-nums; }
+.balls { display: flex; flex-wrap: wrap; gap: 8px; }
+.ball { width: 46px; height: 46px; border-radius: 50%; display: grid; place-items: center; background: var(--gold-grad); color: var(--red-deep); font: 500 1.15rem/1 var(--serif); font-variant-numeric: lining-nums; }
+input[type=number] { width: 110px; font: 500 1rem/1 var(--sans); color: var(--cream); background: rgba(30, 2, 4, .45); border: 1px solid var(--line); border-radius: 10px; padding: 10px 12px; }
+.danger { margin-top: 26px; border: 1px dashed rgba(255, 155, 143, .45); border-radius: 14px; padding: 16px; display: flex; flex-direction: column; gap: 10px; }
+.danger p { margin: 0; font-size: .85rem; color: var(--cream-dim); line-height: 1.6; }
+.status { font-size: .8rem; color: var(--cream-dim); }
+.status.ok { color: var(--ok); }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="top">
+    <span class="mark">MARTUS <i>Awards</i> · 사회자</span>
+    <div class="who" id="who"></div>
+  </header>
+  <div id="app"><div class="login"><p>불러오는 중…</p></div></div>
+</div>
+<div class="toast" id="toast" role="status"></div>
+<script type="module" src="js/admin.js"></script>
+</body>
+</html>

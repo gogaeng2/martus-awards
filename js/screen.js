@@ -1,0 +1,201 @@
+// 프로젝터 스크린: 사회자 화면의 조작을 따라 자동으로 바뀝니다. 읽기 전용.
+import { db, ensureAnon, onSnapshot, collection, query, where, stateRef } from './fb.js';
+import {
+  AWARDS_PART1, AWARDS_PART2, TITLE_PHOTOS, DEFAULT_STATE, GUEST_URL, stageOf, esc
+} from './content.js';
+
+const main = document.getElementById('main');
+const nowEl = document.getElementById('now');
+let state = null, layout = '', subs = {};
+let titles = [], tvotes = [], votes = [];
+const wall = { seen: new Map(), queue: [], busy: false };
+let luckyShown = 0, rollTimer = null;
+
+ensureAnon().then(() => {
+  onSnapshot(stateRef(), snap => {
+    state = { ...DEFAULT_STATE, ...(snap.data() || {}) };
+    apply();
+  }, () => { main.innerHTML = '<div class="center"><p class="h1">시상식장이 아직 열리지 않았어요</p><p class="sub">사회자 화면에서 시상식장을 열어 주세요.</p></div>'; });
+}).catch(() => { main.innerHTML = '<div class="center"><p class="h1">연결하지 못했어요</p><p class="sub">인터넷 연결을 확인하고 새로고침해 주세요.</p></div>'; });
+
+// ---------- 필요한 데이터만 구독 ----------
+function apply() {
+  const want = {};
+  if (state.stage === 'title') {
+    const r = state.titleRound;
+    want['t' + r] = () => onSnapshot(query(collection(db, 'titles'), where('round', '==', r)), s => {
+      titles = s.docs.map(d => ({ id: d.id, ...d.data() })); update();
+    });
+    if (state.titlePhase !== 'write') want['tv' + r] = () => onSnapshot(query(collection(db, 'titleVotes'), where('round', '==', r)), s => {
+      tvotes = s.docs.map(d => d.data()); update();
+    });
+  }
+  if (state.stage === 'part2' && state.voteAward) {
+    const a = state.voteAward;
+    want['v' + a] = () => onSnapshot(query(collection(db, 'votes'), where('award', '==', a)), s => {
+      votes = s.docs.map(d => d.data()); update();
+    });
+  }
+  for (const k of Object.keys(subs)) if (!(k in want)) {
+    subs[k](); delete subs[k];
+    if (k[0] === 't' && k[1] !== 'v') { titles = []; resetWall(); }
+    if (k.startsWith('tv')) tvotes = [];
+    if (k[0] === 'v') votes = [];
+  }
+  for (const k of Object.keys(want)) if (!subs[k]) subs[k] = want[k]();
+
+  const key = JSON.stringify([state.stage, state.part1Award, state.part1Winner, state.titleRound, state.titlePhase,
+    state.finalists, state.titleResult, state.voteAward, state.voteOpen, state.voteResult]);
+  if (key !== layout) { layout = key; draw(); }
+  update();
+}
+
+// ---------- 무대 그리기 ----------
+function draw() {
+  const s = stageOf(state.stage);
+  nowEl.textContent = s.en;
+  resetWall();
+  luckyShown = -1;
+  let html = '';
+  switch (state.stage) {
+    case 'waiting':
+      html = `<div class="welcome">
+        <div class="center"><div class="eyebrow">2026 Media Team</div><h1 class="word">MARTUS<small>Awards</small></h1><span class="live">곧 시작합니다</span></div>
+        <div class="qr-box"><div class="qr" id="qr"></div><p>휴대폰 카메라로 찍고<br>시상식장에 입장하세요</p><small>gogaeng2.github.io/martus-awards</small></div>
+      </div>`;
+      break;
+    case 'opening':
+      html = `<div class="center"><div class="eyebrow">Opening Ceremony</div><h1 class="word">MARTUS<small>Awards</small></h1><div class="rule"></div><p class="verse">“ 하나님이 모든 것을 지으시되 때를 따라 아름답게 하셨고 ” · 전도서 3:11</p></div>`;
+      break;
+    case 'part1': {
+      const a = AWARDS_PART1[state.part1Award] || AWARDS_PART1[0];
+      const w = state.part1Winner;
+      html = `<div class="award">
+        <div class="award-head"><div class="eyebrow">Part I · 미디어팀 선정</div><h1 class="h1">${esc(a.name)}</h1></div>
+        <div class="trio ${w != null ? 'revealed' : ''}">${a.candidates.map((c, i) => `
+          <figure class="cand ${w === i ? 'win' : ''}">${w === i ? '<span class="badge">WINNER</span>' : ''}
+            <div class="ph"><img src="${esc(c.src)}" alt=""></div><figcaption>${esc(c.caption)}</figcaption></figure>`).join('')}</div>
+        <div class="foot">${w == null ? '<span class="live">수상작 발표</span>' : '<span>수상을 축하합니다!</span>'}</div></div>`;
+      break;
+    }
+    case 'title':
+      html = drawTitle();
+      break;
+    case 'lucky':
+      html = `<div class="center"><div class="eyebrow">Lucky Draw</div><h1 class="h1">럭키드로우</h1><div class="balls" id="balls"></div><p class="sub" id="luckySub">VIP 티켓의 번호를 확인해 주세요</p></div>`;
+      break;
+    case 'part2': {
+      const a = AWARDS_PART2.find(x => x.id === state.voteAward);
+      if (!a) { html = `<div class="center"><div class="eyebrow">Part II · 현장 투표</div><h1 class="h1">여러분의 한 표로<br>수상작이 결정됩니다</h1><p class="sub">휴대폰의 시상식장 화면을 열어 두세요</p></div>`; break; }
+      const res = state.voteResult && state.voteResult.award === a.id ? state.voteResult : null;
+      const total = res ? res.counts.reduce((x, y) => x + y, 0) : 0;
+      html = `<div class="award">
+        <div class="award-head"><div class="eyebrow">Part II · 현장 투표</div><h1 class="h1">${esc(a.name)}</h1></div>
+        <div class="trio ${res ? 'revealed' : ''}">${a.candidates.map((c, i) => {
+          const win = res && res.winners.includes(i);
+          const pct = total ? Math.round(res.counts[i] / total * 100) : 0;
+          return `<figure class="cand ${win ? 'win' : ''}">${win ? '<span class="badge">WINNER</span>' : ''}
+            <div class="ph"><img src="${esc(c.src)}" alt=""></div><figcaption>${esc(c.caption)}</figcaption>
+            ${res ? `<div class="meter"><b data-w="${pct}"></b></div><div class="pct">${pct}% · ${res.counts[i]}표</div>` : ''}</figure>`; }).join('')}</div>
+        <div class="foot">${res ? `<span>총 <b>${total}</b>표</span>` : state.voteOpen ? '<span class="live">투표 진행 중</span><span>지금 휴대폰으로 투표해 주세요 · <b id="vcount">0</b>표</span>' : '<span>투표가 곧 시작됩니다</span>'}</div></div>`;
+      break;
+    }
+    case 'closing':
+      html = `<div class="center"><div class="eyebrow">Thank you</div><h1 class="word">MARTUS<small>Awards</small></h1><div class="rule"></div><p class="h1" style="font-size:4.4vmin">마르투스의 모든 순간이<br>하나님의 때 안에서 아름다웠습니다</p><p class="verse">2026 MEDIA TEAM</p></div>`;
+      break;
+  }
+  main.innerHTML = html;
+
+  const qr = document.getElementById('qr');
+  if (qr && window.qrcode) { const q = window.qrcode(0, 'M'); q.addData(GUEST_URL); q.make(); qr.innerHTML = q.createSvgTag({ cellSize: 8, margin: 0, scalable: true }); }
+  requestAnimationFrame(() => requestAnimationFrame(() =>
+    main.querySelectorAll('.meter b').forEach(b => { b.style.width = b.dataset.w + '%'; })));
+}
+
+function drawTitle() {
+  const r = state.titleRound;
+  const photo = TITLE_PHOTOS[r] || TITLE_PHOTOS[0];
+  const left = `<div class="title-photo"><div class="ph"><img src="${esc(photo.src)}" alt=""></div>
+    <div class="cap"><span class="eyebrow">Martus 제목학원 · 사진 ${r + 1}</span></div></div>`;
+  let right = '';
+  if (state.titlePhase === 'write') {
+    right = `<div class="title-side"><span class="live">제목 접수 중</span><h1 class="h1">이 사진의 제목은?</h1>
+      <p class="sub">휴대폰에서 제목을 등록해 주세요 · <b style="color:var(--gold)" id="tcount">0</b>개</p><div class="wall" id="wall"></div></div>`;
+  } else {
+    const fin = state.finalists || [];
+    const res = state.titlePhase === 'result' ? state.titleResult : null;
+    right = `<div class="title-side"><span class="live">${res ? '결과 발표' : '베스트 제목 투표 중'}</span>
+      <h1 class="h1">${res ? '베스트 제목' : '가장 웃긴 제목에 투표!'}</h1>
+      <div class="finals ${res ? 'revealed' : ''}">${fin.map((f, i) => `
+        <div class="fin ${res && res.winners.includes(i) ? 'win' : ''}"><span class="n">${i + 1}</span><span>${esc(f.text)}</span>
+        <span class="c">${res ? res.counts[i] + '표' : ''}</span></div>`).join('')}</div>
+      ${res ? '' : '<p class="sub">총 <b style="color:var(--gold)" id="tvcount">0</b>표</p>'}</div>`;
+  }
+  return `<div class="title-wrap">${left}${right}</div>`;
+}
+
+// ---------- 실시간으로 바뀌는 부분 ----------
+function update() {
+  if (!state) return;
+  const vc = document.getElementById('vcount'); if (vc) vc.textContent = votes.length;
+  const tvc = document.getElementById('tvcount'); if (tvc) tvc.textContent = tvotes.length;
+  const tc = document.getElementById('tcount'); if (tc) tc.textContent = titles.length;
+  if (document.getElementById('wall')) updateWall();
+  if (document.getElementById('balls')) updateLucky();
+}
+
+function resetWall() { wall.seen.clear(); wall.queue = []; }
+
+function updateWall() {
+  const el = document.getElementById('wall');
+  const sorted = [...titles].sort((a, b) => (a.at?.toMillis?.() ?? 9e15) - (b.at?.toMillis?.() ?? 9e15));
+  const ids = new Set(sorted.map(t => t.id));
+  for (const [id, node] of wall.seen) if (!ids.has(id)) { node.remove(); wall.seen.delete(id); }
+  for (const t of sorted) {
+    const node = wall.seen.get(t.id);
+    if (!node) { const n = document.createElement('div'); n.className = 'tw typing'; wall.seen.set(t.id, n); wall.queue.push([n, t.text]); }
+    else if (!node.classList.contains('typing') && node.textContent !== t.text) node.textContent = t.text;
+  }
+  if (!wall.busy) typeNext(el);
+}
+
+function typeNext(el) {
+  const job = wall.queue.shift();
+  if (!job || !el.isConnected) { wall.busy = false; return; }
+  wall.busy = true;
+  const [node, text] = job;
+  el.prepend(node);
+  while (el.children.length > 40) el.lastElementChild.remove();
+  const chars = [...text]; let i = 0;
+  const speed = wall.queue.length > 4 ? 18 : 60;
+  const tick = setInterval(() => {
+    node.textContent = chars.slice(0, ++i).join('');
+    if (i >= chars.length) { clearInterval(tick); node.classList.remove('typing'); setTimeout(() => typeNext(el), wall.queue.length ? 120 : 300); }
+  }, speed);
+}
+
+function updateLucky() {
+  const balls = document.getElementById('balls');
+  const list = state.lucky || [];
+  if (list.length === luckyShown) return;
+  clearInterval(rollTimer);
+  const prev = luckyShown;
+  luckyShown = list.length;
+  const sub = document.getElementById('luckySub');
+  if (!list.length) { balls.innerHTML = ''; sub.textContent = 'VIP 티켓의 번호를 확인해 주세요'; return; }
+  balls.innerHTML = list.map((n, i) => `<span class="ball ${i === list.length - 1 ? 'big' : ''}">${esc(n)}</span>`).join('');
+  const last = balls.lastElementChild;
+  if (prev >= 0 && list.length === prev + 1) {
+    // 새 번호: 2초간 숫자가 굴러간 뒤 멈춤
+    const max = Math.max(state.luckyMax || 0, ...list);
+    last.classList.add('rolling'); sub.textContent = '추첨 중…';
+    const end = Date.now() + 2200;
+    rollTimer = setInterval(() => {
+      if (Date.now() >= end) {
+        clearInterval(rollTimer); last.textContent = list[list.length - 1];
+        last.classList.remove('rolling'); last.classList.add('landed');
+        sub.textContent = `축하합니다! ${list[list.length - 1]}번`;
+      } else last.textContent = 1 + Math.floor(Math.random() * max);
+    }, 70);
+  } else sub.textContent = `당첨 번호 ${list.length}개`;
+}

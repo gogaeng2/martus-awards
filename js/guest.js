@@ -1,0 +1,202 @@
+// 참석자 휴대폰: 시상식장(#hall) 화면. 사회자가 단계를 넘기면 자동으로 바뀝니다.
+import { db, ensureAnon, doc, getDoc, setDoc, onSnapshot, serverTimestamp, stateRef } from './fb.js';
+import {
+  AWARDS_PART1, AWARDS_PART2, TITLE_PHOTOS, TITLE_MAX, DEFAULT_STATE, stageOf, winnersOf, esc
+} from './content.js';
+
+const root = document.getElementById('live');
+let state = null, uid = null, started = false, lastKey = '';
+const mine = { title: {}, titleVote: {}, vote: {} };   // 내 제출/투표 캐시 (문서 id → 값|null)
+
+function start() {
+  if (started || !root) return;
+  started = true;
+  root.innerHTML = card('', '<p class="lv-big">시상식장에 연결하는 중…</p>');
+  const timer = setTimeout(() => {
+    if (!state) root.innerHTML = card('', '<p class="lv-big">연결이 늦어지고 있어요</p><p class="lv-sub">와이파이나 데이터 연결을 확인한 뒤 새로고침해 주세요.</p>');
+  }, 10000);
+  ensureAnon().then(user => {
+    uid = user.uid;
+    onSnapshot(stateRef(), snap => {
+      clearTimeout(timer);
+      state = { ...DEFAULT_STATE, ...(snap.data() || {}) };
+      syncMine().then(render);
+    }, () => {
+      clearTimeout(timer);
+      root.innerHTML = card('', '<p class="lv-big">아직 시상식장이 열리지 않았어요</p><p class="lv-sub">잠시 뒤 새로고침해 주세요.</p>');
+    });
+  }).catch(() => {
+    clearTimeout(timer);
+    root.innerHTML = card('', '<p class="lv-big">연결하지 못했어요</p><p class="lv-sub">새로고침해 주세요.</p>');
+  });
+}
+
+document.addEventListener('martus:view', e => { if (e.detail === 'hall') start(); });
+if (root && !document.getElementById('hall').hidden) start();
+
+// ---------- 내 기록 불러오기 ----------
+async function load(kind, col, id) {
+  if (id in mine[kind]) return;
+  try {
+    const s = await getDoc(doc(db, col, id));
+    mine[kind][id] = s.exists() ? s.data() : null;
+  } catch { mine[kind][id] = null; }
+}
+async function syncMine() {
+  const jobs = [];
+  if (state.stage === 'title') {
+    const id = state.titleRound + '_' + uid;
+    jobs.push(load('title', 'titles', id), load('titleVote', 'titleVotes', id));
+  }
+  if (state.stage === 'part2' && state.voteAward) jobs.push(load('vote', 'votes', state.voteAward + '_' + uid));
+  await Promise.all(jobs);
+}
+
+// ---------- 화면 그리기 ----------
+function card(eyebrow, inner, title) {
+  return `<div class="lv-card">${eyebrow ? `<div class="lv-eyebrow">${esc(eyebrow)}</div>` : ''}${title ? `<h2 class="lv-title">${title}</h2>` : ''}${inner}</div>`;
+}
+const live = '<span class="lv-live">LIVE</span>';
+
+function render() {
+  const key = JSON.stringify([state, mine]);
+  if (key === lastKey) return;
+  lastKey = key;
+  const draft = root.querySelector('#titleInput')?.value;   // 입력 중이던 글 보존
+  const s = stageOf(state.stage);
+  let html = '';
+
+  switch (state.stage) {
+    case 'waiting':
+      html = card('Welcome', `${live}<p class="lv-big">곧 시상식이 시작됩니다</p><p class="lv-sub">시상식이 끝날 때까지 이 화면을 켜 두세요.<br>제목학원과 현장 투표가 열리면 여기에서 바로 참여할 수 있어요.</p>`);
+      break;
+    case 'opening':
+      html = card('Opening', `${live}<p class="lv-big">오프닝이 진행 중이에요</p><p class="lv-sub">개회 선언과 축전 영상이 이어집니다.</p>`);
+      break;
+    case 'part1': {
+      const a = AWARDS_PART1[state.part1Award] || AWARDS_PART1[0];
+      const w = state.part1Winner;
+      html = card('Part I · 미디어팀 선정', `
+        <div class="lv-photos">${a.candidates.map((c, i) => `
+          <figure class="lv-ph ${w === i ? 'is-win' : w != null ? 'is-dim' : ''}">
+            <img src="${esc(c.src)}" alt="${esc(a.name)} ${esc(c.caption)}" loading="lazy">
+            <figcaption>${w === i ? 'WINNER' : esc(c.caption)}</figcaption>
+          </figure>`).join('')}</div>
+        <p class="lv-sub">${w == null ? '수상작 발표를 기다리고 있어요' : '수상을 축하합니다!'}</p>`, esc(a.name));
+      break;
+    }
+    case 'title':
+      html = renderTitle();
+      break;
+    case 'lucky':
+      html = card('Lucky Draw', state.lucky.length
+        ? `<p class="lv-sub">당첨 번호</p><div class="lv-balls">${state.lucky.map((n, i) => `<span class="lv-ball ${i === state.lucky.length - 1 ? 'is-new' : ''}">${esc(n)}</span>`).join('')}</div><p class="lv-sub">VIP 티켓의 번호를 확인해 주세요!</p>`
+        : `${live}<p class="lv-big">곧 추첨을 시작해요</p><p class="lv-sub">VIP 티켓의 번호를 확인해 주세요.</p>`, '럭키드로우');
+      break;
+    case 'part2':
+      html = renderVote();
+      break;
+    case 'closing':
+      html = card('Closing', `<p class="lv-big">함께해 주셔서 감사합니다</p><p class="lv-sub">마르투스의 모든 순간이<br>하나님의 때 안에서 아름다웠습니다.</p><p class="lv-verse">“ 하나님이 모든 것을 지으시되 때를 따라 아름답게 하셨고 ” · 전도서 3:11</p>`);
+      break;
+    default:
+      html = card(s.en, `<p class="lv-big">${esc(s.label)}</p>`);
+  }
+  root.innerHTML = html;
+  const input = root.querySelector('#titleInput');
+  if (input && draft != null) input.value = draft;
+  bind();
+}
+
+function renderTitle() {
+  const r = state.titleRound;
+  const photo = TITLE_PHOTOS[r] || TITLE_PHOTOS[0];
+  const id = r + '_' + uid;
+  const img = `<img class="lv-hero" src="${esc(photo.src)}" alt="제목학원 사진 ${r + 1}">`;
+  const head = `제목학원 · 사진 ${r + 1}`;
+
+  if (state.titlePhase === 'write') {
+    const my = mine.title[id];
+    return card('Intermission', `${img}
+      <form class="lv-form" id="titleForm">
+        <label for="titleInput" class="lv-sub">이 사진에 어울리는 제목을 지어 주세요</label>
+        <textarea id="titleInput" maxlength="${TITLE_MAX}" rows="2" placeholder="최대 ${TITLE_MAX}자" required>${my ? esc(my.text) : ''}</textarea>
+        <button class="lv-btn" type="submit">${my ? '제목 수정하기' : '제목 등록하기'}</button>
+        ${my ? `<p class="lv-ok">등록했어요! 스크린에서 확인해 보세요.</p>` : ''}
+      </form>`, head);
+  }
+  const fin = state.finalists || [];
+  const res = state.titleResult;
+  if (state.titlePhase === 'vote' && fin.length) {
+    const myv = mine.titleVote[id];
+    return card('Intermission', `${img}<p class="lv-sub">베스트 제목에 투표해 주세요. 다시 누르면 바꿀 수 있어요.</p>
+      <div class="lv-choices">${fin.map((f, i) => `
+        <button class="lv-choice ${myv && myv.choice === i ? 'is-on' : ''}" data-tvote="${i}" type="button">
+          <span class="lv-key">${i + 1}</span><span>${esc(f.text)}</span></button>`).join('')}</div>`, head);
+  }
+  if (state.titlePhase === 'result' && res) {
+    const w = res.winners || [];
+    return card('Intermission', `${img}<p class="lv-sub">베스트 제목</p>
+      ${w.map(i => `<p class="lv-big lv-gold">“ ${esc(fin[i]?.text)} ”</p>`).join('') || '<p class="lv-big">투표가 없었어요</p>'}`, head);
+  }
+  return card('Intermission', `${img}${live}<p class="lv-big">잠시만 기다려 주세요</p><p class="lv-sub">곧 베스트 제목 투표가 열려요.</p>`, head);
+}
+
+function renderVote() {
+  const a = AWARDS_PART2.find(x => x.id === state.voteAward);
+  if (!a) return card('Part II · 현장 투표', `${live}<p class="lv-big">곧 투표가 시작돼요</p><p class="lv-sub">후보 사진을 보고 마음에 드는 사진에 투표해 주세요.</p>`);
+  const res = state.voteResult && state.voteResult.award === a.id ? state.voteResult : null;
+  const myv = mine.vote[a.id + '_' + uid];
+  const total = res ? res.counts.reduce((x, y) => x + y, 0) : 0;
+  const w = res ? res.winners : [];
+  const status = res ? '투표 결과' : state.voteOpen ? (myv ? '투표했어요! 마감 전까지 바꿀 수 있어요.' : '마음에 드는 사진을 눌러 투표해 주세요') : (myv ? '투표가 마감됐어요. 결과를 기다려 주세요.' : '투표가 아직 열리지 않았어요');
+  return card('Part II · 현장 투표', `
+    <p class="lv-sub">${state.voteOpen && !res ? live : ''} ${status}</p>
+    <div class="lv-vote">${a.candidates.map((c, i) => {
+      const pct = total ? Math.round(res.counts[i] / total * 100) : 0;
+      return `<button type="button" class="lv-vc ${myv && myv.choice === i ? 'is-on' : ''} ${w.includes(i) ? 'is-win' : ''}" data-vote="${i}" ${state.voteOpen && !res ? '' : 'disabled'}>
+        <img src="${esc(c.src)}" alt="후보 ${esc(c.caption)}" loading="lazy">
+        <span class="lv-vc-bar"><b>${esc(c.caption)}</b>${res ? `<span>${w.includes(i) ? 'WINNER · ' : ''}${pct}%</span>` : myv && myv.choice === i ? '<span>내 선택</span>' : ''}</span>
+      </button>`; }).join('')}</div>`, esc(a.name));
+}
+
+// ---------- 입력 처리 ----------
+function toast(msg) {
+  let t = document.getElementById('lvToast');
+  if (!t) { t = document.createElement('div'); t.id = 'lvToast'; t.className = 'lv-toast'; t.setAttribute('role', 'status'); document.body.appendChild(t); }
+  t.textContent = msg; t.classList.add('show');
+  clearTimeout(t._h); t._h = setTimeout(() => t.classList.remove('show'), 2600);
+}
+
+function bind() {
+  const form = root.querySelector('#titleForm');
+  if (form) form.addEventListener('submit', async e => {
+    e.preventDefault();
+    const text = root.querySelector('#titleInput').value.trim().slice(0, TITLE_MAX);
+    if (!text) return;
+    const btn = form.querySelector('button'); btn.disabled = true;
+    const r = state.titleRound, id = r + '_' + uid;
+    try {
+      await setDoc(doc(db, 'titles', id), { round: r, uid, text, at: serverTimestamp() });
+      mine.title[id] = { text };
+      root.querySelector('#titleInput').value = text;
+      lastKey = ''; render(); toast('제목을 등록했어요');
+    } catch { btn.disabled = false; toast('지금은 제목을 받을 수 없어요'); }
+  });
+
+  root.querySelectorAll('[data-tvote]').forEach(b => b.addEventListener('click', async () => {
+    const choice = +b.dataset.tvote, r = state.titleRound, id = r + '_' + uid;
+    try {
+      await setDoc(doc(db, 'titleVotes', id), { round: r, uid, choice, at: serverTimestamp() });
+      mine.titleVote[id] = { choice }; lastKey = ''; render(); toast('투표했어요');
+    } catch { toast('투표가 마감됐어요'); }
+  }));
+
+  root.querySelectorAll('[data-vote]').forEach(b => b.addEventListener('click', async () => {
+    const choice = +b.dataset.vote, award = state.voteAward, id = award + '_' + uid;
+    try {
+      await setDoc(doc(db, 'votes', id), { award, uid, choice, at: serverTimestamp() });
+      mine.vote[id] = { choice }; lastKey = ''; render(); toast('투표했어요');
+    } catch { toast('투표가 마감됐어요'); }
+  }));
+}

@@ -1,0 +1,5 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 600" width="800" height="600">
+<defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="hsl(320,45%,30%)"/><stop offset="1" stop-color="hsl(70,55%,18%)"/></linearGradient></defs>
+<rect width="800" height="600" fill="url(#g)"/><circle cx="326" cy="94" r="133" fill="hsl(70,70%,55%)" opacity=".35"/><circle cx="346" cy="567" r="157" fill="hsl(70,70%,69%)" opacity=".35"/><circle cx="720" cy="18" r="138" fill="hsl(70,70%,65%)" opacity=".35"/><circle cx="529" cy="302" r="171" fill="hsl(70,70%,57%)" opacity=".35"/><circle cx="115" cy="234" r="66" fill="hsl(70,70%,57%)" opacity=".35"/><circle cx="271" cy="278" r="50" fill="hsl(70,70%,60%)" opacity=".35"/>
+<text x="400" y="290" text-anchor="middle" font-family="sans-serif" font-size="56" font-weight="700" fill="#f1ebe2">후보 사진 C</text>
+<text x="400" y="350" text-anchor="middle" font-family="sans-serif" font-size="28" fill="#f1ebe2" opacity=".75">2부 투표상 3 · 임시</text></svg>

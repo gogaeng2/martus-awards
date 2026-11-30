@@ -1,0 +1,244 @@
+// 사회자 콘솔: 단계 넘기기, 투표 열고 닫기, 결과 발표, 럭키드로우.
+// 권한은 Firestore 보안 규칙이 사회자 Google 계정으로만 제한합니다.
+import {
+  db, watchUser, googleSignIn, logout, setState, stateRef,
+  doc, setDoc, deleteDoc, onSnapshot, collection, query, where, getDocs, writeBatch
+} from './fb.js';
+import {
+  AWARDS_PART1, AWARDS_PART2, TITLE_PHOTOS, FINALIST_MAX, STAGES, DEFAULT_STATE, winnersOf, esc
+} from './content.js';
+
+const app = document.getElementById('app');
+const who = document.getElementById('who');
+let user = null, state = null, exists = false, stateOff = null, subs = {};
+let titles = [], tvotes = [], votes = [], confirmReset = false, busy = false;
+
+function toast(msg) {
+  const t = document.getElementById('toast');
+  t.textContent = msg; t.classList.add('show');
+  clearTimeout(t._h); t._h = setTimeout(() => t.classList.remove('show'), 2800);
+}
+
+// ---------- 로그인 ----------
+watchUser(u => {
+  user = u && !u.isAnonymous ? u : null;
+  if (!user) {
+    stateOff?.(); stateOff = null; unsubAll();
+    who.innerHTML = '';
+    app.innerHTML = `<div class="login"><h1>사회자 화면</h1><p>미디어팀 사회자 Google 계정으로 로그인해 주세요.</p>
+      <button class="gold-btn" data-act="login" type="button">Google로 로그인</button></div>`;
+    return;
+  }
+  who.innerHTML = `<span>${esc(user.email)}</span><button class="line-btn" data-act="logout" type="button">로그아웃</button>`;
+  if (!stateOff) stateOff = onSnapshot(stateRef(), snap => {
+    exists = snap.exists();
+    state = { ...DEFAULT_STATE, ...(snap.data() || {}) };
+    resubscribe(); render();
+  }, () => { app.innerHTML = '<div class="login"><p>데이터를 읽지 못했어요. Firestore 보안 규칙을 확인해 주세요.</p></div>'; });
+});
+
+// ---------- 구독 ----------
+function unsubAll() { for (const k in subs) subs[k](); subs = {}; }
+function resubscribe() {
+  const want = {};
+  if (state.stage === 'title') {
+    const r = state.titleRound;
+    want['t' + r] = () => onSnapshot(query(collection(db, 'titles'), where('round', '==', r)), s => {
+      titles = s.docs.map(d => ({ id: d.id, ...d.data() }))
+        .sort((a, b) => (a.at?.toMillis?.() ?? 9e15) - (b.at?.toMillis?.() ?? 9e15));
+      render();
+    });
+    want['tv' + r] = () => onSnapshot(query(collection(db, 'titleVotes'), where('round', '==', r)), s => { tvotes = s.docs.map(d => d.data()); render(); });
+  }
+  if (state.stage === 'part2' && state.voteAward) {
+    const a = state.voteAward;
+    want['v' + a] = () => onSnapshot(query(collection(db, 'votes'), where('award', '==', a)), s => { votes = s.docs.map(d => d.data()); render(); });
+  }
+  for (const k of Object.keys(subs)) if (!(k in want)) {
+    subs[k](); delete subs[k];
+    if (k.startsWith('tv')) tvotes = []; else if (k[0] === 't') titles = []; else votes = [];
+  }
+  for (const k of Object.keys(want)) if (!subs[k]) subs[k] = want[k]();
+}
+
+const countBy = (arr, n) => { const c = Array(n).fill(0); arr.forEach(v => { if (v.choice >= 0 && v.choice < n) c[v.choice]++; }); return c; };
+
+// ---------- 화면 ----------
+function render() {
+  if (!user || !state) return;
+  const listScroll = app.querySelector('.list')?.scrollTop;
+  const luckyMaxInput = app.querySelector('#luckyMax')?.value;
+
+  if (!exists) {
+    app.innerHTML = `<div class="login"><h1>시상식장 열기</h1><p>처음 한 번만 누르면 돼요. 참석자 화면과 스크린이 대기 화면으로 연결됩니다.</p>
+      <button class="gold-btn" data-act="init" type="button">시상식장 열기</button></div>`;
+    return;
+  }
+  const idx = STAGES.findIndex(s => s.id === state.stage);
+  app.innerHTML = `
+    <div class="links"><a href="screen.html" target="_blank" rel="noopener">스크린 화면 열기 ↗</a><a href="./?preview#hall" target="_blank" rel="noopener">참석자 화면 미리보기 ↗</a></div>
+    <div class="grid">
+      <nav class="stages" aria-label="진행 단계">${STAGES.map((s, i) => `
+        <button class="st ${i === idx ? 'is-on' : ''}" data-act="stage" data-v="${s.id}" type="button"><span class="n">${i + 1}</span>${esc(s.label)}</button>`).join('')}
+      </nav>
+      <section class="panel">${panel()}</section>
+    </div>
+    <div class="danger">
+      <p><b>리허설 데이터 지우기</b> · 제목·투표 기록을 모두 지우고 처음 상태(입장 · 대기)로 돌아가요. 리허설이 끝난 뒤 본 행사 전에 한 번 눌러 주세요.</p>
+      <div class="row">${confirmReset
+        ? `<button class="danger-btn" data-act="reset-go" type="button">정말 모두 지우기</button><button class="line-btn" data-act="reset-cancel" type="button">취소</button>`
+        : `<button class="danger-btn" data-act="reset" type="button">리허설 데이터 지우기</button>`}</div>
+    </div>`;
+  const list = app.querySelector('.list'); if (list && listScroll) list.scrollTop = listScroll;
+  const lm = app.querySelector('#luckyMax'); if (lm && luckyMaxInput) lm.value = luckyMaxInput;
+}
+
+function panel() {
+  const s = STAGES.find(x => x.id === state.stage) || STAGES[0];
+  const head = `<h2>${esc(s.label)} <small>${esc(s.en)}</small></h2>`;
+  switch (state.stage) {
+    case 'waiting': return head + `<p class="hint">스크린에 입장 QR코드가 떠 있어요. 참석자 휴대폰에는 "곧 시상식이 시작됩니다"가 보여요.<br>시작하면 왼쪽에서 <b>오프닝</b>을 누르세요.</p>`;
+    case 'opening': return head + `<p class="hint">스크린에 MARTUS Awards 로고와 말씀이 보여요. 축전 영상은 따로 재생해 주세요.</p>`;
+    case 'closing': return head + `<p class="hint">스크린과 휴대폰에 감사 인사가 보여요. 회고 영상은 따로 재생해 주세요.</p>`;
+    case 'part1': return head + part1();
+    case 'title': return head + titlePanel();
+    case 'lucky': return head + luckyPanel();
+    case 'part2': return head + part2();
+  }
+  return head;
+}
+
+function part1() {
+  const a = AWARDS_PART1[state.part1Award] || AWARDS_PART1[0];
+  const w = state.part1Winner;
+  return `<div class="sec"><span class="lbl">발표할 상</span><div class="row">${AWARDS_PART1.map((x, i) => `
+      <button class="line-btn ${i === state.part1Award ? 'is-on' : ''}" data-act="p1award" data-v="${i}" type="button">${esc(x.name)}</button>`).join('')}</div></div>
+    <div class="sec"><span class="lbl">수상작 발표 · 누르는 순간 스크린과 휴대폰에 공개돼요</span>
+      <div class="thumbs">${a.candidates.map((c, i) => `
+        <button class="thumb ${w === i ? 'is-on' : ''}" data-act="p1win" data-v="${i}" type="button"><img src="${esc(c.src)}" alt=""><span>${esc(c.caption)}${w === i ? '<b>WINNER</b>' : ''}</span></button>`).join('')}</div>
+      <div class="row">${w != null ? `<button class="line-btn" data-act="p1clear" type="button">발표 취소 (다시 숨기기)</button>` : ''}
+      ${state.part1Award < AWARDS_PART1.length - 1 ? `<button class="gold-btn" data-act="p1award" data-v="${state.part1Award + 1}" type="button">다음 상으로 →</button>` : ''}</div></div>`;
+}
+
+function titlePanel() {
+  const r = state.titleRound, ph = state.titlePhase, fin = state.finalists || [];
+  const finIds = fin.map(f => f.id);
+  const tc = countBy(tvotes, fin.length);
+  return `<div class="sec"><span class="lbl">사진</span><div class="row">${TITLE_PHOTOS.map((p, i) => `
+      <button class="line-btn ${i === r ? 'is-on' : ''}" data-act="tround" data-v="${i}" type="button">사진 ${i + 1}</button>`).join('')}</div>
+      <p class="hint">사진을 바꾸면 그 사진의 제목 접수부터 다시 시작해요.</p></div>
+    <div class="sec"><span class="lbl">진행</span><div class="row">
+      <button class="line-btn ${ph === 'write' ? 'is-on' : ''}" data-act="tphase" data-v="write" type="button">① 제목 받기</button>
+      <button class="line-btn ${ph === 'vote' ? 'is-on' : ''}" data-act="tphase" data-v="vote" type="button" ${fin.length < 2 ? 'disabled' : ''}>② 결선 투표 열기</button>
+      <button class="line-btn ${ph === 'result' ? 'is-on' : ''}" data-act="tresult" type="button" ${ph === 'write' ? 'disabled' : ''}>③ 결과 발표</button></div>
+      <p class="hint">${ph === 'write' ? `제목이 들어오는 대로 아래에 쌓여요. 재미있는 제목을 <b>결선</b>으로 골라 주세요(최대 ${FINALIST_MAX}개, 2개 이상이면 투표를 열 수 있어요).` : ph === 'vote' ? '참석자 휴대폰에 결선 후보가 떠 있어요. 충분히 모이면 ③ 결과 발표를 누르세요.' : '스크린에 베스트 제목이 발표됐어요. 다음 사진으로 넘어가거나 럭키드로우로 이동하세요.'}</p></div>
+    ${fin.length ? `<div class="sec"><span class="lbl">결선 후보 · 투표 ${tvotes.length}표</span><div class="list" style="max-height:none">${fin.map((f, i) => `
+      <div class="item is-fin"><span class="t">${i + 1}. ${esc(f.text)}</span><span class="a">${ph !== 'write' ? `<span class="count">${tc[i]}표</span>` : `<button class="mini" data-act="unfin" data-v="${esc(f.id)}" type="button">결선 빼기</button>`}</span></div>`).join('')}</div></div>` : ''}
+    <div class="sec"><span class="lbl">들어온 제목 · ${titles.length}개</span>
+      ${titles.length ? `<div class="list">${titles.map(t => `
+        <div class="item ${finIds.includes(t.id) ? 'is-fin' : ''}"><span class="t">${esc(t.text)}</span><span class="a">
+          <button class="mini ${finIds.includes(t.id) ? 'on' : ''}" data-act="fin" data-v="${esc(t.id)}" type="button" ${ph !== 'write' ? 'disabled' : ''}>결선</button>
+          <button class="mini del" data-act="tdel" data-v="${esc(t.id)}" type="button">삭제</button></span></div>`).join('')}</div>`
+        : '<p class="hint">아직 들어온 제목이 없어요.</p>'}</div>`;
+}
+
+function luckyPanel() {
+  const list = state.lucky || [];
+  return `<div class="sec"><span class="lbl">티켓 번호 범위</span><div class="row">1번부터 <input id="luckyMax" type="number" min="1" max="999" value="${state.luckyMax || ''}" placeholder="예: 60"> 번까지</div>
+      <p class="hint">나눠 준 VIP 티켓의 마지막 번호를 적어 주세요. 이미 뽑힌 번호는 다시 나오지 않아요.</p></div>
+    <div class="sec"><span class="lbl">추첨</span><div class="row"><button class="gold-btn" data-act="draw" type="button">1명 추첨하기</button>
+      ${list.length ? `<button class="line-btn" data-act="undraw" type="button">마지막 번호 취소</button><button class="line-btn" data-act="clearlucky" type="button">전체 다시</button>` : ''}</div>
+      <p class="hint">누르면 스크린에서 숫자가 2초간 굴러간 뒤 당첨 번호가 나와요.</p></div>
+    <div class="sec"><span class="lbl">당첨 번호 · ${list.length}명</span><div class="balls">${list.map(n => `<span class="ball">${esc(n)}</span>`).join('') || '<p class="hint">아직 없어요.</p>'}</div></div>`;
+}
+
+function part2() {
+  const a = AWARDS_PART2.find(x => x.id === state.voteAward);
+  const pick = `<div class="sec"><span class="lbl">투표할 상</span><div class="row">${AWARDS_PART2.map(x => `
+      <button class="line-btn ${x.id === state.voteAward ? 'is-on' : ''}" data-act="vaward" data-v="${esc(x.id)}" type="button">${esc(x.name)}</button>`).join('')}</div></div>`;
+  if (!a) return pick + '<p class="hint">상을 고르면 스크린에 후보 사진이 떠요. 투표는 "투표 열기"를 눌러야 시작돼요.</p>';
+  const counts = countBy(votes, a.candidates.length);
+  const res = state.voteResult && state.voteResult.award === a.id ? state.voteResult : null;
+  const next = AWARDS_PART2.findIndex(x => x.id === a.id) + 1;
+  return pick + `<div class="sec"><span class="lbl">실시간 집계 · 사회자에게만 보여요 · 총 ${votes.length}표</span>
+      <div class="thumbs">${a.candidates.map((c, i) => `<div class="thumb ${res && res.winners.includes(i) ? 'is-on' : ''}"><img src="${esc(c.src)}" alt=""><span>${esc(c.caption)}<b>${counts[i]}표</b></span></div>`).join('')}</div></div>
+    <div class="sec"><span class="lbl">진행</span><div class="row">
+      <button class="line-btn ${state.voteOpen ? 'is-on' : ''}" data-act="vopen" type="button" ${state.voteOpen || res ? 'disabled' : ''}>① 투표 열기</button>
+      <button class="line-btn" data-act="vclose" type="button" ${!state.voteOpen ? 'disabled' : ''}>② 투표 마감</button>
+      <button class="gold-btn" data-act="vresult" type="button" ${res || !votes.length ? 'disabled' : ''}>③ 결과 발표</button>
+      ${res ? `<button class="line-btn" data-act="vhide" type="button">발표 취소</button>` : ''}
+      ${res && AWARDS_PART2[next] ? `<button class="gold-btn" data-act="vaward" data-v="${esc(AWARDS_PART2[next].id)}" type="button">다음 상으로 →</button>` : ''}</div>
+      <p class="hint">결과 발표를 누르면 투표가 자동으로 마감되고 득표율과 수상작이 스크린과 휴대폰에 공개돼요.${res && res.winners.length > 1 ? ' <b>동점이라 공동 수상으로 표시됐어요.</b>' : ''}</p></div>`;
+}
+
+// ---------- 조작 ----------
+async function act(name, v) {
+  const fin = state?.finalists || [];
+  switch (name) {
+    case 'login': return googleSignIn().catch(e => toast(e.code === 'auth/popup-blocked' ? '팝업이 막혔어요. 팝업을 허용해 주세요.' : '로그인하지 못했어요'));
+    case 'logout': return logout();
+    case 'init': return setDoc(stateRef(), DEFAULT_STATE);
+    case 'stage': return setState({ stage: v });
+    case 'p1award': return setState({ part1Award: +v, part1Winner: null });
+    case 'p1win': return setState({ part1Winner: +v });
+    case 'p1clear': return setState({ part1Winner: null });
+    case 'tround': return setState({ titleRound: +v, titlePhase: 'write', finalists: [], titleResult: null });
+    case 'tphase': return setState({ titlePhase: v, titleResult: null });
+    case 'tresult': { const c = countBy(tvotes, fin.length); return setState({ titlePhase: 'result', titleResult: { counts: c, winners: winnersOf(c) } }); }
+    case 'fin': {
+      const t = titles.find(x => x.id === v); if (!t) return;
+      if (fin.some(f => f.id === v)) return setState({ finalists: fin.filter(f => f.id !== v) });
+      if (fin.length >= FINALIST_MAX) return toast(`결선은 최대 ${FINALIST_MAX}개예요`);
+      return setState({ finalists: [...fin, { id: t.id, text: t.text }] });
+    }
+    case 'unfin': return setState({ finalists: fin.filter(f => f.id !== v) });
+    case 'tdel':
+      await deleteDoc(doc(db, 'titles', v));
+      if (fin.some(f => f.id === v)) await setState({ finalists: fin.filter(f => f.id !== v) });
+      return;
+    case 'draw': {
+      const max = parseInt(app.querySelector('#luckyMax')?.value, 10);
+      if (!max || max < 1) return toast('티켓 마지막 번호를 먼저 적어 주세요');
+      const pool = []; for (let n = 1; n <= max; n++) if (!state.lucky.includes(n)) pool.push(n);
+      if (!pool.length) return toast('모든 번호를 이미 뽑았어요');
+      const pickN = pool[crypto.getRandomValues(new Uint32Array(1))[0] % pool.length];
+      return setState({ lucky: [...state.lucky, pickN], luckyMax: max });
+    }
+    case 'undraw': return setState({ lucky: state.lucky.slice(0, -1) });
+    case 'clearlucky': return setState({ lucky: [] });
+    case 'vaward': return setState({ voteAward: v, voteOpen: false, voteResult: null });
+    case 'vopen': return setState({ voteOpen: true });
+    case 'vclose': return setState({ voteOpen: false });
+    case 'vresult': {
+      const a = AWARDS_PART2.find(x => x.id === state.voteAward);
+      const c = countBy(votes, a.candidates.length);
+      return setState({ voteOpen: false, voteResult: { award: a.id, counts: c, winners: winnersOf(c) } });
+    }
+    case 'vhide': return setState({ voteResult: null });
+    case 'reset': confirmReset = true; return render();
+    case 'reset-cancel': confirmReset = false; return render();
+    case 'reset-go': {
+      confirmReset = false;
+      for (const col of ['titles', 'titleVotes', 'votes']) {
+        const snap = await getDocs(collection(db, col));
+        for (let i = 0; i < snap.docs.length; i += 400) {
+          const b = writeBatch(db); snap.docs.slice(i, i + 400).forEach(d => b.delete(d.ref)); await b.commit();
+        }
+      }
+      await setDoc(stateRef(), DEFAULT_STATE);
+      return toast('리허설 데이터를 모두 지웠어요');
+    }
+  }
+}
+
+app.addEventListener('click', handle);
+who.addEventListener('click', handle);
+async function handle(e) {
+  const b = e.target.closest('[data-act]');
+  if (!b || b.disabled || busy) return;
+  busy = true;
+  try { await act(b.dataset.act, b.dataset.v); }
+  catch (err) {
+    toast(err?.code === 'permission-denied' ? '권한이 없어요. 사회자 계정으로 로그인했는지 확인해 주세요.' : '저장하지 못했어요. 다시 눌러 주세요.');
+  } finally { busy = false; }
+}

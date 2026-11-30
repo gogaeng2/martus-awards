@@ -1,0 +1,5 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 600" width="800" height="600">
+<defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="hsl(150,45%,30%)"/><stop offset="1" stop-color="hsl(250,55%,18%)"/></linearGradient></defs>
+<rect width="800" height="600" fill="url(#g)"/><circle cx="227" cy="68" r="107" fill="hsl(250,70%,58%)" opacity=".35"/><circle cx="464" cy="11" r="126" fill="hsl(250,70%,72%)" opacity=".35"/><circle cx="427" cy="274" r="73" fill="hsl(250,70%,56%)" opacity=".35"/><circle cx="539" cy="244" r="68" fill="hsl(250,70%,60%)" opacity=".35"/><circle cx="268" cy="51" r="86" fill="hsl(250,70%,61%)" opacity=".35"/><circle cx="319" cy="312" r="175" fill="hsl(250,70%,61%)" opacity=".35"/>
+<text x="400" y="290" text-anchor="middle" font-family="sans-serif" font-size="56" font-weight="700" fill="#f1ebe2">제목학원 사진 2</text>
+<text x="400" y="350" text-anchor="middle" font-family="sans-serif" font-size="28" fill="#f1ebe2" opacity=".75">임시 사진</text></svg>

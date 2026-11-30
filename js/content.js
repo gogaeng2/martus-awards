@@ -1,0 +1,78 @@
+// ─────────────────────────────────────────────────────────────
+// 시상식 콘텐츠 설정 — 상 이름·후보 사진이 정해지면 여기만 고치면 됩니다.
+// 사진은 photos/ 폴더에 넣고 src 경로를 맞춰 주세요. (jpg, png, webp 모두 가능)
+// ※ 1부 수상작(정답)은 여기에 적지 않습니다. 코드가 공개라서,
+//    발표 순간 사회자 화면에서 고르는 방식으로 스포일러를 막습니다.
+// ─────────────────────────────────────────────────────────────
+
+// 본식 1부 · 미디어팀 선정 사진상
+export const AWARDS_PART1 = [
+  { id: 'p1-1', name: '1부 사진상 ①', note: '상 이름 미정', candidates: [
+    { src: 'photos/p1-1-a.svg', caption: '후보 A' },
+    { src: 'photos/p1-1-b.svg', caption: '후보 B' },
+    { src: 'photos/p1-1-c.svg', caption: '후보 C' } ] },
+  { id: 'p1-2', name: '1부 사진상 ②', note: '상 이름 미정', candidates: [
+    { src: 'photos/p1-2-a.svg', caption: '후보 A' },
+    { src: 'photos/p1-2-b.svg', caption: '후보 B' },
+    { src: 'photos/p1-2-c.svg', caption: '후보 C' } ] },
+  { id: 'p1-3', name: '1부 사진상 ③', note: '상 이름 미정', candidates: [
+    { src: 'photos/p1-3-a.svg', caption: '후보 A' },
+    { src: 'photos/p1-3-b.svg', caption: '후보 B' },
+    { src: 'photos/p1-3-c.svg', caption: '후보 C' } ] }
+];
+
+// 본식 2부 · 현장 투표 사진상 (id는 영문·숫자·하이픈만)
+export const AWARDS_PART2 = [
+  { id: 'v1', name: '투표 사진상 ①', note: '상 이름 미정', candidates: [
+    { src: 'photos/p2-1-a.svg', caption: 'A' },
+    { src: 'photos/p2-1-b.svg', caption: 'B' },
+    { src: 'photos/p2-1-c.svg', caption: 'C' } ] },
+  { id: 'v2', name: '투표 사진상 ②', note: '상 이름 미정', candidates: [
+    { src: 'photos/p2-2-a.svg', caption: 'A' },
+    { src: 'photos/p2-2-b.svg', caption: 'B' },
+    { src: 'photos/p2-2-c.svg', caption: 'C' } ] },
+  { id: 'v3', name: '투표 사진상 ③', note: '상 이름 미정', candidates: [
+    { src: 'photos/p2-3-a.svg', caption: 'A' },
+    { src: 'photos/p2-3-b.svg', caption: 'B' },
+    { src: 'photos/p2-3-c.svg', caption: 'C' } ] }
+];
+
+// 인터미션 · 마르투스 제목학원 사진
+export const TITLE_PHOTOS = [
+  { src: 'photos/title-1.svg' },
+  { src: 'photos/title-2.svg' },
+  { src: 'photos/title-3.svg' },
+  { src: 'photos/title-4.svg' }
+];
+
+export const TITLE_MAX = 30;      // 제목 최대 글자 수
+export const FINALIST_MAX = 5;    // 제목학원 결선 후보 수
+
+export const STAGES = [
+  { id: 'waiting', label: '입장 · 대기', en: 'Welcome' },
+  { id: 'opening', label: '오프닝', en: 'Opening' },
+  { id: 'part1',   label: '본식 1부', en: 'Part I' },
+  { id: 'title',   label: '제목학원', en: 'Intermission' },
+  { id: 'lucky',   label: '럭키드로우', en: 'Lucky Draw' },
+  { id: 'part2',   label: '본식 2부', en: 'Part II' },
+  { id: 'closing', label: '클로징', en: 'Closing' }
+];
+
+export const DEFAULT_STATE = {
+  stage: 'waiting',
+  part1Award: 0, part1Winner: null,
+  titleRound: 0, titlePhase: 'write', finalists: [], titleResult: null,
+  lucky: [], luckyMax: 0,
+  voteAward: '', voteOpen: false, voteResult: null
+};
+
+export const GUEST_URL = 'https://gogaeng2.github.io/martus-awards/#hall';
+
+export function stageOf(id) { return STAGES.find(s => s.id === id) || STAGES[0]; }
+export function winnersOf(counts) {
+  const max = Math.max(0, ...counts);
+  return max === 0 ? [] : counts.map((c, i) => c === max ? i : -1).filter(i => i >= 0);
+}
+export function esc(s) {
+  return String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+}

@@ -225,6 +225,57 @@ body {
 .stage p { margin: 0; font-size: 1.05rem; font-weight: 500; }
 .stage small { font-size: .84rem; color: var(--cream-dim); }
 
+
+/* ---------- 실시간 시상식장 ---------- */
+.live-wrap { display: flex; flex-direction: column; gap: 16px; }
+.lv-card { border: 1px solid var(--gold); border-radius: 16px; padding: 22px 18px; background: rgba(60, 6, 8, .3); display: flex; flex-direction: column; align-items: center; gap: 12px; text-align: center; min-width: 0; }
+.lv-eyebrow { font: 400 italic .95rem/1 var(--serif); color: var(--gold); letter-spacing: .05em; }
+.lv-title { margin: 0; font-size: 1.35rem; font-weight: 700; letter-spacing: -.01em; text-wrap: balance; }
+.lv-big { margin: 0; font-size: 1.2rem; font-weight: 700; line-height: 1.5; text-wrap: balance; }
+.lv-gold { color: var(--gold); font-size: 1.3rem; }
+.lv-sub { margin: 0; font-size: .92rem; line-height: 1.65; color: var(--cream-dim); }
+.lv-ok { margin: 0; font-size: .88rem; color: var(--gold); }
+.lv-verse { margin: 4px 0 0; font: .85rem/1.6 var(--verse); color: var(--gold); }
+.lv-live { display: inline-flex; align-items: center; gap: 7px; font: 500 .72rem/1 var(--sans); letter-spacing: .16em; color: var(--gold); vertical-align: middle; }
+.lv-live::before { content: ""; width: 8px; height: 8px; border-radius: 50%; background: var(--gold); animation: twinkle 1.6s ease-in-out infinite; }
+.lv-photos { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; width: 100%; }
+.lv-ph { margin: 0; display: flex; flex-direction: column; gap: 6px; transition: opacity .4s, transform .4s; min-width: 0; }
+.lv-ph img, .lv-hero, .lv-vc img { display: block; width: 100%; aspect-ratio: 4 / 3; object-fit: cover; border-radius: 10px; background: var(--red-deep); }
+.lv-ph figcaption { font-size: .78rem; color: var(--cream-dim); }
+.lv-ph.is-dim { opacity: .35; }
+.lv-ph.is-win img { outline: 3px solid var(--gold); outline-offset: 2px; }
+.lv-ph.is-win figcaption { color: var(--gold); font-weight: 700; letter-spacing: .12em; }
+.lv-form { width: 100%; display: flex; flex-direction: column; gap: 10px; }
+.lv-form textarea { width: 100%; box-sizing: border-box; resize: none; font: 500 1.05rem/1.5 var(--sans); color: var(--cream); background: rgba(30, 2, 4, .45); border: 1px solid var(--line); border-radius: 12px; padding: 12px 14px; }
+.lv-form textarea:focus { outline: none; border-color: var(--gold); }
+.lv-btn { appearance: none; border: 0; cursor: pointer; border-radius: 999px; padding: 14px 20px; font: 700 1rem/1 var(--sans); letter-spacing: .06em; color: var(--red-deep); background: var(--gold-grad); }
+.lv-btn:disabled { opacity: .5; }
+.lv-choices { width: 100%; display: flex; flex-direction: column; gap: 8px; }
+.lv-choice { appearance: none; cursor: pointer; display: flex; align-items: center; gap: 12px; width: 100%; text-align: left; padding: 13px 14px; border-radius: 12px; border: 1px solid var(--line); background: rgba(30, 2, 4, .35); color: var(--cream); font: 500 1rem/1.45 var(--sans); }
+.lv-choice > span:last-child { min-width: 0; overflow-wrap: anywhere; }
+.lv-key { flex: none; width: 28px; height: 28px; border-radius: 50%; display: grid; place-items: center; border: 1px solid var(--gold); color: var(--gold); font: 400 .95rem/1 var(--serif); }
+.lv-choice.is-on { border-color: var(--gold); background: rgba(243, 180, 67, .16); }
+.lv-choice.is-on .lv-key { background: var(--gold); color: var(--red-deep); }
+.lv-vote { width: 100%; display: flex; flex-direction: column; gap: 12px; }
+.lv-vc { appearance: none; cursor: pointer; padding: 0; position: relative; border: 2px solid transparent; border-radius: 14px; overflow: hidden; background: none; color: var(--cream); }
+.lv-vc:disabled { cursor: default; }
+.lv-vc img { border-radius: 0; }
+.lv-vc-bar { position: absolute; left: 0; right: 0; bottom: 0; display: flex; justify-content: space-between; align-items: center; padding: 10px 14px; background: linear-gradient(transparent, rgba(20, 0, 0, .8)); font: 500 .9rem/1 var(--sans); }
+.lv-vc-bar b { font: 500 1.3rem/1 var(--serif); }
+.lv-vc.is-on { border-color: var(--gold); }
+.lv-vc.is-on .lv-vc-bar span, .lv-vc.is-win .lv-vc-bar span { color: var(--gold); font-weight: 700; }
+.lv-vc.is-win { border-color: var(--gold); box-shadow: 0 0 0 4px rgba(243, 180, 67, .25); }
+.lv-balls { display: flex; flex-wrap: wrap; justify-content: center; gap: 10px; }
+.lv-ball { width: 64px; height: 64px; border-radius: 50%; display: grid; place-items: center; font: 500 1.6rem/1 var(--serif); font-variant-numeric: lining-nums; color: var(--red-deep); background: var(--gold-grad); box-shadow: 0 6px 18px rgba(30, 0, 0, .4); }
+.lv-ball.is-new { animation: rise .6s cubic-bezier(.2, .7, .2, 1) both; }
+.lv-toast { position: fixed; left: 50%; bottom: calc(24px + env(safe-area-inset-bottom, 0px)); transform: translate(-50%, 20px); opacity: 0; pointer-events: none; transition: .3s; background: var(--cream); color: var(--red-deep); font: 700 .92rem/1 var(--sans); padding: 13px 20px; border-radius: 999px; box-shadow: 0 8px 24px rgba(0, 0, 0, .35); z-index: 20; white-space: nowrap; }
+.lv-toast.show { opacity: 1; transform: translate(-50%, 0); }
+@media (min-width: 768px) and (min-height: 560px) {
+  .lv-card { padding: 30px 32px; }
+  .lv-vote { display: grid; grid-template-columns: repeat(3, 1fr); }
+  .lv-hero { max-width: 560px; }
+}
+
 /* ---------- PC / 태블릿: 인트로는 포스터 한 장처럼, 식순은 조금 넓게 ---------- */
 @media (min-width: 768px) and (min-height: 560px) {
   body { background-image: var(--noise), radial-gradient(110% 90% at 50% 40%, var(--red), var(--red-deep) 55%, var(--red-night)); }
@@ -473,12 +524,8 @@ body {
       <div class="rule"></div>
     </header>
 
-    <p class="hall-msg">입장을 환영합니다!<br>시상식이 끝날 때까지 이 화면을 켜 두세요.<br>제목학원과 현장 투표도 여기에서 열려요.</p>
-
-    <div class="stage">
-      <span class="live">LIVE</span>
-      <p>곧 시상식이 시작됩니다</p>
-      <small>2층 비전홀 · 2026 MEDIA TEAM</small>
+    <div id="live" class="live-wrap" aria-live="polite">
+      <div class="lv-card"><p class="lv-big">시상식장에 연결하는 중…</p></div>
     </div>
   </section>
 </main>
@@ -497,7 +544,9 @@ body {
   var cdBox = document.getElementById('cdBox');
   var cdD = document.getElementById('cdD'), cdH = document.getElementById('cdH'), cdM = document.getElementById('cdM'), cdS = document.getElementById('cdS');
 
-  function isOpen() { return Date.now() >= OPEN_AT; }
+  // 리허설용: 주소 끝에 ?preview 를 붙이면 시간과 상관없이 입장할 수 있어요
+  var PREVIEW = /[?&]preview\b/.test(location.search);
+  function isOpen() { return PREVIEW || Date.now() >= OPEN_AT; }
 
   function route() {
     var v = location.hash.slice(1);
@@ -512,6 +561,7 @@ body {
       if (k !== 'intro') views[k].classList.toggle('enter-anim', k === v && !!animate);
     });
     window.scrollTo(0, 0);
+    document.dispatchEvent(new CustomEvent('martus:view', { detail: v }));
   }
 
   function go(v) {
@@ -553,6 +603,6 @@ body {
   show(route());
 })();
 </script>
-
+<script type="module" src="js/guest.js"></script>
 </body>
 </html>

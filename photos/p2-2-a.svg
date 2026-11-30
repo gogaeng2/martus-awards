@@ -1,0 +1,5 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 600" width="800" height="600">
+<defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="hsl(240,45%,30%)"/><stop offset="1" stop-color="hsl(10,55%,18%)"/></linearGradient></defs>
+<rect width="800" height="600" fill="url(#g)"/><circle cx="649" cy="410" r="55" fill="hsl(10,70%,61%)" opacity=".35"/><circle cx="68" cy="213" r="152" fill="hsl(10,70%,60%)" opacity=".35"/><circle cx="112" cy="348" r="53" fill="hsl(10,70%,58%)" opacity=".35"/><circle cx="0" cy="580" r="78" fill="hsl(10,70%,72%)" opacity=".35"/><circle cx="103" cy="372" r="46" fill="hsl(10,70%,57%)" opacity=".35"/><circle cx="212" cy="385" r="78" fill="hsl(10,70%,75%)" opacity=".35"/>
+<text x="400" y="290" text-anchor="middle" font-family="sans-serif" font-size="56" font-weight="700" fill="#f1ebe2">후보 사진 A</text>
+<text x="400" y="350" text-anchor="middle" font-family="sans-serif" font-size="28" fill="#f1ebe2" opacity=".75">2부 투표상 2 · 임시</text></svg>
