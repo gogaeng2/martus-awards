@@ -1,0 +1,558 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="description" content="2026 미디어팀 마르투스 어워즈 · 12월 6일(주일) 3부 예배 직후 · 2층 비전홀">
+<meta property="og:title" content="MARTUS Awards 초대장">
+<meta property="og:description" content="12월 6일(주일) 3부 예배 직후 · 2층 비전홀">
+<meta name="theme-color" content="#8a1d1f">
+<style>:root{padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}body{margin:0}img{max-width:100%}[hidden]{display:none!important}</style>
+<title>MARTUS Awards 초대장</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,500;1,400&family=Noto+Sans+KR:wght@400;500;700&family=Gowun+Dodum&display=swap">
+<style>
+/* Layout: one phone-width column. Intro = poster recreated; 입장하기 swaps to the 식순 view (#program). Single deliberate dark-red look, matching the poster. */
+:root {
+  color-scheme: dark;
+  --red: #8a1d1f;
+  --red-deep: #6e1416;
+  --red-night: #470b0d;
+  --red-soft: #9c2a2b;
+  --cream: #f1ebe2;
+  --cream-dim: rgba(241, 235, 226, .72);
+  --gold: #f3b443;
+  --gold-hi: #ffe39a;
+  --gold-lo: #b97a1e;
+  --line: rgba(243, 180, 67, .35);
+  --serif: "Playfair Display", "Times New Roman", Georgia, serif;
+  --sans: "Noto Sans KR", "Apple SD Gothic Neo", "Malgun Gothic", system-ui, sans-serif;
+  --verse: "Gowun Dodum", "Noto Sans KR", "Apple SD Gothic Neo", sans-serif;
+  --gold-grad: linear-gradient(90deg, var(--gold-lo), var(--gold-hi) 45%, var(--gold) 70%, var(--gold-lo));
+  --noise: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 .55 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+}
+html, body { min-height: 100%; }
+[hidden] { display: none !important; }
+body {
+  background: var(--red);
+  background-image: var(--noise), radial-gradient(120% 80% at 50% 30%, var(--red-soft), var(--red) 55%, var(--red-deep));
+  background-attachment: fixed;
+  color: var(--cream);
+  font-family: var(--sans);
+  -webkit-font-smoothing: antialiased;
+  overflow-x: hidden;
+}
+.page {
+  max-width: 480px;
+  margin: 0 auto;
+  position: relative;
+  padding-left: max(16px, env(safe-area-inset-left, 0px));
+  padding-right: max(16px, env(safe-area-inset-right, 0px));
+}
+
+/* ---------- gold corner frames ---------- */
+.frame { position: absolute; inset: 14px 10px; pointer-events: none; }
+.corner { position: absolute; width: 42%; height: 30%; }
+.corner::before, .corner::after {
+  content: ""; position: absolute; border: 0 solid transparent;
+  border-image: linear-gradient(135deg, var(--gold-hi), var(--gold) 40%, var(--gold-lo)) 1;
+}
+.corner::before { inset: 0; }
+.corner::after { inset: 9px; }
+.c-tl { top: 0; left: 0; }
+.c-tl::before, .c-tl::after { border-top-width: 3px; border-left-width: 3px; right: auto; bottom: auto; width: 100%; height: 100%; }
+.c-tl::after { width: calc(100% - 30px); height: calc(100% - 22px); border-top-width: 2px; border-left-width: 2px; }
+.c-tr { top: 0; right: 0; }
+.c-tr::before, .c-tr::after { border-top-width: 3px; border-right-width: 3px; }
+.c-tr::after { left: 30px; bottom: 22px; border-top-width: 2px; border-right-width: 2px; }
+.c-bl { bottom: 0; left: 0; }
+.c-bl::before, .c-bl::after { border-bottom-width: 3px; border-left-width: 3px; }
+.c-bl::after { right: 30px; top: 22px; border-bottom-width: 2px; border-left-width: 2px; }
+.c-br { bottom: 0; right: 0; }
+.c-br::before, .c-br::after { border-bottom-width: 3px; border-right-width: 3px; }
+.c-br::after { left: 30px; top: 22px; border-bottom-width: 2px; border-right-width: 2px; }
+
+/* ---------- intro (poster) ---------- */
+.intro {
+  min-height: 100svh;
+  display: flex; flex-direction: column; align-items: center; justify-content: center;
+  text-align: center;
+  padding-block: 34px 30px;
+  position: relative;
+}
+.intro-inner { position: relative; z-index: 1; display: flex; flex-direction: column; align-items: center; width: 100%; }
+.north-star { width: min(56px, 7svh); height: min(56px, 7svh); margin-bottom: 4px; filter: drop-shadow(0 0 10px rgba(255, 210, 110, .55)); }
+.wordmark { font-family: var(--serif); font-weight: 400; line-height: .92; letter-spacing: -.01em; margin: 0; color: var(--cream); }
+.wordmark .w1 { display: block; font-size: min(clamp(3.4rem, 19vw, 5.4rem), 10.5svh); letter-spacing: -.015em; }
+.wordmark .w2 { display: block; font-size: min(clamp(3.2rem, 17.5vw, 5rem), 9.8svh); margin-top: .04em; }
+.trophy-wrap { position: relative; width: min(62%, 270px, 30svh); margin: 2.2svh 0 1.8svh; }
+.trophy-wrap svg { display: block; width: 100%; height: auto; }
+.when { font-weight: 500; font-size: min(clamp(1.3rem, 6.6vw, 1.9rem), 3.6svh); line-height: 1.5; margin: 0; letter-spacing: -.01em; }
+.when .bar { display: inline-block; margin: 0 .45em; opacity: .9; font-weight: 400; }
+.verse { font-family: var(--verse); color: var(--gold); font-size: clamp(.84rem, 3.7vw, 1rem); line-height: 1.6; margin: 1.2svh 0 0; }
+.verse .nw { white-space: nowrap; }
+.verse cite { display: block; font-style: normal; }
+.enter {
+  margin-top: 2.6svh;
+  appearance: none; cursor: pointer;
+  font: 700 1rem/1 var(--sans); letter-spacing: .12em;
+  color: var(--red-deep);
+  background: var(--gold-grad);
+  border: 0; border-radius: 999px;
+  padding: 16px 44px;
+  box-shadow: 0 6px 22px rgba(40, 0, 0, .45), inset 0 1px 0 rgba(255, 255, 255, .5);
+  display: inline-flex; align-items: center; gap: 10px;
+  position: relative; overflow: hidden;
+}
+.enter::after {
+  content: ""; position: absolute; top: 0; bottom: 0; width: 40%; left: -60%;
+  background: linear-gradient(100deg, transparent, rgba(255, 255, 255, .55), transparent);
+  animation: shine 3.2s ease-in-out 1.6s infinite;
+}
+.enter:focus-visible, .ghost:focus-visible { outline: 2px solid var(--cream); outline-offset: 4px; }
+.enter:active { transform: translateY(1px); }
+.team-pill {
+  margin-top: 2svh;
+  border: 1.5px solid var(--cream-dim); border-radius: 999px;
+  padding: 9px 34px;
+  font: 700 .82rem/1 var(--sans); letter-spacing: .1em; color: var(--cream);
+}
+@keyframes shine { 0% { left: -60%; } 45%, 100% { left: 130%; } }
+@keyframes rise { from { opacity: .001; transform: translateY(14px); } to { opacity: 1; transform: none; } }
+@keyframes twinkle { 0%, 100% { opacity: 1; transform: scale(1); } 50% { opacity: .55; transform: scale(.82); } }
+.intro .north-star, .intro .wordmark, .intro .trophy-wrap, .intro .when, .intro .verse, .intro .enter, .intro .team-pill { animation: rise .9s cubic-bezier(.2, .7, .2, 1) both; }
+.intro .wordmark { animation-delay: .1s; }
+.intro .trophy-wrap { animation-delay: .25s; }
+.intro .when { animation-delay: .4s; }
+.intro .verse { animation-delay: .5s; }
+.intro .enter { animation-delay: .65s; }
+.intro .team-pill { animation-delay: .75s; }
+.spark { transform-box: fill-box; transform-origin: center; animation: twinkle 2.6s ease-in-out infinite; }
+.spark.d2 { animation-delay: .8s; } .spark.d3 { animation-delay: 1.5s; }
+
+/* ---------- program ---------- */
+.program { padding-block: 40px 48px; }
+.program.enter-anim > * { animation: rise .7s cubic-bezier(.2, .7, .2, 1) both; }
+.program.enter-anim > *:nth-child(2) { animation-delay: .08s; }
+.program.enter-anim > *:nth-child(3) { animation-delay: .16s; }
+.program.enter-anim > *:nth-child(4) { animation-delay: .24s; }
+.program.enter-anim > *:nth-child(5) { animation-delay: .32s; }
+.top-bar { display: flex; justify-content: space-between; align-items: center; }
+.ghost {
+  appearance: none; background: none; cursor: pointer;
+  border: 1px solid var(--line); color: var(--cream-dim);
+  font: 500 .8rem/1 var(--sans); border-radius: 999px; padding: 9px 14px;
+  display: inline-flex; align-items: center; gap: 6px;
+}
+.mini-mark { font-family: var(--serif); font-size: 1.05rem; color: var(--cream); letter-spacing: .02em; }
+.mini-mark i { font-style: italic; color: var(--gold); }
+.head { text-align: center; padding-block: 34px 26px; }
+.head .eyebrow { font: 400 italic 1rem/1 var(--serif); color: var(--gold); letter-spacing: .06em; }
+.head h1 { font-family: var(--sans); font-weight: 700; font-size: 2.1rem; margin: 10px 0 0; letter-spacing: -.02em; }
+.head .rule { width: 120px; height: 2px; margin: 18px auto 0; background: var(--gold-grad); }
+.facts { display: grid; grid-template-columns: 1fr 1fr; border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); }
+.fact { padding: 16px 4px; display: flex; flex-direction: column; gap: 6px; min-width: 0; }
+.fact + .fact { border-left: 1px solid var(--line); padding-left: 16px; }
+.fact.wide { grid-column: 1 / -1; border-left: 0; padding-left: 4px; border-top: 1px solid var(--line); }
+.fact dt { font: 500 .72rem/1 var(--sans); letter-spacing: .14em; color: var(--gold); }
+.fact dd { margin: 0; font-size: 1.02rem; font-weight: 500; line-height: 1.45; }
+.fact dd small { display: block; font-size: .82rem; font-weight: 400; color: var(--cream-dim); }
+
+.order { list-style: none; margin: 34px 0 0; padding: 0; position: relative; }
+.order::before { content: ""; position: absolute; left: 21px; top: 10px; bottom: 30px; width: 1px; background: linear-gradient(var(--gold), var(--line) 85%, transparent); }
+.step { display: grid; grid-template-columns: 44px 1fr; gap: 14px; padding-bottom: 28px; position: relative; }
+.num {
+  width: 44px; height: 44px; border-radius: 50%;
+  display: grid; place-items: center;
+  font: 400 1.25rem/1 var(--serif); color: var(--gold);
+  background: var(--red-deep); border: 1px solid var(--gold);
+  position: relative; z-index: 1;
+}
+.step.main .num { background: var(--gold-grad); color: var(--red-deep); border-color: transparent; font-weight: 500; }
+.body { min-width: 0; padding-top: 2px; }
+.label { display: flex; align-items: baseline; justify-content: space-between; gap: 10px; flex-wrap: wrap; }
+.label h2 { margin: 0; font-size: 1.2rem; font-weight: 700; letter-spacing: -.01em; }
+.label h2 span { font: 400 italic .85rem/1 var(--serif); color: var(--gold); margin-left: 6px; letter-spacing: .03em; }
+.dur { font-size: .8rem; color: var(--cream-dim); font-variant-numeric: tabular-nums; white-space: nowrap; }
+.items { list-style: none; margin: 10px 0 0; padding: 0; display: flex; flex-direction: column; gap: 6px; }
+.items li { font-size: .94rem; line-height: 1.55; color: var(--cream); padding-left: 14px; position: relative; }
+.items li::before { content: ""; position: absolute; left: 0; top: .72em; width: 5px; height: 5px; transform: rotate(45deg); background: var(--gold); opacity: .8; }
+.note { margin-top: 10px; font-size: .84rem; line-height: 1.55; color: var(--cream-dim); padding: 10px 12px; border: 1px dashed var(--line); border-radius: 10px; }
+.note b { color: var(--gold); font-weight: 500; }
+
+.guide { margin-top: 18px; border: 1px solid var(--gold); border-radius: 14px; padding: 22px 20px; background: rgba(60, 6, 8, .28); position: relative; }
+.guide h3 { margin: 0 0 14px; font: 400 italic 1.15rem/1.2 var(--serif); color: var(--gold); text-align: center; }
+.guide h3 b { display: block; font: 700 1.05rem/1.4 var(--sans); color: var(--cream); margin-top: 4px; font-style: normal; }
+.guide ul { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 14px; }
+.guide li { display: grid; grid-template-columns: 26px 1fr; gap: 10px; font-size: .93rem; line-height: 1.55; }
+.guide li svg { width: 22px; height: 22px; margin-top: 1px; }
+.guide li strong { font-weight: 700; color: var(--cream); }
+.guide li p { margin: 0; color: var(--cream-dim); }
+.guide li p strong { color: var(--cream); }
+
+.closing { text-align: center; padding-top: 40px; display: flex; flex-direction: column; align-items: center; gap: 14px; }
+.closing .msg { font-size: 1rem; line-height: 1.7; margin: 0; text-wrap: balance; }
+.closing .verse { margin: 0; }
+
+/* ---------- 시상식 입장 버튼 (시간 잠금) ---------- */
+.hall-cta { display: flex; flex-direction: column; align-items: center; gap: 10px; text-align: center; padding-block: 4px 16px; }
+.hall-cta .enter { margin-top: 0; }
+.enter:disabled {
+  background: rgba(60, 6, 8, .3); color: var(--cream-dim);
+  box-shadow: inset 0 0 0 1.5px var(--line); cursor: not-allowed;
+}
+.enter:disabled::after { display: none; }
+.open-at { margin: 0; font-size: .86rem; color: var(--cream-dim); }
+.cd { display: flex; gap: 6px; align-items: flex-start; justify-content: center; margin-top: 8px; }
+.cd-cell { display: flex; flex-direction: column; align-items: center; gap: 7px; width: 60px; }
+.cd-cell b {
+  display: block; width: 100%; padding: 13px 0 11px; text-align: center;
+  border: 1px solid var(--gold); border-radius: 10px; background: rgba(60, 6, 8, .35);
+  font: 400 1.9rem/1 var(--serif); color: var(--cream);
+  font-variant-numeric: lining-nums tabular-nums;
+}
+.cd-cell span { font-size: .64rem; letter-spacing: .16em; color: var(--gold); }
+.cd i { font: 400 1.5rem/1 var(--serif); color: var(--gold); font-style: normal; padding-top: 15px; }
+.countdown { margin: 0; font-size: .86rem; color: var(--gold); font-variant-numeric: tabular-nums; min-height: 1.3em; }
+
+/* ---------- 시상식장 ---------- */
+.hall-msg { margin: 0; text-align: center; font-size: .98rem; line-height: 1.75; color: var(--cream); text-wrap: balance; }
+.stage { margin-top: 28px; border: 1px solid var(--gold); border-radius: 14px; padding: 28px 20px; text-align: center; background: rgba(60, 6, 8, .28); display: flex; flex-direction: column; align-items: center; gap: 10px; }
+.live { display: inline-flex; align-items: center; gap: 8px; font: 500 .74rem/1 var(--sans); letter-spacing: .16em; color: var(--gold); }
+.live::before { content: ""; width: 8px; height: 8px; border-radius: 50%; background: var(--gold); animation: twinkle 1.6s ease-in-out infinite; }
+.stage p { margin: 0; font-size: 1.05rem; font-weight: 500; }
+.stage small { font-size: .84rem; color: var(--cream-dim); }
+
+/* ---------- PC / 태블릿: 인트로는 포스터 한 장처럼, 식순은 조금 넓게 ---------- */
+@media (min-width: 768px) and (min-height: 560px) {
+  body { background-image: var(--noise), radial-gradient(110% 90% at 50% 40%, var(--red), var(--red-deep) 55%, var(--red-night)); }
+  .page { max-width: 700px; }
+  .intro {
+    box-sizing: border-box;
+    width: min(100%, calc((100svh - 64px) * .8));
+    height: calc(100svh - 64px);
+    min-height: 0;
+    margin: 32px auto;
+    padding-block: 40px;
+    background: var(--noise), radial-gradient(120% 80% at 50% 30%, var(--red-soft), var(--red) 55%, var(--red-deep));
+    box-shadow: 0 30px 90px rgba(20, 0, 0, .6), 0 0 0 1px rgba(243, 180, 67, .18);
+  }
+  .intro .trophy-wrap { width: min(60%, 240px, 20svh); margin: 1.6svh 0 1.4svh; }
+  .north-star { width: min(52px, 6svh); height: min(52px, 6svh); }
+  .wordmark .w1 { font-size: min(5.4rem, 8.6svh); }
+  .wordmark .w2 { font-size: min(5rem, 8svh); }
+  .when { font-size: min(1.8rem, 3.1svh); }
+  .intro .enter { margin-top: 2svh; }
+  .intro .team-pill { margin-top: 1.6svh; }
+  .program { padding-block: 56px 80px; }
+  .head h1 { font-size: 2.6rem; }
+  .head .eyebrow { font-size: 1.1rem; }
+  .fact dd { font-size: 1.1rem; }
+  .label h2 { font-size: 1.35rem; }
+  .items li { font-size: 1.02rem; }
+  .step { padding-bottom: 32px; }
+  .guide { padding: 28px 32px; }
+  .guide li { font-size: 1rem; }
+  .hall-msg { font-size: 1.08rem; }
+  .cd-cell { width: 72px; }
+  .cd-cell b { font-size: 2.3rem; }
+  .enter:not(:disabled):hover { filter: brightness(1.08); }
+  .ghost:hover { border-color: var(--gold); color: var(--cream); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation: none !important; transition: none !important; }
+}
+</style>
+
+</head>
+<body>
+<!-- 공용 SVG 심볼 -->
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <defs>
+    <linearGradient id="g-gold" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#ffe39a"/><stop offset=".5" stop-color="#f3b443"/><stop offset="1" stop-color="#d18f2a"/>
+    </linearGradient>
+    <path id="sp4" d="M0,-1 C.07,-.07 .07,-.07 1,0 C.07,.07 .07,.07 0,1 C-.07,.07 -.07,.07 -1,0 C-.07,-.07 -.07,-.07 0,-1Z"/>
+    <path id="sp4o" vector-effect="non-scaling-stroke" d="M0,-1 C.12,-.12 .12,-.12 1,0 C.12,.12 .12,.12 0,1 C-.12,.12 -.12,.12 -1,0 C-.12,-.12 -.12,-.12 0,-1Z"/>
+  </defs>
+</svg>
+
+<main class="page">
+  <!-- ========== INTRO ========== -->
+  <section class="intro" id="intro" aria-label="초대장 표지">
+    <div class="frame" aria-hidden="true"><span class="corner c-tl"></span><span class="corner c-tr"></span><span class="corner c-bl"></span><span class="corner c-br"></span></div>
+    <div class="intro-inner">
+      <svg class="north-star" viewBox="-1.1 -1.1 2.2 2.2" aria-hidden="true">
+        <use href="#sp4" fill="url(#g-gold)"/>
+        <use href="#sp4" fill="url(#g-gold)" transform="rotate(45) scale(.55)"/>
+      </svg>
+      <h1 class="wordmark"><span class="w1">MARTUS</span><span class="w2">Awards</span></h1>
+
+      <div class="trophy-wrap" aria-hidden="true">
+        <svg viewBox="0 0 300 260" fill="none" stroke="#f1ebe2" stroke-width="6.5" stroke-linecap="round" stroke-linejoin="round">
+          <!-- 왼쪽 반짝이 -->
+          <g stroke-width="3.2">
+            <g transform="translate(22 110) scale(17 26)"><use class="spark" href="#sp4o"/></g>
+            <g transform="translate(46 140) scale(11 17)"><use class="spark d2" href="#sp4o"/></g>
+            <!-- 오른쪽 반짝이 -->
+            <g transform="translate(262 50) scale(14 22)"><use class="spark d3" href="#sp4o"/></g>
+            <g transform="translate(284 20) scale(7 12)"><use class="spark" href="#sp4o"/></g>
+            <g transform="translate(292 42) scale(6 10)"><use class="spark d2" href="#sp4o"/></g>
+          </g>
+          <g transform="translate(40 8)">
+            <!-- 컵 -->
+            <path d="M46 18 C80 15 140 15 176 19 L172 72 C168 120 142 150 111 156 C80 151 54 121 49 72 Z"/>
+            <!-- 손잡이 -->
+            <path d="M47 30 C20 26 10 58 26 80 C36 94 50 102 64 110"/>
+            <path d="M48 46 C34 44 30 62 40 74 C46 82 54 88 60 92" stroke-width="5"/>
+            <path d="M175 30 C202 25 212 58 196 80 C186 94 172 102 158 110"/>
+            <path d="M174 46 C188 44 192 62 182 74 C176 82 168 88 162 92" stroke-width="5"/>
+            <!-- 별 -->
+            <polygon points="110,48 117.1,68.3 138.5,68.7 121.4,81.7 127.6,102.3 110,90 92.4,102.3 98.6,81.7 81.5,68.7 102.9,68.3" fill="#f1ebe2" stroke-width="3"/>
+            <!-- 기둥 -->
+            <path d="M101 156 C102 170 101 180 100 192"/>
+            <path d="M121 156 C120 170 121 180 122 192"/>
+            <!-- 받침 -->
+            <path d="M80 194 C100 192 124 192 142 194 L141 220 C120 221 100 221 81 219 Z"/>
+            <path d="M58 222 C96 219 130 219 164 222 L165 240 C128 243 92 243 57 240 Z"/>
+          </g>
+        </svg>
+      </div>
+
+      <p class="when">12월 6일 (주일)<br>3부 예배 직후<span class="bar">|</span>2층 비전홀</p>
+      <p class="verse"><span class="nw">“ 하나님이 모든 것을 지으시되</span> <span class="nw">때를 따라 아름답게 하셨고 ”</span><cite>전도서 3장 11절</cite></p>
+
+      <button class="enter" id="enterBtn" type="button">입장하기
+        <svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><path d="M3 8h9M8.5 4l4 4-4 4" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      </button>
+      <div class="team-pill">2026 MEDIA TEAM</div>
+    </div>
+  </section>
+
+  <!-- ========== PROGRAM ========== -->
+  <section class="program" id="program" aria-label="식순" hidden>
+    <div class="top-bar">
+      <button class="ghost" id="backBtn" type="button">
+        <svg width="14" height="14" viewBox="0 0 16 16" aria-hidden="true"><path d="M13 8H4M7.5 4l-4 4 4 4" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        초대장
+      </button>
+      <span class="mini-mark">MARTUS <i>Awards</i></span>
+    </div>
+
+    <header class="head">
+      <div class="eyebrow">Order of Ceremony</div>
+      <h1>식순</h1>
+      <div class="rule"></div>
+    </header>
+
+    <dl class="facts">
+      <div class="fact"><dt>DATE</dt><dd>12월 6일 (주일)<small>3부 예배 직후</small></dd></div>
+      <div class="fact"><dt>PLACE</dt><dd>2층 비전홀<small>레드카펫을 따라 입장</small></dd></div>
+      <div class="fact wide"><dt>RUNNING TIME</dt><dd>약 1시간 30분 – 2시간</dd></div>
+    </dl>
+
+    <ol class="order">
+      <li class="step">
+        <div class="num">1</div>
+        <div class="body">
+          <div class="label"><h2>사전행사<span>Reception</span></h2></div>
+          <ul class="items">
+            <li>입장 및 리셉션 · VIP 티켓 수령</li>
+            <li>포토월 &amp; 레드카펫 촬영</li>
+            <li>웰컴드링크와 다과</li>
+          </ul>
+        </div>
+      </li>
+      <li class="step">
+        <div class="num">2</div>
+        <div class="body">
+          <div class="label"><h2>오프닝<span>Opening</span></h2></div>
+          <ul class="items">
+            <li>개회 선언, 사회자 인사 및 내빈 소개</li>
+            <li>식순 소개</li>
+            <li>축전 영상</li>
+          </ul>
+        </div>
+      </li>
+      <li class="step main">
+        <div class="num">3</div>
+        <div class="body">
+          <div class="label"><h2>본식 1부<span>Part I</span></h2></div>
+          <ul class="items">
+            <li>미디어팀 선정 사진상 시상</li>
+          </ul>
+        </div>
+      </li>
+      <li class="step">
+        <div class="num">4</div>
+        <div class="body">
+          <div class="label"><h2>인터미션<span>Intermission</span></h2></div>
+          <ul class="items">
+            <li>마르투스 제목학원</li>
+            <li>럭키드로우</li>
+          </ul>
+        </div>
+      </li>
+      <li class="step main">
+        <div class="num">5</div>
+        <div class="body">
+          <div class="label"><h2>본식 2부<span>Part II</span></h2></div>
+          <ul class="items">
+            <li>현장 투표 사진상</li>
+          </ul>
+        </div>
+      </li>
+      <li class="step">
+        <div class="num">6</div>
+        <div class="body">
+          <div class="label"><h2>클로징<span>Closing</span></h2></div>
+          <ul class="items">
+            <li>마르투스 1년 회고 영상</li>
+            <li>폐회</li>
+          </ul>
+        </div>
+      </li>
+    </ol>
+
+    <div class="hall-cta">
+      <button class="enter" id="hallBtn" type="button" disabled aria-describedby="openAt countdown">입장하기
+        <svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><path d="M3 8h9M8.5 4l4 4-4 4" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      </button>
+      <div class="cd" id="cdBox" role="timer" aria-label="입장까지 남은 시간">
+        <div class="cd-cell"><b id="cdD">0</b><span>DAYS</span></div><i aria-hidden="true">:</i>
+        <div class="cd-cell"><b id="cdH">00</b><span>HOURS</span></div><i aria-hidden="true">:</i>
+        <div class="cd-cell"><b id="cdM">00</b><span>MIN</span></div><i aria-hidden="true">:</i>
+        <div class="cd-cell"><b id="cdS">00</b><span>SEC</span></div>
+      </div>
+      <p class="open-at" id="openAt">12월 6일 (주일) 오후 2시 30분에 열려요</p>
+      <p class="countdown" id="countdown" aria-live="polite" hidden></p>
+    </div>
+
+    <aside class="guide">
+      <h3>Guest Guide<b>이렇게 함께해 주세요</b></h3>
+      <ul>
+        <li>
+          <svg viewBox="0 0 24 24" fill="none" stroke="#f3b443" stroke-width="1.8" stroke-linejoin="round" aria-hidden="true"><path d="M3 7h18v3a2 2 0 0 0 0 4v3H3v-3a2 2 0 0 0 0-4z"/><path d="M14 7v10" stroke-dasharray="2 2"/></svg>
+          <p><strong>입구에서 이 초대장 화면을 보여주세요.</strong><br>VIP 티켓을 드려요. 자리는 티켓에 적힌 테이블로, 완전 랜덤이에요.<br>티켓은 럭키드로우 추첨에 쓰이니 잘 챙겨 주세요.</p>
+        </li>
+        <li>
+          <svg viewBox="0 0 24 24" fill="none" stroke="#f3b443" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="6" y="2.5" width="12" height="19" rx="2.5"/><path d="M10.5 18.5h3"/></svg>
+          <p><strong>휴대폰을 꼭 챙겨 주세요.</strong><br>제목학원과 현장 투표 사진상 모두 휴대폰으로 참여해요.</p>
+        </li>
+        <li>
+          <svg viewBox="0 0 24 24" fill="none" stroke="#f3b443" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 8h3l2-2.5h6L17 8h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></svg>
+          <p><strong>레드카펫 포토존에서 한 장 남겨요.</strong><br>올해의 마지막 사진은 여러분이 주인공이에요.</p>
+        </li>
+      </ul>
+    </aside>
+
+    <footer class="closing">
+      <svg width="26" height="26" viewBox="-1.1 -1.1 2.2 2.2" aria-hidden="true"><use href="#sp4" fill="url(#g-gold)"/><use href="#sp4" fill="url(#g-gold)" transform="rotate(45) scale(.55)"/></svg>
+      <p class="msg">마르투스의 모든 순간이<br>하나님의 때 안에서 아름다웠습니다.</p>
+      <p class="verse"><span class="nw">“ 하나님이 모든 것을 지으시되</span> <span class="nw">때를 따라 아름답게 하셨고 ”</span><cite>전도서 3장 11절</cite></p>
+      <div class="team-pill">2026 MEDIA TEAM</div>
+    </footer>
+  </section>
+
+  <!-- ========== HALL (시상식 진행) ========== -->
+  <section class="program hall" id="hall" aria-label="시상식장" hidden>
+    <div class="top-bar">
+      <button class="ghost" id="hallBack" type="button">
+        <svg width="14" height="14" viewBox="0 0 16 16" aria-hidden="true"><path d="M13 8H4M7.5 4l-4 4 4 4" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        식순
+      </button>
+      <span class="mini-mark">MARTUS <i>Awards</i></span>
+    </div>
+
+    <header class="head">
+      <div class="eyebrow">Now Live</div>
+      <h1>시상식장</h1>
+      <div class="rule"></div>
+    </header>
+
+    <p class="hall-msg">입장을 환영합니다!<br>시상식이 끝날 때까지 이 화면을 켜 두세요.<br>제목학원과 현장 투표도 여기에서 열려요.</p>
+
+    <div class="stage">
+      <span class="live">LIVE</span>
+      <p>곧 시상식이 시작됩니다</p>
+      <small>2층 비전홀 · 2026 MEDIA TEAM</small>
+    </div>
+  </section>
+</main>
+
+<script>
+(function () {
+  // 시상식장 오픈 시각: 2026-12-06 14:30 KST (= 05:30 UTC). 보는 사람의 시간대와 무관하게 동일.
+  var OPEN_AT = Date.UTC(2026, 11, 6, 5, 30, 0);
+  var views = {
+    intro: document.getElementById('intro'),
+    program: document.getElementById('program'),
+    hall: document.getElementById('hall')
+  };
+  var hallBtn = document.getElementById('hallBtn');
+  var countdown = document.getElementById('countdown');
+  var cdBox = document.getElementById('cdBox');
+  var cdD = document.getElementById('cdD'), cdH = document.getElementById('cdH'), cdM = document.getElementById('cdM'), cdS = document.getElementById('cdS');
+
+  function isOpen() { return Date.now() >= OPEN_AT; }
+
+  function route() {
+    var v = location.hash.slice(1);
+    if (!views[v]) v = 'intro';
+    if (v === 'hall' && !isOpen()) v = 'program';
+    return v;
+  }
+
+  function show(v, animate) {
+    Object.keys(views).forEach(function (k) {
+      views[k].hidden = k !== v;
+      if (k !== 'intro') views[k].classList.toggle('enter-anim', k === v && !!animate);
+    });
+    window.scrollTo(0, 0);
+  }
+
+  function go(v) {
+    var target = v === 'intro' ? '' : '#' + v;
+    if ((location.hash || '') !== target && !(target === '' && location.hash === '#')) {
+      location.hash = v === 'intro' ? '' : v; // hashchange가 화면을 바꿔요
+    } else {
+      show(v, true);
+    }
+  }
+
+  function pad(n) { return (n < 10 ? '0' : '') + n; }
+  function tick() {
+    var left = OPEN_AT - Date.now();
+    if (left <= 0) {
+      hallBtn.disabled = false;
+      cdBox.hidden = true;
+      countdown.hidden = false;
+      countdown.textContent = '지금 입장할 수 있어요';
+      clearInterval(timer);
+      return;
+    }
+    hallBtn.disabled = true;
+    var s = Math.floor(left / 1000);
+    var d = Math.floor(s / 86400), h = Math.floor(s % 86400 / 3600), m = Math.floor(s % 3600 / 60), sec = s % 60;
+    cdD.textContent = d;
+    cdH.textContent = pad(h);
+    cdM.textContent = pad(m);
+    cdS.textContent = pad(sec);
+  }
+  var timer = setInterval(tick, 1000);
+  tick();
+
+  document.getElementById('enterBtn').addEventListener('click', function () { go('program'); });
+  document.getElementById('backBtn').addEventListener('click', function () { go('intro'); });
+  document.getElementById('hallBack').addEventListener('click', function () { go('program'); });
+  hallBtn.addEventListener('click', function () { if (isOpen()) go('hall'); });
+  window.addEventListener('hashchange', function () { show(route(), true); });
+  show(route());
+})();
+</script>
+
+</body>
+</html>
