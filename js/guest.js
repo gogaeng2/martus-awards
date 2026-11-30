@@ -1,4 +1,5 @@
 // 참석자 휴대폰: 시상식장(#hall) 화면. 사회자가 단계를 넘기면 자동으로 바뀝니다.
+import './lightbox.js';
 import { db, ensureAnon, doc, getDoc, setDoc, onSnapshot, serverTimestamp, stateRef } from './fb.js';
 import {
   AWARDS_PART1, AWARDS_PART2, TITLE_PHOTOS, TITLE_MAX, NICK_MAX, DEFAULT_STATE, stageOf, winnersOf, esc
@@ -61,6 +62,7 @@ function card(eyebrow, inner, title) {
   return `<div class="lv-card">${eyebrow ? `<div class="lv-eyebrow">${esc(eyebrow)}</div>` : ''}${title ? `<h2 class="lv-title">${title}</h2>` : ''}${inner}</div>`;
 }
 const live = '<span class="lv-live">LIVE</span>';
+const ZI = '<svg width="15" height="15" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="7" cy="7" r="4.6"/><path d="M10.6 10.6L14 14M7 5v4M5 7h4"/></svg>';
 
 function render() {
   const key = JSON.stringify([state, mine]);
@@ -84,7 +86,7 @@ function render() {
       html = card('Part I · 미디어팀 선정', `
         <div class="lv-photos">${a.candidates.map((c, i) => `
           <figure class="lv-ph ${w === i ? 'is-win' : w != null ? 'is-dim' : ''}">
-            <img src="${esc(c.src)}" alt="${esc(a.name)} ${esc(c.caption)}" loading="lazy">
+            <button class="lv-zbtn" type="button" data-zoom="${esc(c.src)}" data-cap="${esc(a.name)} · ${esc(c.caption)}" aria-label="${esc(c.caption)} 크게 보기"><img src="${esc(c.src)}" alt="${esc(a.name)} ${esc(c.caption)}" loading="lazy"><span class="lv-zi">${ZI}</span></button>
             <figcaption>${w === i ? 'WINNER' : esc(c.caption)}</figcaption>
           </figure>`).join('')}</div>
         <p class="lv-sub">${w == null ? '수상작 발표를 기다리고 있어요' : '수상을 축하합니다!'}</p>`, esc(a.name));
@@ -119,7 +121,7 @@ function renderTitle() {
   const r = state.titleRound;
   const photo = TITLE_PHOTOS[r] || TITLE_PHOTOS[0];
   const id = r + '_' + uid;
-  const img = `<img class="lv-hero" src="${esc(photo.src)}" alt="제목학원 사진 ${r + 1}">`;
+  const img = `<button class="lv-zbtn" type="button" data-zoom="${esc(photo.src)}" data-cap="제목학원 · 사진 ${r + 1}" aria-label="사진 크게 보기"><img class="lv-hero" src="${esc(photo.src)}" alt="제목학원 사진 ${r + 1}"><span class="lv-zi">${ZI}</span></button>`;
   const head = `제목학원 · 사진 ${r + 1}`;
 
   if (state.titlePhase === 'write') {
@@ -164,10 +166,11 @@ function renderVote() {
     <p class="lv-sub">${state.voteOpen && !res ? live : ''} ${status}</p>
     <div class="lv-vote">${a.candidates.map((c, i) => {
       const pct = total ? Math.round(res.counts[i] / total * 100) : 0;
-      return `<button type="button" class="lv-vc ${myv && myv.choice === i ? 'is-on' : ''} ${w.includes(i) ? 'is-win' : ''}" data-vote="${i}" ${state.voteOpen && !res ? '' : 'disabled'}>
+      return `<div class="lv-vcw"><button type="button" class="lv-vc ${myv && myv.choice === i ? 'is-on' : ''} ${w.includes(i) ? 'is-win' : ''}" data-vote="${i}" ${state.voteOpen && !res ? '' : 'disabled'}>
         <img src="${esc(c.src)}" alt="후보 ${esc(c.caption)}" loading="lazy">
         <span class="lv-vc-bar"><b>${esc(c.caption)}</b>${res ? `<span>${w.includes(i) ? 'WINNER · ' : ''}${pct}%</span>` : myv && myv.choice === i ? '<span>내 선택</span>' : ''}</span>
-      </button>`; }).join('')}</div>`, esc(a.name));
+      </button><button class="lv-zoom" type="button" data-zoom="${esc(c.src)}" data-cap="${esc(a.name)} · 후보 ${esc(c.caption)}" aria-label="후보 ${esc(c.caption)} 크게 보기">${ZI}</button></div>`; }).join('')}</div>
+    <p class="lv-sub">돋보기를 누르면 사진을 크게 볼 수 있어요.</p>`, esc(a.name));
 }
 
 // ---------- 입력 처리 ----------

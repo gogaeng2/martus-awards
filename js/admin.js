@@ -4,6 +4,8 @@ import {
   db, watchUser, googleSignIn, logout, setState, stateRef,
   doc, setDoc, deleteDoc, onSnapshot, collection, query, where, getDocs, writeBatch
 } from './fb.js';
+import './lightbox.js';
+const ZI = '<svg width="15" height="15" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="7" cy="7" r="4.6"/><path d="M10.6 10.6L14 14M7 5v4M5 7h4"/></svg>';
 import {
   AWARDS_PART1, AWARDS_PART2, TITLE_PHOTOS, STAGES, DEFAULT_STATE, winnersOf, esc
 } from './content.js';
@@ -113,9 +115,12 @@ function part1() {
   const w = state.part1Winner;
   return `<div class="sec"><span class="lbl">발표할 상</span><div class="row">${AWARDS_PART1.map((x, i) => `
       <button class="line-btn ${i === state.part1Award ? 'is-on' : ''}" data-act="p1award" data-v="${i}" type="button">${esc(x.name)}</button>`).join('')}</div></div>
-    <div class="sec"><span class="lbl">수상작 발표 · 누르는 순간 스크린과 휴대폰에 공개돼요</span>
+    <div class="sec"><span class="lbl">후보 · 사진을 누르면 크게 보여요</span>
+      <p class="hint"><b>수상 발표</b> 버튼을 누르는 순간 스크린과 참석자 휴대폰에 공개돼요.</p>
       <div class="thumbs">${a.candidates.map((c, i) => `
-        <button class="thumb ${w === i ? 'is-on' : ''}" data-act="p1win" data-v="${i}" type="button"><img src="${esc(c.src)}" alt=""><span>${esc(c.caption)}${w === i ? '<b>WINNER</b>' : ''}</span></button>`).join('')}</div>
+        <div class="thumb ${w === i ? 'is-on' : ''}">
+          <button class="ph" type="button" data-zoom="${esc(c.src)}" data-cap="${esc(a.name)} · ${esc(c.caption)}" aria-label="${esc(c.caption)} 크게 보기"><img src="${esc(c.src)}" alt=""><span class="zi">${ZI}</span></button>
+          <span>${esc(c.caption)}${w === i ? '<b>WINNER</b>' : `<button class="mini" data-act="p1win" data-v="${i}" type="button">수상 발표</button>`}</span></div>`).join('')}</div>
       <div class="row">${w != null ? `<button class="line-btn" data-act="p1clear" type="button">발표 취소 (다시 숨기기)</button>` : ''}
       ${state.part1Award < AWARDS_PART1.length - 1 ? `<button class="gold-btn" data-act="p1award" data-v="${state.part1Award + 1}" type="button">다음 상으로 →</button>` : ''}</div></div>`;
 }
@@ -170,7 +175,7 @@ function part2() {
   const res = state.voteResult && state.voteResult.award === a.id ? state.voteResult : null;
   const next = AWARDS_PART2.findIndex(x => x.id === a.id) + 1;
   return pick + `<div class="sec"><span class="lbl">실시간 집계 · 사회자에게만 보여요 · 총 ${votes.length}표</span>
-      <div class="thumbs">${a.candidates.map((c, i) => `<div class="thumb ${res && res.winners.includes(i) ? 'is-on' : ''}"><img src="${esc(c.src)}" alt=""><span>${esc(c.caption)}<b>${counts[i]}표</b></span></div>`).join('')}</div></div>
+      <div class="thumbs">${a.candidates.map((c, i) => `<div class="thumb ${res && res.winners.includes(i) ? 'is-on' : ''}"><button class="ph" type="button" data-zoom="${esc(c.src)}" data-cap="${esc(a.name)} · 후보 ${esc(c.caption)}" aria-label="후보 ${esc(c.caption)} 크게 보기"><img src="${esc(c.src)}" alt=""><span class="zi">${ZI}</span></button><span>${esc(c.caption)}<b>${counts[i]}표</b></span></div>`).join('')}</div></div>
     <div class="sec"><span class="lbl">진행</span><div class="row">
       <button class="line-btn ${state.voteOpen ? 'is-on' : ''}" data-act="vopen" type="button" ${state.voteOpen || res ? 'disabled' : ''}>① 투표 열기</button>
       <button class="line-btn" data-act="vclose" type="button" ${!state.voteOpen ? 'disabled' : ''}>② 투표 마감</button>
