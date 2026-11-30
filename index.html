@@ -76,32 +76,34 @@ body {
 
 /* ---------- intro (poster) ---------- */
 .intro {
+  box-sizing: border-box;
   min-height: 100svh;
   display: flex; flex-direction: column; align-items: center; justify-content: center;
   text-align: center;
-  padding-block: 34px 30px;
+  padding-block: 30px 26px;
+  padding-inline: 18px;
   position: relative;
 }
 .intro-inner { position: relative; z-index: 1; display: flex; flex-direction: column; align-items: center; width: 100%; }
-.north-star { width: min(56px, 7svh); height: min(56px, 7svh); margin-bottom: 4px; filter: drop-shadow(0 0 10px rgba(255, 210, 110, .55)); }
+.north-star { width: min(48px, 6svh); height: min(48px, 6svh); margin-bottom: 4px; filter: drop-shadow(0 0 10px rgba(255, 210, 110, .55)); }
 .wordmark { font-family: var(--serif); font-weight: 400; line-height: .92; letter-spacing: -.01em; margin: 0; color: var(--cream); }
-.wordmark .w1 { display: block; font-size: min(clamp(3.4rem, 19vw, 5.4rem), 10.5svh); letter-spacing: -.015em; }
-.wordmark .w2 { display: block; font-size: min(clamp(3.2rem, 17.5vw, 5rem), 9.8svh); margin-top: .04em; }
-.trophy-wrap { position: relative; width: min(62%, 270px, 30svh); margin: 2.2svh 0 1.8svh; }
+.wordmark .w1 { display: block; font-size: min(clamp(2.7rem, 15.5vw, 5.4rem), 9svh); letter-spacing: -.015em; }
+.wordmark .w2 { display: block; font-size: min(clamp(2.5rem, 14.2vw, 5rem), 8.4svh); margin-top: .04em; }
+.trophy-wrap { position: relative; width: min(52%, 270px, 25svh); margin: 1.8svh 0 1.4svh; }
 .trophy-wrap svg { display: block; width: 100%; height: auto; }
-.when { font-weight: 500; font-size: min(clamp(1.3rem, 6.6vw, 1.9rem), 3.6svh); line-height: 1.5; margin: 0; letter-spacing: -.01em; }
+.when { font-weight: 500; font-size: min(clamp(1.05rem, 5.4vw, 1.9rem), 3.1svh); line-height: 1.5; margin: 0; letter-spacing: -.01em; }
 .when .bar { display: inline-block; margin: 0 .45em; opacity: .9; font-weight: 400; }
-.verse { font-family: var(--verse); color: var(--gold); font-size: clamp(.84rem, 3.7vw, 1rem); line-height: 1.6; margin: 1.2svh 0 0; }
+.verse { font-family: var(--verse); color: var(--gold); font-size: clamp(.76rem, 3.4vw, .95rem); line-height: 1.6; margin: 1.2svh 0 0; }
 .verse .nw { white-space: nowrap; }
 .verse cite { display: block; font-style: normal; }
 .enter {
-  margin-top: 2.6svh;
+  margin-top: 2.2svh;
   appearance: none; cursor: pointer;
   font: 700 1rem/1 var(--sans); letter-spacing: .12em;
   color: var(--red-deep);
   background: var(--gold-grad);
   border: 0; border-radius: 999px;
-  padding: 16px 44px;
+  padding: 14px 38px;
   box-shadow: 0 6px 22px rgba(40, 0, 0, .45), inset 0 1px 0 rgba(255, 255, 255, .5);
   display: inline-flex; align-items: center; gap: 10px;
   position: relative; overflow: hidden;
@@ -114,10 +116,10 @@ body {
 .enter:focus-visible, .ghost:focus-visible { outline: 2px solid var(--cream); outline-offset: 4px; }
 .enter:active { transform: translateY(1px); }
 .team-pill {
-  margin-top: 2svh;
+  margin-top: 1.8svh;
   border: 1.5px solid var(--cream-dim); border-radius: 999px;
-  padding: 9px 34px;
-  font: 700 .82rem/1 var(--sans); letter-spacing: .1em; color: var(--cream);
+  padding: 8px 28px;
+  font: 700 .76rem/1 var(--sans); letter-spacing: .1em; color: var(--cream);
 }
 @keyframes shine { 0% { left: -60%; } 45%, 100% { left: 130%; } }
 @keyframes rise { from { opacity: .001; transform: translateY(14px); } to { opacity: 1; transform: none; } }
@@ -388,7 +390,7 @@ body {
       </div>
 
       <p class="when">12월 6일 (주일)<br>3부 예배 직후<span class="bar">|</span>2층 비전홀</p>
-      <p class="verse"><span class="nw">“ 하나님이 모든 것을 지으시되</span> <span class="nw">때를 따라 아름답게 하셨고 ”</span><cite>전도서 3장 11절</cite></p>
+      <p class="verse"><span class="nw">“ 하나님이 모든 것을 지으시되</span><br><span class="nw">때를 따라 아름답게 하셨고 ”</span><cite>전도서 3장 11절</cite></p>
 
       <button class="enter" id="enterBtn" type="button">입장하기
         <svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><path d="M3 8h9M8.5 4l4 4-4 4" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
