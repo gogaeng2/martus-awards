@@ -79,10 +79,10 @@ function render() {
       break;
     case 'opening': {
       const step = state.openingStep || 0;
-      const names = (label, list) => list.length ? `<p class="lv-sub"><b class="lv-gold" style="font-size:.8rem;letter-spacing:.12em">${label}</b> ${list.map(esc).join(' · ')}</p>` : '';
+      const names = (label, list) => list.length ? `<p class="lv-sub"><b class="lv-gold" style="font-size:.8rem;letter-spacing:.12em">${label}</b> ${list.map(n => `<span style="white-space:nowrap">${esc(n)}</span>`).join(' · ')}</p>` : '';
       if (step === 1) html = card('Order of Ceremony', `<ol class="lv-prog">${PROGRAM.map((p, i) => `<li><span class="lv-key">${i + 1}</span><div><b>${esc(p.ko)}</b> <i>${esc(p.en)}</i><small>${p.items.map(esc).join(' · ')}</small></div></li>`).join('')}</ol>`, '오늘의 식순');
       else if (step === 2) html = card('Congratulatory Film', `${live}<p class="lv-big">축전 영상</p><p class="lv-sub">스크린을 함께 봐 주세요.</p>`);
-      else html = card('Opening Ceremony', `${live}<p class="lv-big">개회를 선언합니다</p><p class="lv-sub">사회자 인사와 내빈 소개가 이어집니다.</p>${names('사회', OPENING.HOSTS)}${names('내빈', OPENING.GUESTS)}`);
+      else html = card('Opening Ceremony', `${live}<p class="lv-big">개회를 선언합니다</p><p class="lv-sub">사회자 인사와 내빈 소개가 이어집니다.</p>${names('사회', OPENING.HOSTS)}${names('내빈', OPENING.GUESTS)}${names('미디어팀', OPENING.TEAM || [])}`);
       break;
     }
     case 'part1': {

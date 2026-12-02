@@ -75,7 +75,7 @@ function draw() {
       } else {
         html = `<div class="center"><div class="eyebrow">Opening Ceremony</div><h1 class="word">MARTUS<small>Awards</small></h1><div class="rule"></div>
           <p class="h1" style="font-size:5.2vmin">개회를 선언합니다</p>
-          ${names('사회', OPENING.HOSTS)}${names('내빈', OPENING.GUESTS)}
+          ${names('사회', OPENING.HOSTS)}${names('내빈', OPENING.GUESTS)}${names('미디어팀', OPENING.TEAM || [])}
           <p class="verse">“ 하나님이 모든 것을 지으시되 때를 따라 아름답게 하셨고 ” · 전도서 3:11</p></div>`;
       }
       break;
