@@ -1,8 +1,8 @@
 // 프로젝터 스크린: 사회자 화면의 조작을 따라 자동으로 바뀝니다. 읽기 전용.
-import { db, ensureAnon, onSnapshot, collection, query, where, stateRef } from './fb.js?v=20261202j';
+import { db, ensureAnon, onSnapshot, collection, query, where, stateRef } from './fb.js?v=20261202k';
 import {
   AWARDS_PART1, AWARDS_PART2, TITLE_PHOTOS, DEFAULT_STATE, GUEST_URL, EXHIBITION_URL, OPENING, PROGRAM, NOTICES, stageOf, esc
-} from './content.js?v=20261202j';
+} from './content.js?v=20261202k';
 
 const main = document.getElementById('main');
 const nowEl = document.getElementById('now');
@@ -116,7 +116,7 @@ function draw() {
       break;
     }
     case 'closing': {
-      const thanks = `<div class="center"><div class="eyebrow">Thank you</div><h1 class="word">MARTUS<small>Awards</small></h1><div class="rule"></div><p class="h1" style="font-size:4.4vmin">마르투스의 모든 순간이<br>하나님의 때 안에서 아름다웠습니다</p><p class="verse">2026 MEDIA TEAM</p></div>`;
+      const thanks = `<div class="center open-hero"><div class="eyebrow">Thank you</div><h1 class="word">MARTUS<small>Awards</small></h1><div class="rule"></div><p class="h1" style="font-size:4.4vmin;line-height:1.55">마르투스의 모든 순간이<br>하나님의 때 안에서 아름다웠습니다</p><p class="verse" style="margin-top:1.6vmin">2026 MEDIA TEAM</p></div>`;
       html = EXHIBITION_URL
         ? `<div class="welcome">${thanks}<div class="qr-box"><div class="qr" id="qr" data-url="${esc(EXHIBITION_URL)}"></div><p>온라인 전시관에서<br>올해의 사진을 더 만나 보세요</p><small>팸톡에도 링크를 공유해 드려요</small></div></div>`
         : thanks;
