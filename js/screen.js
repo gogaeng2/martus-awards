@@ -1,8 +1,8 @@
 // 프로젝터 스크린: 사회자 화면의 조작을 따라 자동으로 바뀝니다. 읽기 전용.
-import { db, ensureAnon, onSnapshot, collection, query, where, stateRef } from './fb.js?v=20261202g';
+import { db, ensureAnon, onSnapshot, collection, query, where, stateRef } from './fb.js?v=20261202h';
 import {
   AWARDS_PART1, AWARDS_PART2, TITLE_PHOTOS, DEFAULT_STATE, GUEST_URL, EXHIBITION_URL, OPENING, PROGRAM, NOTICES, stageOf, esc
-} from './content.js?v=20261202g';
+} from './content.js?v=20261202h';
 
 const main = document.getElementById('main');
 const nowEl = document.getElementById('now');
@@ -72,7 +72,7 @@ function draw() {
           <ol class="prog">${PROGRAM.map((p, i) => `<li><span class="pn">${i + 1}</span><div><b>${esc(p.ko)}</b><i>${esc(p.en)}</i><small>${p.items.map(esc).join(' · ')}</small></div></li>`).join('')}</ol></div>`;
       } else if (step === 3) {
         html = `<div class="program"><div class="center" style="gap:1.4vmin"><div class="eyebrow">Before We Begin</div><h1 class="h1">본식에 앞서</h1></div>
-          <ol class="prog notice">${NOTICES.map((n, i) => `<li><span class="pn">${i + 1}</span><div><b>${esc(n.title)}</b><small>${esc(n.text)}</small></div></li>`).join('')}</ol></div>`;
+          <ol class="prog notice">${NOTICES.map((n, i) => `<li><span class="pn">${i + 1}</span><div><b>${esc(n.title)}</b>${n.text ? `<small>${esc(n.text)}</small>` : ''}</div></li>`).join('')}</ol></div>`;
       } else if (step === 2) {
         html = `<div class="center"><div class="eyebrow">Congratulatory Film</div><h1 class="h1" style="font-size:9vmin">축전 영상</h1><div class="rule"></div><p class="sub">마르투스를 위해 보내 주신 축하 메시지를 함께 보겠습니다</p></div>`;
       } else {
