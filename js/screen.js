@@ -1,8 +1,8 @@
 // 프로젝터 스크린: 사회자 화면의 조작을 따라 자동으로 바뀝니다. 읽기 전용.
-import { db, ensureAnon, onSnapshot, collection, query, where, stateRef } from './fb.js?v=20261202m';
+import { db, ensureAnon, onSnapshot, collection, query, where, stateRef } from './fb.js?v=20261202n';
 import {
   AWARDS_PART1, AWARDS_PART2, TITLE_PHOTOS, DEFAULT_STATE, GUEST_URL, EXHIBITION_URL, LUCKY_ROLL_MS, OPENING, PROGRAM, NOTICES, stageOf, esc
-} from './content.js?v=20261202m';
+} from './content.js?v=20261202n';
 
 const main = document.getElementById('main');
 const nowEl = document.getElementById('now');
@@ -74,7 +74,7 @@ function draw() {
         html = `<div class="program"><div class="center" style="gap:1.4vmin"><div class="eyebrow">Before We Begin</div><h1 class="h1">본식에 앞서</h1></div>
           <ol class="prog notice">${NOTICES.map((n, i) => `<li><span class="pn">${i + 1}</span><div><b>${esc(n.title)}</b>${n.text ? `<small>${esc(n.text)}</small>` : ''}</div></li>`).join('')}</ol></div>`;
       } else if (step === 2) {
-        html = `<div class="center"><div class="eyebrow">Congratulatory Film</div><h1 class="h1" style="font-size:9vmin">축전 영상</h1><div class="rule"></div><p class="sub">마르투스를 위해 보내 주신 축하 메시지를 함께 보겠습니다</p></div>`;
+        html = `<div class="center open-hero" style="gap:4.2vmin"><div class="eyebrow">Congratulatory Film</div><h1 class="h1" style="font-size:9vmin">축전 영상</h1><div class="rule"></div><p class="sub" style="line-height:1.8">마르투스를 위해 보내 주신 축하 메시지를 함께 보겠습니다</p></div>`;
       } else {
         html = `<div class="center open-hero"><div class="eyebrow">Opening Ceremony</div><h1 class="word">MARTUS<small>Awards</small></h1><div class="rule"></div>
           <p class="h1" style="font-size:5.2vmin">개회를 선언합니다</p>
@@ -180,7 +180,8 @@ function update() {
   const vc = document.getElementById('vcount'); if (vc) vc.textContent = votes.length;
   const tvc = document.getElementById('tvcount'); if (tvc) tvc.textContent = tvotes.length;
   const tc = document.getElementById('tcount'); if (tc) tc.textContent = titles.length;
-  if (document.getElementById('wall')) updateWall();
+  const wallEl = document.getElementById('wall');
+  if (wallEl) { wallEl.classList.toggle('dense', titles.length > 10); updateWall(); }
   if (document.getElementById('balls')) updateLucky();
 }
 
@@ -213,7 +214,7 @@ function typeNext(el) {
   const [node, text, name] = job;
   const tx = node.querySelector('.tx');
   el.prepend(node);
-  while (el.children.length > 40) el.lastElementChild.remove();
+  while (el.children.length > 90) el.lastElementChild.remove();
   const chars = [...text]; let i = 0;
   const speed = wall.queue.length > 4 ? 18 : 60;
   const tick = setInterval(() => {

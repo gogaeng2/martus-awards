@@ -1,9 +1,9 @@
 // 참석자 휴대폰: 시상식장(#hall) 화면. 사회자가 단계를 넘기면 자동으로 바뀝니다.
-import './lightbox.js?v=20261202m';
-import { db, ensureAnon, doc, getDoc, setDoc, onSnapshot, serverTimestamp, stateRef } from './fb.js?v=20261202m';
+import './lightbox.js?v=20261202n';
+import { db, ensureAnon, doc, getDoc, setDoc, onSnapshot, serverTimestamp, stateRef } from './fb.js?v=20261202n';
 import {
   AWARDS_PART1, AWARDS_PART2, TITLE_PHOTOS, TITLE_MAX, NICK_MAX, DEFAULT_STATE, LUCKY_ROLL_MS, EXHIBITION_URL, OPENING, PROGRAM, NOTICES, stageOf, winnersOf, esc
-} from './content.js?v=20261202m';
+} from './content.js?v=20261202n';
 
 const root = document.getElementById('live');
 let state = null, uid = null, started = false, lastKey = '';
@@ -70,6 +70,7 @@ function render() {
   lastKey = key;
   const draft = root.querySelector('#titleInput')?.value;   // 입력 중이던 글 보존
   const nickDraft = root.querySelector('#nickInput')?.value;
+  const searchDraft = root.querySelector('#tSearch')?.value;
   const s = stageOf(state.stage);
   let html = '';
 
@@ -118,6 +119,8 @@ function render() {
   if (input && draft != null) input.value = draft;
   const nickIn = root.querySelector('#nickInput');
   if (nickIn && nickDraft != null) nickIn.value = nickDraft;
+  const search = root.querySelector('#tSearch');
+  if (search && searchDraft) { search.value = searchDraft; filterChoices(searchDraft); }
   bind();
 }
 
@@ -181,10 +184,15 @@ function renderTitle() {
   const res = state.titleResult;
   if (state.titlePhase === 'vote' && fin.length) {
     const myv = mine.titleVote[id];
+    const many = fin.length > 12;
+    const picked = myv && fin[myv.choice];
     return card('Intermission', `${img}<p class="lv-sub">후보 ${fin.length}개 중 베스트 제목에 투표해 주세요.<br>마감 전까지 다시 눌러 바꿀 수 있어요.</p>
-      <div class="lv-choices">${fin.map((f, i) => `
-        <button class="lv-choice ${myv && myv.choice === i ? 'is-on' : ''}" data-tvote="${i}" type="button">
-          <span class="lv-key">${i + 1}</span><span>${esc(f.text)}${by(f.name)}${f.id === id ? '<span class="lv-mine">내 제목</span>' : ''}</span></button>`).join('')}</div>`, head);
+      ${many ? `<input id="tSearch" class="lv-input lv-search" type="search" placeholder="제목이나 닉네임으로 찾기" autocomplete="off" aria-label="후보 찾기">` : ''}
+      <div class="lv-choices ${many ? 'compact' : ''}">${fin.map((f, i) => `
+        <button class="lv-choice ${myv && myv.choice === i ? 'is-on' : ''}" data-tvote="${i}" data-q="${esc((f.text + ' ' + (f.name || '')).toLowerCase())}" type="button">
+          <span class="lv-key">${i + 1}</span><span>${esc(f.text)}${by(f.name)}${f.id === id ? '<span class="lv-mine">내 제목</span>' : ''}</span></button>`).join('')}</div>
+      <p class="lv-sub lv-nores" hidden>찾는 제목이 없어요.</p>
+      ${picked ? `<div class="lv-pick" role="status">내 선택 · <b>${myv.choice + 1}. ${esc(picked.text)}</b></div>` : ''}`, head);
   }
   if (state.titlePhase === 'result' && res) {
     const w = res.winners || [];
@@ -221,7 +229,15 @@ function toast(msg) {
   clearTimeout(t._h); t._h = setTimeout(() => t.classList.remove('show'), 2600);
 }
 
+function filterChoices(q) {
+  q = q.trim().toLowerCase();
+  let shown = 0;
+  root.querySelectorAll('[data-tvote]').forEach(b => { const ok = !q || b.dataset.q.includes(q); b.hidden = !ok; if (ok) shown++; });
+  const nr = root.querySelector('.lv-nores'); if (nr) nr.hidden = shown > 0;
+}
+
 function bind() {
+  root.querySelector('#tSearch')?.addEventListener('input', e => filterChoices(e.target.value));
   const form = root.querySelector('#titleForm');
   if (form) form.addEventListener('submit', async e => {
     e.preventDefault();

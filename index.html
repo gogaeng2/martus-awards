@@ -294,7 +294,15 @@ body {
 .lv-prog b { font-size: 1rem; }
 .lv-prog i { font: 400 italic .82rem/1 var(--serif); color: var(--gold); margin-left: 4px; }
 .lv-prog small { display: block; font-size: .84rem; color: var(--cream-dim); margin-top: 2px; }
-.lv-toast { position: fixed; left: 50%; bottom: calc(24px + env(safe-area-inset-bottom, 0px)); transform: translate(-50%, 20px); opacity: 0; pointer-events: none; transition: .3s; background: var(--cream); color: var(--red-deep); font: 700 .92rem/1 var(--sans); padding: 13px 20px; border-radius: 999px; box-shadow: 0 8px 24px rgba(0, 0, 0, .35); z-index: 20; white-space: nowrap; }
+.lv-search { margin-top: 2px; }
+.lv-choices.compact { gap: 6px; }
+.lv-choices.compact .lv-choice { padding: 9px 12px; gap: 10px; font-size: .95rem; border-radius: 10px; }
+.lv-choices.compact .lv-key { width: 26px; height: 26px; font-size: .82rem; }
+.lv-choices.compact .lv-name { display: inline; margin: 0 0 0 6px; font-size: .78rem; }
+.lv-choices.compact .lv-mine { margin: 0 0 0 6px; vertical-align: 1px; }
+.lv-pick { position: sticky; bottom: calc(12px + env(safe-area-inset-bottom, 0px)); z-index: 5; width: 100%; box-sizing: border-box; padding: 12px 16px; border-radius: 12px; background: var(--cream); color: var(--red-deep); font-size: .9rem; text-align: left; box-shadow: 0 8px 24px rgba(0, 0, 0, .35); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.lv-pick b { color: var(--red-deep); }
+.lv-toast { position: fixed; left: 50%; bottom: calc(84px + env(safe-area-inset-bottom, 0px)); transform: translate(-50%, 20px); opacity: 0; pointer-events: none; transition: .3s; background: var(--cream); color: var(--red-deep); font: 700 .92rem/1 var(--sans); padding: 13px 20px; border-radius: 999px; box-shadow: 0 8px 24px rgba(0, 0, 0, .35); z-index: 20; white-space: nowrap; }
 .lv-toast.show { opacity: 1; transform: translate(-50%, 0); }
 @media (min-width: 768px) and (min-height: 560px) {
   .lv-card { padding: 30px 32px; }
@@ -624,6 +632,6 @@ body {
   show(route());
 })();
 </script>
-<script type="module" src="js/guest.js?v=20261202m"></script>
+<script type="module" src="js/guest.js?v=20261202n"></script>
 </body>
 </html>
