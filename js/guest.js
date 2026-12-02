@@ -2,7 +2,7 @@
 import './lightbox.js';
 import { db, ensureAnon, doc, getDoc, setDoc, onSnapshot, serverTimestamp, stateRef } from './fb.js';
 import {
-  AWARDS_PART1, AWARDS_PART2, TITLE_PHOTOS, TITLE_MAX, NICK_MAX, DEFAULT_STATE, stageOf, winnersOf, esc
+  AWARDS_PART1, AWARDS_PART2, TITLE_PHOTOS, TITLE_MAX, NICK_MAX, DEFAULT_STATE, OPENING, PROGRAM, stageOf, winnersOf, esc
 } from './content.js';
 
 const root = document.getElementById('live');
@@ -77,9 +77,14 @@ function render() {
     case 'waiting':
       html = card('Welcome', `${live}<p class="lv-big">곧 시상식이 시작됩니다</p><p class="lv-sub">시상식이 끝날 때까지 이 화면을 켜 두세요.<br>제목학원과 현장 투표가 열리면 여기에서 바로 참여할 수 있어요.</p>`);
       break;
-    case 'opening':
-      html = card('Opening', `${live}<p class="lv-big">오프닝이 진행 중이에요</p><p class="lv-sub">개회 선언과 축전 영상이 이어집니다.</p>`);
+    case 'opening': {
+      const step = state.openingStep || 0;
+      const names = (label, list) => list.length ? `<p class="lv-sub"><b class="lv-gold" style="font-size:.8rem;letter-spacing:.12em">${label}</b> ${list.map(esc).join(' · ')}</p>` : '';
+      if (step === 1) html = card('Order of Ceremony', `<ol class="lv-prog">${PROGRAM.map((p, i) => `<li><span class="lv-key">${i + 1}</span><div><b>${esc(p.ko)}</b> <i>${esc(p.en)}</i><small>${p.items.map(esc).join(' · ')}</small></div></li>`).join('')}</ol>`, '오늘의 식순');
+      else if (step === 2) html = card('Congratulatory Film', `${live}<p class="lv-big">축전 영상</p><p class="lv-sub">스크린을 함께 봐 주세요.</p>`);
+      else html = card('Opening Ceremony', `${live}<p class="lv-big">개회를 선언합니다</p><p class="lv-sub">사회자 인사와 내빈 소개가 이어집니다.</p>${names('사회', OPENING.HOSTS)}${names('내빈', OPENING.GUESTS)}`);
       break;
+    }
     case 'part1': {
       const a = AWARDS_PART1[state.part1Award] || AWARDS_PART1[0];
       const w = state.part1Winner;

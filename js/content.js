@@ -45,6 +45,26 @@ export const TITLE_PHOTOS = [
   { src: 'photos/title-4.svg' }
 ];
 
+// 오프닝 · 개회 선언 페이지에 보일 이름 (비워 두면 이름 없이 제목만 나와요)
+//   예) HOSTS: ['홍길동'],  GUESTS: ['담임목사님', '○○○ 장로님']
+export const OPENING = {
+  HOSTS: [],
+  GUESTS: []
+};
+
+// 오프닝 · 식순 소개 페이지 (초대장 식순과 같은 내용)
+export const PROGRAM = [
+  { ko: '사전행사', en: 'Reception', items: ['입장 · 포토월 · 웰컴드링크'] },
+  { ko: '오프닝', en: 'Opening', items: ['개회 선언 · 내빈 소개', '축전 영상'] },
+  { ko: '본식 1부', en: 'Part I', items: ['미디어팀 선정 사진상'] },
+  { ko: '인터미션', en: 'Intermission', items: ['마르투스 제목학원', '럭키드로우'] },
+  { ko: '본식 2부', en: 'Part II', items: ['현장 투표 사진상'] },
+  { ko: '클로징', en: 'Closing', items: ['1년 회고 영상'] }
+];
+
+// 오프닝 단계 안의 페이지 (사회자 화면에서 순서대로 넘김)
+export const OPENING_STEPS = ['개회 선언 · 인사 · 내빈 소개', '식순 소개', '축전 영상'];
+
 export const TITLE_MAX = 30;      // 제목 최대 글자 수
 export const NICK_MAX = 12;       // 닉네임 최대 글자 수
 
@@ -60,6 +80,7 @@ export const STAGES = [
 
 export const DEFAULT_STATE = {
   stage: 'waiting',
+  openingStep: 0,
   part1Award: 0, part1Winner: null,
   titleRound: 0, titlePhase: 'write', finalists: [], titleResult: null,
   lucky: [], luckyMax: 0,

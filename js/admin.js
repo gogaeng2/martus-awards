@@ -7,7 +7,7 @@ import {
 import './lightbox.js';
 const ZI = '<svg width="15" height="15" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="7" cy="7" r="4.6"/><path d="M10.6 10.6L14 14M7 5v4M5 7h4"/></svg>';
 import {
-  AWARDS_PART1, AWARDS_PART2, TITLE_PHOTOS, STAGES, DEFAULT_STATE, winnersOf, esc
+  AWARDS_PART1, AWARDS_PART2, TITLE_PHOTOS, OPENING_STEPS, STAGES, DEFAULT_STATE, winnersOf, esc
 } from './content.js';
 
 const app = document.getElementById('app');
@@ -100,7 +100,13 @@ function panel() {
   const head = `<h2>${esc(s.label)} <small>${esc(s.en)}</small></h2>`;
   switch (state.stage) {
     case 'waiting': return head + `<p class="hint">스크린에 입장 QR코드가 떠 있어요. 참석자 휴대폰에는 "곧 시상식이 시작됩니다"가 보여요.<br>시작하면 왼쪽에서 <b>오프닝</b>을 누르세요.</p>`;
-    case 'opening': return head + `<p class="hint">스크린에 MARTUS Awards 로고와 말씀이 보여요. 축전 영상은 따로 재생해 주세요.</p>`;
+    case 'opening': {
+      const st = state.openingStep || 0;
+      return head + `<div class="sec"><span class="lbl">오프닝 페이지 · 누르면 스크린과 휴대폰이 바뀌어요</span><div class="row">${OPENING_STEPS.map((t, i) => `
+        <button class="line-btn ${i === st ? 'is-on' : ''}" data-act="ostep" data-v="${i}" type="button">${'①②③'[i]} ${esc(t)}</button>`).join('')}</div>
+        ${st < OPENING_STEPS.length - 1 ? `<div class="row"><button class="gold-btn" data-act="ostep" data-v="${st + 1}" type="button">다음 페이지 →</button></div>` : ''}
+        <p class="hint">${st === 0 ? '개회 선언과 사회자 인사, 내빈 소개 때 띄워 두세요. 사회자·내빈 이름을 정해 주시면 화면에 함께 나와요.' : st === 1 ? '오늘의 식순 6단계가 스크린과 휴대폰에 보여요.' : '축전 영상 안내 화면이에요. 영상은 따로 재생하고, 끝나면 왼쪽에서 본식 1부를 누르세요.'}</p></div>`;
+    }
     case 'closing': return head + `<p class="hint">스크린과 휴대폰에 감사 인사가 보여요. 회고 영상은 따로 재생해 주세요.</p>`;
     case 'part1': return head + part1();
     case 'title': return head + titlePanel();
@@ -192,7 +198,8 @@ async function act(name, v) {
     case 'login': return googleSignIn().catch(e => toast(e.code === 'auth/popup-blocked' ? '팝업이 막혔어요. 팝업을 허용해 주세요.' : '로그인하지 못했어요'));
     case 'logout': return logout();
     case 'init': return setDoc(stateRef(), DEFAULT_STATE);
-    case 'stage': return setState({ stage: v });
+    case 'stage': return setState(v === 'opening' ? { stage: v, openingStep: 0 } : { stage: v });
+    case 'ostep': return setState({ openingStep: +v });
     case 'p1award': return setState({ part1Award: +v, part1Winner: null });
     case 'p1win': return setState({ part1Winner: +v });
     case 'p1clear': return setState({ part1Winner: null });

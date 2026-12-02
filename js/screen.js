@@ -1,7 +1,7 @@
 // 프로젝터 스크린: 사회자 화면의 조작을 따라 자동으로 바뀝니다. 읽기 전용.
 import { db, ensureAnon, onSnapshot, collection, query, where, stateRef } from './fb.js';
 import {
-  AWARDS_PART1, AWARDS_PART2, TITLE_PHOTOS, DEFAULT_STATE, GUEST_URL, stageOf, esc
+  AWARDS_PART1, AWARDS_PART2, TITLE_PHOTOS, DEFAULT_STATE, GUEST_URL, OPENING, PROGRAM, stageOf, esc
 } from './content.js';
 
 const main = document.getElementById('main');
@@ -44,7 +44,7 @@ function apply() {
   }
   for (const k of Object.keys(want)) if (!subs[k]) subs[k] = want[k]();
 
-  const key = JSON.stringify([state.stage, state.part1Award, state.part1Winner, state.titleRound, state.titlePhase,
+  const key = JSON.stringify([state.stage, state.openingStep, state.part1Award, state.part1Winner, state.titleRound, state.titlePhase,
     state.finalists, state.titleResult, state.voteAward, state.voteOpen, state.voteResult]);
   if (key !== layout) { layout = key; draw(); }
   update();
@@ -64,9 +64,22 @@ function draw() {
         <div class="qr-box"><div class="qr" id="qr"></div><p>휴대폰 카메라로 찍고<br>시상식장에 입장하세요</p><small>gogaeng2.github.io/martus-awards</small></div>
       </div>`;
       break;
-    case 'opening':
-      html = `<div class="center"><div class="eyebrow">Opening Ceremony</div><h1 class="word">MARTUS<small>Awards</small></h1><div class="rule"></div><p class="verse">“ 하나님이 모든 것을 지으시되 때를 따라 아름답게 하셨고 ” · 전도서 3:11</p></div>`;
+    case 'opening': {
+      const step = state.openingStep || 0;
+      const names = (label, list) => list.length ? `<div class="names"><span class="nl">${label}</span>${list.map(n => `<span class="nm">${esc(n)}</span>`).join('')}</div>` : '';
+      if (step === 1) {
+        html = `<div class="program"><div class="center" style="gap:1.4vmin"><div class="eyebrow">Order of Ceremony</div><h1 class="h1">오늘의 식순</h1></div>
+          <ol class="prog">${PROGRAM.map((p, i) => `<li><span class="pn">${i + 1}</span><div><b>${esc(p.ko)}</b><i>${esc(p.en)}</i><small>${p.items.map(esc).join(' · ')}</small></div></li>`).join('')}</ol></div>`;
+      } else if (step === 2) {
+        html = `<div class="center"><div class="eyebrow">Congratulatory Film</div><h1 class="h1" style="font-size:9vmin">축전 영상</h1><div class="rule"></div><p class="sub">마르투스를 위해 보내 주신 축하 메시지를 함께 보겠습니다</p></div>`;
+      } else {
+        html = `<div class="center"><div class="eyebrow">Opening Ceremony</div><h1 class="word">MARTUS<small>Awards</small></h1><div class="rule"></div>
+          <p class="h1" style="font-size:5.2vmin">개회를 선언합니다</p>
+          ${names('사회', OPENING.HOSTS)}${names('내빈', OPENING.GUESTS)}
+          <p class="verse">“ 하나님이 모든 것을 지으시되 때를 따라 아름답게 하셨고 ” · 전도서 3:11</p></div>`;
+      }
       break;
+    }
     case 'part1': {
       const a = AWARDS_PART1[state.part1Award] || AWARDS_PART1[0];
       const w = state.part1Winner;
