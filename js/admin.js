@@ -3,12 +3,12 @@
 import {
   db, watchUser, googleSignIn, logout, setState, stateRef,
   doc, setDoc, deleteDoc, onSnapshot, collection, query, where, getDocs, writeBatch
-} from './fb.js?v=20261202f';
-import './lightbox.js?v=20261202f';
+} from './fb.js?v=20261202g';
+import './lightbox.js?v=20261202g';
 const ZI = '<svg width="15" height="15" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="7" cy="7" r="4.6"/><path d="M10.6 10.6L14 14M7 5v4M5 7h4"/></svg>';
 import {
   AWARDS_PART1, AWARDS_PART2, TITLE_PHOTOS, OPENING_STEPS, STAGES, DEFAULT_STATE, winnersOf, esc
-} from './content.js?v=20261202f';
+} from './content.js?v=20261202g';
 
 const app = document.getElementById('app');
 const who = document.getElementById('who');

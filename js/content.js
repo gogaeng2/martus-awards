@@ -100,6 +100,9 @@ export const DEFAULT_STATE = {
 
 export const GUEST_URL = 'https://gogaeng2.github.io/martus-awards/#hall';
 
+// 온라인 전시관 주소 — 정해지면 따옴표 안에 넣어 주세요. 비어 있으면 클로징에 안 보여요.
+export const EXHIBITION_URL = '';
+
 export function stageOf(id) { return STAGES.find(s => s.id === id) || STAGES[0]; }
 export function winnersOf(counts) {
   const max = Math.max(0, ...counts);

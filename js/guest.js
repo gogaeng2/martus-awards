@@ -1,9 +1,9 @@
 // 참석자 휴대폰: 시상식장(#hall) 화면. 사회자가 단계를 넘기면 자동으로 바뀝니다.
-import './lightbox.js?v=20261202f';
-import { db, ensureAnon, doc, getDoc, setDoc, onSnapshot, serverTimestamp, stateRef } from './fb.js?v=20261202f';
+import './lightbox.js?v=20261202g';
+import { db, ensureAnon, doc, getDoc, setDoc, onSnapshot, serverTimestamp, stateRef } from './fb.js?v=20261202g';
 import {
-  AWARDS_PART1, AWARDS_PART2, TITLE_PHOTOS, TITLE_MAX, NICK_MAX, DEFAULT_STATE, OPENING, PROGRAM, NOTICES, stageOf, winnersOf, esc
-} from './content.js?v=20261202f';
+  AWARDS_PART1, AWARDS_PART2, TITLE_PHOTOS, TITLE_MAX, NICK_MAX, DEFAULT_STATE, EXHIBITION_URL, OPENING, PROGRAM, NOTICES, stageOf, winnersOf, esc
+} from './content.js?v=20261202g';
 
 const root = document.getElementById('live');
 let state = null, uid = null, started = false, lastKey = '';
@@ -110,7 +110,7 @@ function render() {
       html = renderVote();
       break;
     case 'closing':
-      html = card('Closing', `<p class="lv-big">함께해 주셔서 감사합니다</p><p class="lv-sub">마르투스의 모든 순간이<br>하나님의 때 안에서 아름다웠습니다.</p><p class="lv-verse">“ 하나님이 모든 것을 지으시되 때를 따라 아름답게 하셨고 ” · 전도서 3:11</p>`);
+      html = card('Closing', `<p class="lv-big">함께해 주셔서 감사합니다</p><p class="lv-sub">마르투스의 모든 순간이<br>하나님의 때 안에서 아름다웠습니다.</p>${EXHIBITION_URL ? `<a class="lv-btn lv-link" href="${esc(EXHIBITION_URL)}" target="_blank" rel="noopener">온라인 전시관 보러 가기 →</a><p class="lv-sub">시상식 사진 말고도 올해의 사진이 더 있어요.</p>` : ''}<p class="lv-verse">“ 하나님이 모든 것을 지으시되 때를 따라 아름답게 하셨고 ” · 전도서 3:11</p>`);
       break;
     default:
       html = card(s.en, `<p class="lv-big">${esc(s.label)}</p>`);
