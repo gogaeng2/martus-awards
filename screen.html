@@ -8,7 +8,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,500;1,400&family=Noto+Sans+KR:wght@400;500;700&family=Gowun+Dodum&display=swap">
-<link rel="stylesheet" href="css/common.css?v=20261202c">
+<link rel="stylesheet" href="css/common.css?v=20261202d">
 <style>
 /* 프로젝터용 16:9 무대. 모든 크기는 화면 크기(vmin/vw)에 맞춰 커지고 줄어듭니다. */
 html, body { height: 100%; overflow: hidden; }
@@ -45,7 +45,11 @@ html, body { height: 100%; overflow: hidden; }
 .prog b { display: block; font: 700 3.6vmin/1.25 var(--sans); }
 .prog i { display: block; font: 400 italic 2.2vmin/1.3 var(--serif); color: var(--gold); margin-top: .4vmin; }
 .prog.notice { grid-template-columns: repeat(2, minmax(0, 1fr)); width: min(100%, 140vmin); }
-.prog.notice b { font-size: 3.2vmin; }
+.prog.notice b { font-size: 3vmin; }
+.prog.notice { gap: 1.8vmin 2.4vmin; }
+.prog.notice li { padding: 1.9vmin 2.6vmin; grid-template-columns: 6vmin 1fr; }
+.prog.notice .pn { width: 5.4vmin; height: 5.4vmin; font-size: 2.7vmin; }
+.prog.notice small { margin-top: .5vmin; }
 .prog small { display: block; font: 400 2.2vmin/1.5 var(--sans); color: var(--cream-dim); margin-top: 1vmin; }
 
 /* 대기: 로고 + QR */
@@ -122,7 +126,7 @@ html, body { height: 100%; overflow: hidden; }
   <header class="bar"><span class="mark">MARTUS <i>Awards</i></span><span class="now" id="now"></span></header>
   <main class="main" id="main"><div class="center"><p class="sub">시상식장에 연결하는 중…</p></div></main>
 </div>
-<script src="js/vendor/qrcode.js?v=20261202c"></script>
-<script type="module" src="js/screen.js?v=20261202c"></script>
+<script src="js/vendor/qrcode.js?v=20261202d"></script>
+<script type="module" src="js/screen.js?v=20261202d"></script>
 </body>
 </html>
