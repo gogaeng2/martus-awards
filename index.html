@@ -231,7 +231,7 @@ body {
 
 
 /* ---------- 실시간 시상식장 ---------- */
-.live-wrap { display: flex; flex-direction: column; gap: 16px; }
+.live-wrap { display: flex; flex-direction: column; gap: 16px; margin-top: 22px; }
 .lv-card { border: 1px solid var(--gold); border-radius: 16px; padding: 22px 18px; background: rgba(60, 6, 8, .3); display: flex; flex-direction: column; align-items: center; gap: 12px; text-align: center; min-width: 0; }
 .lv-eyebrow { font: 400 italic .95rem/1 var(--serif); color: var(--gold); letter-spacing: .05em; }
 .lv-title { margin: 0; font-size: 1.35rem; font-weight: 700; letter-spacing: -.01em; text-wrap: balance; }
@@ -542,11 +542,6 @@ body {
       <span class="mini-mark">MARTUS <i>Awards</i></span>
     </div>
 
-    <header class="head">
-      <div class="eyebrow">Now Live</div>
-      <h1>시상식장</h1>
-      <div class="rule"></div>
-    </header>
 
     <div id="live" class="live-wrap" aria-live="polite">
       <div class="lv-card"><p class="lv-big">시상식장에 연결하는 중…</p></div>
@@ -627,6 +622,6 @@ body {
   show(route());
 })();
 </script>
-<script type="module" src="js/guest.js?v=20261202h"></script>
+<script type="module" src="js/guest.js?v=20261202i"></script>
 </body>
 </html>
