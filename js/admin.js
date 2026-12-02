@@ -3,12 +3,12 @@
 import {
   db, watchUser, googleSignIn, logout, setState, stateRef,
   doc, setDoc, deleteDoc, onSnapshot, collection, query, where, getDocs, writeBatch
-} from './fb.js?v=20261202d';
-import './lightbox.js?v=20261202d';
+} from './fb.js?v=20261202e';
+import './lightbox.js?v=20261202e';
 const ZI = '<svg width="15" height="15" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="7" cy="7" r="4.6"/><path d="M10.6 10.6L14 14M7 5v4M5 7h4"/></svg>';
 import {
   AWARDS_PART1, AWARDS_PART2, TITLE_PHOTOS, OPENING_STEPS, STAGES, DEFAULT_STATE, winnersOf, esc
-} from './content.js?v=20261202d';
+} from './content.js?v=20261202e';
 
 const app = document.getElementById('app');
 const who = document.getElementById('who');
@@ -105,7 +105,7 @@ function panel() {
       return head + `<div class="sec"><span class="lbl">오프닝 페이지 · 누르면 스크린과 휴대폰이 바뀌어요</span><div class="row">${OPENING_STEPS.map((t, i) => `
         <button class="line-btn ${i === st ? 'is-on' : ''}" data-act="ostep" data-v="${i}" type="button">${'①②③④'[i]} ${esc(t)}</button>`).join('')}</div>
         ${st < OPENING_STEPS.length - 1 ? `<div class="row"><button class="gold-btn" data-act="ostep" data-v="${st + 1}" type="button">다음 페이지 →</button></div>` : ''}
-        <p class="hint">${st === 0 ? '개회 선언과 사회자 인사, 내빈 소개 때 띄워 두세요. 사회자·내빈 이름을 정해 주시면 화면에 함께 나와요.' : st === 1 ? '오늘의 식순 6단계가 스크린과 휴대폰에 보여요.' : st === 2 ? '축전 영상 안내 화면이에요. 영상은 따로 재생하고, 끝나면 다음 페이지(안내 말씀)로 넘기세요.' : '본식에 앞서 안내 말씀 8가지가 보여요. 끝나면 왼쪽에서 본식 1부를 누르세요.'}</p></div>`;
+        <p class="hint">${st === 0 ? '개회 선언과 사회자 인사, 내빈 소개 때 띄워 두세요. 사회자·내빈 이름을 정해 주시면 화면에 함께 나와요.' : st === 1 ? '오늘의 식순 6단계가 스크린과 휴대폰에 보여요.' : st === 2 ? '축전 영상 안내 화면이에요. 영상은 따로 재생하고, 끝나면 다음 페이지(안내 말씀)로 넘기세요.' : '본식에 앞서 안내 말씀 6가지가 보여요. 끝나면 왼쪽에서 본식 1부를 누르세요.'}</p></div>`;
     }
     case 'closing': return head + `<p class="hint">스크린과 휴대폰에 감사 인사가 보여요. 회고 영상은 따로 재생해 주세요.</p>`;
     case 'part1': return head + part1();
