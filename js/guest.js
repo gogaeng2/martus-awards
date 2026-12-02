@@ -1,9 +1,9 @@
 // 참석자 휴대폰: 시상식장(#hall) 화면. 사회자가 단계를 넘기면 자동으로 바뀝니다.
-import './lightbox.js?v=20261202k';
-import { db, ensureAnon, doc, getDoc, setDoc, onSnapshot, serverTimestamp, stateRef } from './fb.js?v=20261202k';
+import './lightbox.js?v=20261202l';
+import { db, ensureAnon, doc, getDoc, setDoc, onSnapshot, serverTimestamp, stateRef } from './fb.js?v=20261202l';
 import {
-  AWARDS_PART1, AWARDS_PART2, TITLE_PHOTOS, TITLE_MAX, NICK_MAX, DEFAULT_STATE, EXHIBITION_URL, OPENING, PROGRAM, NOTICES, stageOf, winnersOf, esc
-} from './content.js?v=20261202k';
+  AWARDS_PART1, AWARDS_PART2, TITLE_PHOTOS, TITLE_MAX, NICK_MAX, DEFAULT_STATE, LUCKY_ROLL_MS, EXHIBITION_URL, OPENING, PROGRAM, NOTICES, stageOf, winnersOf, esc
+} from './content.js?v=20261202l';
 
 const root = document.getElementById('live');
 let state = null, uid = null, started = false, lastKey = '';
@@ -102,9 +102,7 @@ function render() {
       html = renderTitle();
       break;
     case 'lucky':
-      html = card('Lucky Draw', state.lucky.length
-        ? `<p class="lv-sub">당첨 번호</p><div class="lv-balls">${state.lucky.map((n, i) => `<span class="lv-ball ${i === state.lucky.length - 1 ? 'is-new' : ''}">${esc(n)}</span>`).join('')}</div><p class="lv-sub">VIP 티켓의 번호를 확인해 주세요!</p>`
-        : `${live}<p class="lv-big">곧 추첨을 시작해요</p><p class="lv-sub">VIP 티켓의 번호를 확인해 주세요.</p>`, '럭키드로우');
+      html = renderLucky();
       break;
     case 'part2':
       html = renderVote();
@@ -121,6 +119,31 @@ function render() {
   const nickIn = root.querySelector('#nickInput');
   if (nickIn && nickDraft != null) nickIn.value = nickDraft;
   bind();
+}
+
+// 럭키드로우: 새 번호가 나오면 스크린과 같이 숫자가 굴러간 뒤 멈춰요
+let luckySeen = null, roll = null, rollTimer = null;
+function renderLucky() {
+  const list = state.lucky || [];
+  if (luckySeen !== null && list.length > luckySeen) {
+    roll = { idx: list.length - 1, until: Date.now() + LUCKY_ROLL_MS };
+    clearInterval(rollTimer);
+    rollTimer = setInterval(() => {
+      const el = document.getElementById('lvRoll');
+      const max = Math.max(state.luckyMax || 0, ...(state.lucky || [1]));
+      if (!roll || Date.now() >= roll.until) { clearInterval(rollTimer); roll = null; lastKey = ''; render(); return; }
+      if (el) el.textContent = 1 + Math.floor(Math.random() * max);
+    }, 70);
+  } else if (list.length < (luckySeen ?? 0)) { roll = null; clearInterval(rollTimer); }
+  luckySeen = list.length;
+  if (!list.length) return card('Lucky Draw', `${live}<p class="lv-big">곧 추첨을 시작해요</p><p class="lv-sub">VIP 티켓의 번호를 확인해 주세요.</p>`, '럭키드로우');
+  const rolling = roll && roll.idx === list.length - 1;
+  const last = list[list.length - 1];
+  return card('Lucky Draw', `<p class="lv-sub">${rolling ? `${live} 추첨 중…` : '당첨 번호'}</p>
+    <div class="lv-balls">${list.map((n, i) => i === list.length - 1
+      ? (rolling ? `<span class="lv-ball rolling" id="lvRoll">?</span>` : `<span class="lv-ball is-new">${esc(n)}</span>`)
+      : `<span class="lv-ball">${esc(n)}</span>`).join('')}</div>
+    <p class="lv-sub">${rolling ? 'VIP 티켓의 번호를 확인해 주세요!' : `축하합니다! <b class="lv-gold">${esc(last)}번</b>`}</p>`, '럭키드로우');
 }
 
 function renderTitle() {

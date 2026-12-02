@@ -76,6 +76,9 @@ export const NOTICES = [
   { title: '수상자에게 큰 박수와 환호를!', text: '오늘의 주인공은 우리 모두입니다.' }
 ];
 
+// 럭키드로우 숫자가 굴러가는 시간(밀리초)
+export const LUCKY_ROLL_MS = 5000;
+
 export const TITLE_MAX = 30;      // 제목 최대 글자 수
 export const NICK_MAX = 12;       // 닉네임 최대 글자 수
 

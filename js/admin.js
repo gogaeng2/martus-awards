@@ -3,17 +3,17 @@
 import {
   db, watchUser, googleSignIn, logout, setState, stateRef,
   doc, setDoc, deleteDoc, onSnapshot, collection, query, where, getDocs, writeBatch
-} from './fb.js?v=20261202k';
-import './lightbox.js?v=20261202k';
+} from './fb.js?v=20261202l';
+import './lightbox.js?v=20261202l';
 const ZI = '<svg width="15" height="15" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="7" cy="7" r="4.6"/><path d="M10.6 10.6L14 14M7 5v4M5 7h4"/></svg>';
 import {
-  AWARDS_PART1, AWARDS_PART2, TITLE_PHOTOS, OPENING_STEPS, STAGES, DEFAULT_STATE, winnersOf, esc
-} from './content.js?v=20261202k';
+  AWARDS_PART1, AWARDS_PART2, TITLE_PHOTOS, OPENING_STEPS, LUCKY_ROLL_MS, STAGES, DEFAULT_STATE, winnersOf, esc
+} from './content.js?v=20261202l';
 
 const app = document.getElementById('app');
 const who = document.getElementById('who');
 let user = null, state = null, exists = false, stateOff = null, subs = {};
-let titles = [], tvotes = [], votes = [], confirmReset = false, busy = false;
+let titles = [], tvotes = [], votes = [], confirmReset = false, busy = false, drawLockUntil = 0;
 
 function toast(msg) {
   const t = document.getElementById('toast');
@@ -166,9 +166,9 @@ function luckyPanel() {
   const list = state.lucky || [];
   return `<div class="sec"><span class="lbl">티켓 번호 범위</span><div class="row">1번부터 <input id="luckyMax" type="number" min="1" max="999" value="${state.luckyMax || ''}" placeholder="예: 60"> 번까지</div>
       <p class="hint">나눠 준 VIP 티켓의 마지막 번호를 적어 주세요. 이미 뽑힌 번호는 다시 나오지 않아요.</p></div>
-    <div class="sec"><span class="lbl">추첨</span><div class="row"><button class="gold-btn" data-act="draw" type="button">1명 추첨하기</button>
+    <div class="sec"><span class="lbl">추첨</span><div class="row"><button class="gold-btn" data-act="draw" type="button" ${Date.now() < drawLockUntil ? 'disabled' : ''}>${Date.now() < drawLockUntil ? '추첨 중…' : '1명 추첨하기'}</button>
       ${list.length ? `<button class="line-btn" data-act="undraw" type="button">마지막 번호 취소</button><button class="line-btn" data-act="clearlucky" type="button">전체 다시</button>` : ''}</div>
-      <p class="hint">누르면 스크린에서 숫자가 2초간 굴러간 뒤 당첨 번호가 나와요.</p></div>
+      <p class="hint">누르면 스크린과 참석자 휴대폰에서 숫자가 5초간 굴러간 뒤 당첨 번호가 나와요. 그동안 추첨 버튼은 잠겨요.</p></div>
     <div class="sec"><span class="lbl">당첨 번호 · ${list.length}명</span><div class="balls">${list.map(n => `<span class="ball">${esc(n)}</span>`).join('') || '<p class="hint">아직 없어요.</p>'}</div></div>`;
 }
 
@@ -222,6 +222,8 @@ async function act(name, v) {
       const pool = []; for (let n = 1; n <= max; n++) if (!state.lucky.includes(n)) pool.push(n);
       if (!pool.length) return toast('모든 번호를 이미 뽑았어요');
       const pickN = pool[crypto.getRandomValues(new Uint32Array(1))[0] % pool.length];
+      drawLockUntil = Date.now() + LUCKY_ROLL_MS + 300;
+      setTimeout(render, LUCKY_ROLL_MS + 400);
       return setState({ lucky: [...state.lucky, pickN], luckyMax: max });
     }
     case 'undraw': return setState({ lucky: state.lucky.slice(0, -1) });

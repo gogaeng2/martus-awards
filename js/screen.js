@@ -1,8 +1,8 @@
 // 프로젝터 스크린: 사회자 화면의 조작을 따라 자동으로 바뀝니다. 읽기 전용.
-import { db, ensureAnon, onSnapshot, collection, query, where, stateRef } from './fb.js?v=20261202k';
+import { db, ensureAnon, onSnapshot, collection, query, where, stateRef } from './fb.js?v=20261202l';
 import {
-  AWARDS_PART1, AWARDS_PART2, TITLE_PHOTOS, DEFAULT_STATE, GUEST_URL, EXHIBITION_URL, OPENING, PROGRAM, NOTICES, stageOf, esc
-} from './content.js?v=20261202k';
+  AWARDS_PART1, AWARDS_PART2, TITLE_PHOTOS, DEFAULT_STATE, GUEST_URL, EXHIBITION_URL, LUCKY_ROLL_MS, OPENING, PROGRAM, NOTICES, stageOf, esc
+} from './content.js?v=20261202l';
 
 const main = document.getElementById('main');
 const nowEl = document.getElementById('now');
@@ -233,11 +233,11 @@ function updateLucky() {
   if (!list.length) { balls.innerHTML = ''; sub.textContent = 'VIP 티켓의 번호를 확인해 주세요'; return; }
   balls.innerHTML = list.map((n, i) => `<span class="ball ${i === list.length - 1 ? 'big' : ''}">${esc(n)}</span>`).join('');
   const last = balls.lastElementChild;
-  if (prev >= 0 && list.length === prev + 1) {
+  if (prev >= 0 && list.length > prev) {
     // 새 번호: 2초간 숫자가 굴러간 뒤 멈춤
     const max = Math.max(state.luckyMax || 0, ...list);
     last.classList.add('rolling'); sub.textContent = '추첨 중…';
-    const end = Date.now() + 2200;
+    const end = Date.now() + LUCKY_ROLL_MS;
     rollTimer = setInterval(() => {
       if (Date.now() >= end) {
         clearInterval(rollTimer); last.textContent = list[list.length - 1];
