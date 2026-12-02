@@ -1,8 +1,8 @@
 // 프로젝터 스크린: 사회자 화면의 조작을 따라 자동으로 바뀝니다. 읽기 전용.
-import { db, ensureAnon, onSnapshot, collection, query, where, stateRef } from './fb.js?v=20261202i';
+import { db, ensureAnon, onSnapshot, collection, query, where, stateRef } from './fb.js?v=20261202j';
 import {
   AWARDS_PART1, AWARDS_PART2, TITLE_PHOTOS, DEFAULT_STATE, GUEST_URL, EXHIBITION_URL, OPENING, PROGRAM, NOTICES, stageOf, esc
-} from './content.js?v=20261202i';
+} from './content.js?v=20261202j';
 
 const main = document.getElementById('main');
 const nowEl = document.getElementById('now');
@@ -76,10 +76,9 @@ function draw() {
       } else if (step === 2) {
         html = `<div class="center"><div class="eyebrow">Congratulatory Film</div><h1 class="h1" style="font-size:9vmin">축전 영상</h1><div class="rule"></div><p class="sub">마르투스를 위해 보내 주신 축하 메시지를 함께 보겠습니다</p></div>`;
       } else {
-        html = `<div class="center"><div class="eyebrow">Opening Ceremony</div><h1 class="word">MARTUS<small>Awards</small></h1><div class="rule"></div>
+        html = `<div class="center open-hero"><div class="eyebrow">Opening Ceremony</div><h1 class="word">MARTUS<small>Awards</small></h1><div class="rule"></div>
           <p class="h1" style="font-size:5.2vmin">개회를 선언합니다</p>
-          ${names('사회', OPENING.HOSTS)}${names('내빈', OPENING.GUESTS)}${names('미디어팀', OPENING.TEAM || [])}
-          <p class="verse">“ 하나님이 모든 것을 지으시되 때를 따라 아름답게 하셨고 ” · 전도서 3:11</p></div>`;
+          <div class="names-wrap">${names('사회', OPENING.HOSTS)}${names('내빈', OPENING.GUESTS)}${names('미디어팀', OPENING.TEAM || [])}</div></div>`;
       }
       break;
     }
