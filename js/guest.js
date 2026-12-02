@@ -1,9 +1,9 @@
 // 참석자 휴대폰: 시상식장(#hall) 화면. 사회자가 단계를 넘기면 자동으로 바뀝니다.
-import './lightbox.js?v=20261202l';
-import { db, ensureAnon, doc, getDoc, setDoc, onSnapshot, serverTimestamp, stateRef } from './fb.js?v=20261202l';
+import './lightbox.js?v=20261202m';
+import { db, ensureAnon, doc, getDoc, setDoc, onSnapshot, serverTimestamp, stateRef } from './fb.js?v=20261202m';
 import {
   AWARDS_PART1, AWARDS_PART2, TITLE_PHOTOS, TITLE_MAX, NICK_MAX, DEFAULT_STATE, LUCKY_ROLL_MS, EXHIBITION_URL, OPENING, PROGRAM, NOTICES, stageOf, winnersOf, esc
-} from './content.js?v=20261202l';
+} from './content.js?v=20261202m';
 
 const root = document.getElementById('live');
 let state = null, uid = null, started = false, lastKey = '';
@@ -126,14 +126,25 @@ let luckySeen = null, roll = null, rollTimer = null;
 function renderLucky() {
   const list = state.lucky || [];
   if (luckySeen !== null && list.length > luckySeen) {
-    roll = { idx: list.length - 1, until: Date.now() + LUCKY_ROLL_MS };
+    // 휴대폰 화면이 꺼져 있거나 다른 앱을 보고 있었다면, 다시 볼 때(30초 이내) 굴리기 시작
+    const arrived = Date.now();
+    roll = { idx: list.length - 1, until: Infinity };
     clearInterval(rollTimer);
-    rollTimer = setInterval(() => {
+    const begin = () => {
+      if (!roll) return;
+      if (Date.now() - arrived > 30000) { roll = null; lastKey = ''; render(); return; }
+      roll.until = Date.now() + LUCKY_ROLL_MS;
+      clearInterval(rollTimer);
+      rollTimer = setInterval(tick, 70);
+    };
+    const tick = () => {
       const el = document.getElementById('lvRoll');
       const max = Math.max(state.luckyMax || 0, ...(state.lucky || [1]));
       if (!roll || Date.now() >= roll.until) { clearInterval(rollTimer); roll = null; lastKey = ''; render(); return; }
       if (el) el.textContent = 1 + Math.floor(Math.random() * max);
-    }, 70);
+    };
+    if (!document.hidden) begin();
+    else { const onVis = () => { if (!document.hidden) { document.removeEventListener('visibilitychange', onVis); begin(); } }; document.addEventListener('visibilitychange', onVis); }
   } else if (list.length < (luckySeen ?? 0)) { roll = null; clearInterval(rollTimer); }
   luckySeen = list.length;
   if (!list.length) return card('Lucky Draw', `${live}<p class="lv-big">곧 추첨을 시작해요</p><p class="lv-sub">VIP 티켓의 번호를 확인해 주세요.</p>`, '럭키드로우');

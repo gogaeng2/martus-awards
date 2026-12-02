@@ -1,8 +1,8 @@
 // 프로젝터 스크린: 사회자 화면의 조작을 따라 자동으로 바뀝니다. 읽기 전용.
-import { db, ensureAnon, onSnapshot, collection, query, where, stateRef } from './fb.js?v=20261202l';
+import { db, ensureAnon, onSnapshot, collection, query, where, stateRef } from './fb.js?v=20261202m';
 import {
   AWARDS_PART1, AWARDS_PART2, TITLE_PHOTOS, DEFAULT_STATE, GUEST_URL, EXHIBITION_URL, LUCKY_ROLL_MS, OPENING, PROGRAM, NOTICES, stageOf, esc
-} from './content.js?v=20261202l';
+} from './content.js?v=20261202m';
 
 const main = document.getElementById('main');
 const nowEl = document.getElementById('now');
@@ -222,6 +222,16 @@ function typeNext(el) {
   }, speed);
 }
 
+// 다른 탭에 가려져 있으면 보이는 순간 시작 (백그라운드 탭은 타이머가 느려져 결과만 보이는 문제 방지)
+let visWait = null;
+function whenVisible(fn) {
+  if (visWait) document.removeEventListener('visibilitychange', visWait);
+  visWait = null;
+  if (!document.hidden) return fn();
+  visWait = () => { if (!document.hidden) { document.removeEventListener('visibilitychange', visWait); visWait = null; fn(); } };
+  document.addEventListener('visibilitychange', visWait);
+}
+
 function updateLucky() {
   const balls = document.getElementById('balls');
   const list = state.lucky || [];
@@ -234,10 +244,12 @@ function updateLucky() {
   balls.innerHTML = list.map((n, i) => `<span class="ball ${i === list.length - 1 ? 'big' : ''}">${esc(n)}</span>`).join('');
   const last = balls.lastElementChild;
   if (prev >= 0 && list.length > prev) {
-    // 새 번호: 2초간 숫자가 굴러간 뒤 멈춤
+    // 새 번호: 화면이 보일 때 5초간 숫자가 굴러간 뒤 멈춤
     const max = Math.max(state.luckyMax || 0, ...list);
-    last.classList.add('rolling'); sub.textContent = '추첨 중…';
+    last.classList.add('rolling'); last.textContent = '?'; sub.textContent = '추첨 중…';
+    whenVisible(() => {
     const end = Date.now() + LUCKY_ROLL_MS;
+    clearInterval(rollTimer);
     rollTimer = setInterval(() => {
       if (Date.now() >= end) {
         clearInterval(rollTimer); last.textContent = list[list.length - 1];
@@ -245,5 +257,6 @@ function updateLucky() {
         sub.textContent = `축하합니다! ${list[list.length - 1]}번`;
       } else last.textContent = 1 + Math.floor(Math.random() * max);
     }, 70);
+    });
   } else sub.textContent = `당첨 번호 ${list.length}개`;
 }
