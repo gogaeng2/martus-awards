@@ -114,6 +114,9 @@ export const VOTE_SEC = 10;
 // 제목학원 투표 시간(초) — 끝나면 자동 마감
 export const TITLE_VOTE_SEC = 30;
 
+// 제목학원 베스트 제목 상품
+export const TITLE_PRIZE = '1만원 상당 모바일 상품권 (원하는 걸로!)';
+
 export const TITLE_MAX = 30;      // 제목 최대 글자 수
 export const NICK_MAX = 12;       // 닉네임 최대 글자 수
 

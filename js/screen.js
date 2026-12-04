@@ -1,8 +1,8 @@
 // 프로젝터 스크린: 사회자 화면의 조작을 따라 자동으로 바뀝니다. 읽기 전용.
-import { db, ensureAnon, onSnapshot, collection, query, where, stateRef } from './fb.js?v=20261204v';
+import { db, ensureAnon, onSnapshot, collection, query, where, stateRef } from './fb.js?v=20261204w';
 import {
-  AWARDS_PART1, AWARDS_PART2, TITLE_PHOTOS, DEFAULT_STATE, GUEST_URL, EXHIBITION_URL, LUCKY_ROLL_MS, FILM, OPENING, PROGRAM, NOTICES, stageOf, esc, lines, leftText, TITLE_WRITE_SEC, VOTE_SEC, TITLE_VOTE_SEC
-} from './content.js?v=20261204v';
+  AWARDS_PART1, AWARDS_PART2, TITLE_PHOTOS, DEFAULT_STATE, GUEST_URL, EXHIBITION_URL, LUCKY_ROLL_MS, FILM, OPENING, PROGRAM, NOTICES, stageOf, esc, lines, leftText, TITLE_WRITE_SEC, VOTE_SEC, TITLE_VOTE_SEC, TITLE_PRIZE
+} from './content.js?v=20261204w';
 
 const main = document.getElementById('main');
 const nowEl = document.getElementById('now');
@@ -224,6 +224,7 @@ function drawTitle() {
         <li><span class="pn">2</span><div><b>제한 시간 ${TITLE_WRITE_SEC / 60}분</b><small>제목은 사진마다 한 사람당 하나, 다시 내면 수정돼요</small></div></li>
         <li><span class="pn">3</span><div><b>들어온 제목 모두 투표</b><small>가장 마음에 드는 제목에 한 표씩</small></div></li>
         <li><span class="pn">4</span><div><b>베스트 제목 발표!</b><small>모두가 웃을 수 있는 제목으로 부탁해요</small></div></li>
+      </ol><p class="prize">🎁 베스트 제목 선정자에게 <b>${esc(TITLE_PRIZE)}</b></p><ol hidden>
       </ol></div>`;
   }
   const r = state.titleRound;
@@ -249,7 +250,7 @@ function drawTitle() {
       const order = fin.map((f, i) => i).sort((x, y) => c[y] - c[x] || x - y);
       const top = order.filter((i, k) => c[i] > 0 && (k < 3 || res.winners.includes(i)));
       const total = c.reduce((x, y) => x + y, 0);
-      right = `<div class="title-side"><span class="live">결과 발표</span><h1 class="h1">베스트 제목</h1>
+      right = `<div class="title-side"><span class="live">결과 발표</span><h1 class="h1">베스트 제목</h1><p class="prize sm">🎁 선정자에게 ${esc(TITLE_PRIZE)}</p>
         <div class="finals revealed">${top.map(i => `
           <div class="fin ${res.winners.includes(i) ? 'win' : ''}"><span class="n">${1 + c.filter(x => x > c[i]).length}위</span><span>${esc(fin[i].text)}${by(fin[i].name)}</span><span class="c">${c[i]}표</span></div>`).join('') || '<p class="sub">투표가 없었어요</p>'}</div>
         <p class="sub">후보 ${fin.length}개 · 총 ${total}표</p></div>`;

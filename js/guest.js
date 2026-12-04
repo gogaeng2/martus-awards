@@ -1,9 +1,9 @@
 // 참석자 휴대폰: 시상식장(#hall) 화면. 사회자가 단계를 넘기면 자동으로 바뀝니다.
-import './lightbox.js?v=20261204v';
-import { db, ensureAnon, doc, getDoc, setDoc, onSnapshot, serverTimestamp, stateRef } from './fb.js?v=20261204v';
+import './lightbox.js?v=20261204w';
+import { db, ensureAnon, doc, getDoc, setDoc, onSnapshot, serverTimestamp, stateRef } from './fb.js?v=20261204w';
 import {
-  AWARDS_PART1, AWARDS_PART2, TITLE_PHOTOS, TITLE_MAX, NICK_MAX, DEFAULT_STATE, LUCKY_ROLL_MS, EXHIBITION_URL, OPENING, PROGRAM, NOTICES, stageOf, winnersOf, esc, lines, leftText, TITLE_WRITE_SEC
-} from './content.js?v=20261204v';
+  AWARDS_PART1, AWARDS_PART2, TITLE_PHOTOS, TITLE_MAX, NICK_MAX, DEFAULT_STATE, LUCKY_ROLL_MS, EXHIBITION_URL, OPENING, PROGRAM, NOTICES, stageOf, winnersOf, esc, lines, leftText, TITLE_WRITE_SEC, TITLE_PRIZE
+} from './content.js?v=20261204w';
 
 const root = document.getElementById('live');
 let state = null, uid = null, started = false, lastKey = '';
@@ -175,7 +175,7 @@ function renderTitle() {
         <li><span class="lv-key">1</span><div><b>스크린 사진을 보고</b><small>여기에 닉네임과 제목을 적어요</small></div></li>
         <li><span class="lv-key">2</span><div><b>제한 시간 ${TITLE_WRITE_SEC / 60}분</b><small>사진마다 한 사람당 하나, 다시 내면 수정돼요</small></div></li>
         <li><span class="lv-key">3</span><div><b>들어온 제목 모두 투표</b><small>베스트 제목을 뽑아요</small></div></li>
-      </ol>`, '마르투스 제목학원');
+      </ol><p class="lv-cite" style="text-align:center">🎁 베스트 제목 선정자에게<br><b class="lv-gold">${esc(TITLE_PRIZE)}</b></p>`, '마르투스 제목학원');
   }
   if (state.titlePhase === 'write') {
     const my = mine.title[id];
@@ -207,7 +207,7 @@ function renderTitle() {
   }
   if (state.titlePhase === 'result' && res) {
     const w = res.winners || [];
-    return card('Intermission', `${img}<p class="lv-sub">베스트 제목</p>
+    return card('Intermission', `${img}<p class="lv-sub">베스트 제목 · 🎁 ${esc(TITLE_PRIZE)}</p>
       ${w.map(i => `<p class="lv-big lv-gold">“ ${esc(fin[i]?.text)} ”${by(fin[i]?.name)}</p>`).join('') || '<p class="lv-big">투표가 없었어요</p>'}`, head);
   }
   if (state.titlePhase === 'voted') return card('Intermission', `${img}<p class="lv-big">투표가 마감됐어요</p><p class="lv-sub">결과를 기다려 주세요!</p>`, head);
