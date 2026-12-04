@@ -43,9 +43,9 @@ export const AWARDS_PART2 = [
     { src: 'photos/p2-2-d.jpg', caption: 'D' } ],
     citation: '위 사람은 찬양하는 표정 하나, 기도하는 뒷모습 하나만으로 설교 세 편 분량의 은혜를 전했습니다. 말보다 먼저 하나님을 향한 마음이 보여서 누군가에게는 또 하나의 간증이 되었기에 이 상을 드립니다. 자세한 설명은 생략합니다. 사진이 다 했습니다.' },
   { id: 'v-meme', name: '올해의 짤 제조기상', candidates: [
-    { src: 'photos/p2-3-a.svg', caption: 'A' },
-    { src: 'photos/p2-3-b.svg', caption: 'B' },
-    { src: 'photos/p2-3-c.svg', caption: 'C' } ],
+    { src: 'photos/p2-3-a.jpg', caption: 'A' },
+    { src: 'photos/p2-3-b.jpg', caption: 'B' },
+    { src: 'photos/p2-3-c.jpg', caption: 'C' } ],
     citation: '위 사람은 2026년 한 해 동안 카메라 앞에 설 때마다 예상치 못한 표정과 포즈로 사진 담당자의 웃음을 책임졌습니다. 진지한 순간에도, 단체 사진 속 한구석에서도 찍히는 족족 짤이 되어 공동체에 큰 웃음을 주었기에 이 상을 드립니다. 원본 삭제 요청은 받지 않습니다.' },
   { id: 'v-member', name: '마르투스 평생 회원권 발급상', special: true, recipients: [], recipientNote: '2026 새가족 수료자 · 수료 예정자', photo: '',
     gallery: [
