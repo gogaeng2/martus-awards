@@ -1,9 +1,9 @@
 // 참석자 휴대폰: 시상식장(#hall) 화면. 사회자가 단계를 넘기면 자동으로 바뀝니다.
-import './lightbox.js?v=20261204m';
-import { db, ensureAnon, doc, getDoc, setDoc, onSnapshot, serverTimestamp, stateRef } from './fb.js?v=20261204m';
+import './lightbox.js?v=20261204o';
+import { db, ensureAnon, doc, getDoc, setDoc, onSnapshot, serverTimestamp, stateRef } from './fb.js?v=20261204o';
 import {
-  AWARDS_PART1, AWARDS_PART2, TITLE_PHOTOS, TITLE_MAX, NICK_MAX, DEFAULT_STATE, LUCKY_ROLL_MS, EXHIBITION_URL, OPENING, PROGRAM, NOTICES, stageOf, winnersOf, esc
-} from './content.js?v=20261204m';
+  AWARDS_PART1, AWARDS_PART2, TITLE_PHOTOS, TITLE_MAX, NICK_MAX, DEFAULT_STATE, LUCKY_ROLL_MS, EXHIBITION_URL, OPENING, PROGRAM, NOTICES, stageOf, winnersOf, esc, lines
+} from './content.js?v=20261204o';
 
 const root = document.getElementById('live');
 let state = null, uid = null, started = false, lastKey = '';
@@ -98,7 +98,7 @@ function render() {
             <figcaption>${esc(c.caption)}</figcaption>
           </figure>`).join('')}</div>
         <p class="lv-sub">${w == null ? '수상작 발표를 기다리고 있어요' : '수상을 축하합니다!'}</p>
-        ${w != null && a.citation ? `<p class="lv-cite">${esc(a.citation)}</p>` : ''}`, esc(a.name));
+        ${w != null && a.citation ? `<p class="lv-cite">${lines(a.citation)}</p>` : ''}`, esc(a.name));
       break;
     }
     case 'title':
@@ -209,7 +209,7 @@ function specialCard(a, eyebrow, shown) {
   if (!shown) return card(eyebrow, `${live}<p class="lv-big">곧 발표합니다</p>`, esc(a.name));
   const gal = (a.gallery || []).length ? `<div class="lv-marq" style="--n:${a.gallery.length}"><div class="lv-track">${[...a.gallery, ...a.gallery].map(s => `<img src="${esc(s)}" alt="" loading="lazy">`).join('')}</div></div>` : '';
   const pics = (a.photos || []).length ? `<div class="lv-photos" style="grid-template-columns:repeat(${a.photos.length},1fr)">${a.photos.map(s => `<button class="lv-zbtn" type="button" data-zoom="${esc(s)}" data-cap="${esc(a.name)}"><img src="${esc(s)}" alt="" loading="lazy" style="aspect-ratio:3/4;object-fit:cover;width:100%;border-radius:8px"></button>`).join('')}</div>` : '';
-  return card(eyebrow, `${who}${pics}${gal}<p class="lv-cite">${esc(a.citation || '')}</p>`, esc(a.name));
+  return card(eyebrow, `${who}${pics}${gal}<p class="lv-cite">${lines(a.citation)}</p>`, esc(a.name));
 }
 
 function renderVote() {
@@ -228,7 +228,7 @@ function renderVote() {
         <img src="${esc(c.src)}" alt="후보 ${esc(c.caption)}" loading="lazy">
         <span class="lv-vc-bar"><b>${esc(c.caption)}</b>${res ? (w.includes(i) ? '<span>★ 수상</span>' : '') : myv && myv.choice === i ? '<span>내 선택</span>' : ''}</span>
       </button><button class="lv-zoom" type="button" data-zoom="${esc(c.src)}" data-cap="${esc(a.name)} · 후보 ${esc(c.caption)}" aria-label="후보 ${esc(c.caption)} 크게 보기">${ZI}</button></div>`; }).join('')}</div>
-    ${res && state.cite && a.citation ? `<p class="lv-cite">${esc(a.citation)}</p>` : '<p class="lv-sub">돋보기를 누르면 사진을 크게 볼 수 있어요.</p>'}`, esc(a.name));
+    ${res && state.cite && a.citation ? `<p class="lv-cite">${lines(a.citation)}</p>` : '<p class="lv-sub">돋보기를 누르면 사진을 크게 볼 수 있어요.</p>'}`, esc(a.name));
 }
 
 // ---------- 입력 처리 ----------

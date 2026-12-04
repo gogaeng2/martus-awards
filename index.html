@@ -307,6 +307,8 @@ body {
 .lv-track { display: flex; gap: 8px; width: max-content; animation: lvpano calc(var(--n) * 3.5s) linear infinite; }
 .lv-track img { height: 150px; width: auto; border-radius: 8px; }
 @keyframes lvpano { to { transform: translateX(-50%); } }
+.sl { display: block; text-wrap: pretty; }
+.lv-cite .sl + .sl { margin-top: 6px; }
 .lv-toast { position: fixed; left: 50%; bottom: calc(84px + env(safe-area-inset-bottom, 0px)); transform: translate(-50%, 20px); opacity: 0; pointer-events: none; transition: .3s; background: var(--cream); color: var(--red-deep); font: 700 .92rem/1 var(--sans); padding: 13px 20px; border-radius: 999px; box-shadow: 0 8px 24px rgba(0, 0, 0, .35); z-index: 20; white-space: nowrap; }
 .lv-toast.show { opacity: 1; transform: translate(-50%, 0); }
 @media (min-width: 768px) and (min-height: 560px) {
@@ -637,6 +639,6 @@ body {
   show(route());
 })();
 </script>
-<script type="module" src="js/guest.js?v=20261204m"></script>
+<script type="module" src="js/guest.js?v=20261204o"></script>
 </body>
 </html>

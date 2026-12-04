@@ -131,6 +131,11 @@ export function winnersOf(counts) {
   const max = Math.max(0, ...counts);
   return max === 0 ? [] : counts.map((c, i) => c === max ? i : -1).filter(i => i >= 0);
 }
+// 상장 문구를 문장마다 한 줄씩 끊어서 보여 줌
+export function lines(s) {
+  return String(s || '').split(/(?<=[.!?])\s+/).filter(Boolean).map(x => `<span class="sl">${esc(x)}</span>`).join('');
+}
+
 export function esc(s) {
   return String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 }

@@ -8,7 +8,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,500;1,400&family=Noto+Sans+KR:wght@400;500;700&family=Gowun+Dodum&display=swap">
-<link rel="stylesheet" href="css/common.css?v=20261204m">
+<link rel="stylesheet" href="css/common.css?v=20261204o">
 <style>
 /* 프로젝터용 16:9 무대. 모든 크기는 화면 크기(vmin/vw)에 맞춰 커지고 줄어듭니다. */
 html, body { height: 100%; overflow: hidden; }
@@ -56,22 +56,19 @@ html, body { height: 100%; overflow: hidden; }
 .prog.notice small { margin-top: .5vmin; }
 .prog small { display: block; font: 400 2.2vmin/1.5 var(--sans); color: var(--cream-dim); margin-top: 1vmin; }
 
-/* 수상 발표 · 상장 */
-.cite-wrap { width: 100%; height: 100%; display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.05fr); gap: 5vmin; align-items: center; animation: rise .8s both; }
-.cite-photos { display: grid; gap: 2vmin; height: 100%; min-height: 0; align-content: center; }
-.cite-photos.n2, .cite-photos.n3 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-.cite-photos figure { margin: 0; display: flex; flex-direction: column; align-items: center; gap: 1.4vmin; min-height: 0; }
-.cite-photos .ph { position: relative; width: 100%; border-radius: 1.6vmin; overflow: hidden; outline: .6vmin solid var(--gold); outline-offset: .5vmin; box-shadow: 0 2vmin 5vmin rgba(20, 0, 0, .45); }
-.cite-photos.n1 .ph { max-height: 68vh; }
-.cite-photos img { display: block; width: 100%; height: 100%; max-height: 68vh; object-fit: cover; object-position: 50% 30%; }
-.cite-photos .badge { position: absolute; top: 1.6vmin; left: 50%; transform: translateX(-50%); background: var(--gold-grad); color: var(--red-deep); font: 700 2.2vmin/1 var(--sans); letter-spacing: .3em; padding: 1.2vmin 2.4vmin 1.2vmin 2.7vmin; border-radius: 99px; animation: pop .7s both; }
-.cite-photos figcaption { font: 500 3vmin/1 var(--serif); }
-.cite { display: flex; flex-direction: column; gap: 2.4vmin; }
-.cite .h1 { font-size: 5.6vmin; }
-.cite-text { margin: 0; font: 400 2.85vmin/1.85 var(--sans); color: var(--cream); word-break: keep-all; }
-.cite-sign { margin: 0; font: 400 italic 2.2vmin/1 var(--serif); color: var(--gold); }
+/* 수상 발표 · 상장: 위 사진, 아래 상장 문구(문장마다 한 줄) */
+.cite-wrap { width: 100%; height: 100%; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2.4vmin; animation: rise .8s both; min-height: 0; }
+.cite-photos { display: flex; justify-content: center; gap: 2vmin; height: 40vh; min-height: 0; }
+.cite-photos figure { margin: 0; display: flex; flex-direction: column; align-items: center; gap: 1vmin; height: 100%; min-height: 0; }
+.cite-photos .ph { flex: 1; min-height: 0; border-radius: 1.4vmin; overflow: hidden; outline: .5vmin solid var(--gold); outline-offset: .4vmin; box-shadow: 0 2vmin 5vmin rgba(20, 0, 0, .45); }
+.cite-photos img { display: block; height: 100%; width: auto; max-width: 40vw; object-fit: cover; object-position: 50% 30%; }
+.cite-photos figcaption { font: 500 2.4vmin/1 var(--serif); }
+.cite { display: flex; flex-direction: column; align-items: center; gap: 1.4vmin; width: 100%; text-align: center; }
+.cite .h1 { font-size: 4.8vmin; }
+.cite-text { margin: 0; font: 400 2.45vmin/1.7 var(--sans); color: var(--cream); word-break: keep-all; width: 100%; }
+.cite-sign { margin: 0; font: 400 italic 2vmin/1 var(--serif); color: var(--gold); }
 .special { max-width: 130vmin; }
-.special .cite-text { text-align: center; max-width: 110vmin; }
+.special .cite-text { text-align: center; max-width: 150vmin; }
 
 /* 평생 회원권: 사진 파노라마 */
 .gal-wrap { position: absolute; inset: 0; display: flex; flex-direction: column; justify-content: center; gap: 3vmin; animation: rise .8s both; }
@@ -83,9 +80,11 @@ html, body { height: 100%; overflow: hidden; }
 .sp-photos img { height: 36vh; width: auto; max-width: 30vw; object-fit: cover; border-radius: 1.4vmin; outline: .3vmin solid rgba(243, 180, 67, .6); box-shadow: 0 1.6vmin 4vmin rgba(20, 0, 0, .45); animation: pop .8s both; }
 .sp-photos img:nth-child(2) { animation-delay: .15s; } .sp-photos img:nth-child(3) { animation-delay: .3s; }
 @keyframes pano { to { transform: translateX(-50%); } }
-.gal-cite { text-align: center; max-width: 120vmin; margin: 0 auto; font-size: 2.4vmin; line-height: 1.7; }
+.gal-cite { text-align: center; max-width: 150vmin; margin: 0 auto; font-size: 2.4vmin; line-height: 1.7; }
 @media (prefers-reduced-motion: reduce) { .marquee { overflow-x: auto; } }
 
+.sl { display: block; white-space: nowrap; }
+.cite-text .sl + .sl { margin-top: .5vmin; }
 /* 축전 영상 */
 .film { position: fixed; inset: 0; z-index: 30; display: grid; place-items: center; pointer-events: none; }
 .film video { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; background: #000; opacity: 0; transition: opacity .6s; }
@@ -171,7 +170,7 @@ html, body { height: 100%; overflow: hidden; }
   <header class="bar"><span class="mark">MARTUS <i>Awards</i></span><span class="now" id="now"></span></header>
   <main class="main" id="main"><div class="center"><p class="sub">시상식장에 연결하는 중…</p></div></main>
 </div>
-<script src="js/vendor/qrcode.js?v=20261204m"></script>
-<script type="module" src="js/screen.js?v=20261204m"></script>
+<script src="js/vendor/qrcode.js?v=20261204o"></script>
+<script type="module" src="js/screen.js?v=20261204o"></script>
 </body>
 </html>

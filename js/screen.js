@@ -1,8 +1,8 @@
 // 프로젝터 스크린: 사회자 화면의 조작을 따라 자동으로 바뀝니다. 읽기 전용.
-import { db, ensureAnon, onSnapshot, collection, query, where, stateRef } from './fb.js?v=20261204m';
+import { db, ensureAnon, onSnapshot, collection, query, where, stateRef } from './fb.js?v=20261204o';
 import {
-  AWARDS_PART1, AWARDS_PART2, TITLE_PHOTOS, DEFAULT_STATE, GUEST_URL, EXHIBITION_URL, LUCKY_ROLL_MS, FILM, OPENING, PROGRAM, NOTICES, stageOf, esc
-} from './content.js?v=20261204m';
+  AWARDS_PART1, AWARDS_PART2, TITLE_PHOTOS, DEFAULT_STATE, GUEST_URL, EXHIBITION_URL, LUCKY_ROLL_MS, FILM, OPENING, PROGRAM, NOTICES, stageOf, esc, lines
+} from './content.js?v=20261204o';
 
 const main = document.getElementById('main');
 const nowEl = document.getElementById('now');
@@ -161,6 +161,8 @@ function draw() {
 
   const qr = document.getElementById('qr');
   if (qr && window.qrcode) { const q = window.qrcode(0, 'M'); q.addData(qr.dataset.url || GUEST_URL); q.make(); qr.innerHTML = q.createSvgTag({ cellSize: 8, margin: 0, scalable: true }); }
+  requestAnimationFrame(fitCites);
+  document.fonts?.ready.then(fitCites);
   requestAnimationFrame(() => requestAnimationFrame(() =>
     main.querySelectorAll('.meter b').forEach(b => { b.style.width = b.dataset.w + '%'; })));
   // 투표 후보가 화면보다 많으면 천천히 위로 흐르게
@@ -179,9 +181,9 @@ function draw() {
 function citeView(a, eyebrow, winners) {
   const ws = winners.map(i => a.candidates[i]).filter(Boolean);
   return `<div class="cite-wrap">
+    <div class="cite"><div class="eyebrow">${esc(eyebrow)}</div><h1 class="h1">${esc(a.name)}</h1></div>
     <div class="cite-photos n${ws.length}">${ws.map(c => `<figure><div class="ph"><img src="${esc(c.src)}" alt=""></div><figcaption>${esc(c.caption)}</figcaption></figure>`).join('')}</div>
-    <div class="cite"><div class="eyebrow">${esc(eyebrow)}</div><h1 class="h1">${esc(a.name)}</h1><div class="rule"></div>
-      <p class="cite-text">${esc(a.citation || '')}</p><p class="cite-sign">2026 MARTUS Awards · 미디어팀</p></div></div>`;
+    <div class="cite"><p class="cite-text">${lines(a.citation)}</p><p class="cite-sign">2026 MARTUS Awards · 미디어팀</p></div></div>`;
 }
 // 특별상: 발표 전에는 상 이름만, 발표하면 받는 분과 상장 문구
 function specialView(a, eyebrow, shown) {
@@ -191,16 +193,28 @@ function specialView(a, eyebrow, shown) {
     const strip = a.gallery.map(src => `<img src="${esc(src)}" alt="">`).join('');
     return `<div class="gal-wrap"><div class="center" style="gap:1.2vmin"><div class="eyebrow">${esc(eyebrow)}</div><h1 class="h1" style="font-size:5.4vmin">${esc(a.name)}</h1><p class="gal-note">${esc(a.recipientNote || '')}</p></div>
       <div class="marquee" style="--n:${a.gallery.length}"><div class="track">${strip}${strip}</div></div>
-      <p class="cite-text gal-cite">${esc(a.citation || '')}</p></div>`;
+      <p class="cite-text gal-cite">${lines(a.citation)}</p></div>`;
   }
   if (a.photos && a.photos.length) {
     return `<div class="gal-wrap"><div class="center" style="gap:1.2vmin"><div class="eyebrow">${esc(eyebrow)}</div><h1 class="h1" style="font-size:5.4vmin">${esc(a.name)}</h1>${who}</div>
       <div class="sp-photos">${a.photos.map(src => `<img src="${esc(src)}" alt="">`).join('')}</div>
-      <p class="cite-text gal-cite">${esc(a.citation || '')}</p></div>`;
+      <p class="cite-text gal-cite">${lines(a.citation)}</p></div>`;
   }
   return `<div class="center open-hero special"><div class="eyebrow">${esc(eyebrow)}</div><h1 class="h1" style="font-size:6.4vmin">${esc(a.name)}</h1>${who}<div class="rule"></div>
-    <p class="cite-text">${esc(a.citation || '')}</p><p class="cite-sign">2026 MARTUS Awards · 미디어팀</p></div>`;
+    <p class="cite-text">${lines(a.citation)}</p><p class="cite-sign">2026 MARTUS Awards · 미디어팀</p></div>`;
 }
+
+// 상장 문구: 문장이 한 줄에 다 들어가도록 글자 크기를 줄임
+function fitCites() {
+  main.querySelectorAll('.cite-text').forEach(box => {
+    const vmin = Math.min(innerWidth, innerHeight) / 100;
+    let size = 2.45;
+    box.style.fontSize = size + 'vmin';
+    const over = () => [...box.querySelectorAll('.sl')].some(s => s.scrollWidth > box.clientWidth + 1);
+    while (over() && size > 1.5) { size -= .05; box.style.fontSize = size + 'vmin'; }
+  });
+}
+addEventListener('resize', fitCites);
 
 function drawTitle() {
   const r = state.titleRound;
