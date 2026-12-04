@@ -1,8 +1,8 @@
 // 프로젝터 스크린: 사회자 화면의 조작을 따라 자동으로 바뀝니다. 읽기 전용.
-import { db, ensureAnon, onSnapshot, collection, query, where, stateRef } from './fb.js?v=20261202n';
+import { db, ensureAnon, onSnapshot, collection, query, where, stateRef } from './fb.js?v=20261204a';
 import {
-  AWARDS_PART1, AWARDS_PART2, TITLE_PHOTOS, DEFAULT_STATE, GUEST_URL, EXHIBITION_URL, LUCKY_ROLL_MS, OPENING, PROGRAM, NOTICES, stageOf, esc
-} from './content.js?v=20261202n';
+  AWARDS_PART1, AWARDS_PART2, TITLE_PHOTOS, DEFAULT_STATE, GUEST_URL, EXHIBITION_URL, LUCKY_ROLL_MS, FILM, OPENING, PROGRAM, NOTICES, stageOf, esc
+} from './content.js?v=20261204a';
 
 const main = document.getElementById('main');
 const nowEl = document.getElementById('now');
@@ -48,7 +48,36 @@ function apply() {
     state.finalists, state.titleResult, state.voteAward, state.voteOpen, state.voteResult]);
   if (key !== layout) { layout = key; draw(); }
   update();
+  handleFilm();
 }
+
+// ---------- 축전 영상: 사회자 화면의 재생/일시정지/처음부터 명령을 따라감 ----------
+let filmReady = false, filmSeq = 0;
+function handleFilm() {
+  const cmd = state.film;
+  if (!filmReady) { filmReady = true; filmSeq = cmd ? cmd.seq : 0; return; } // 새로고침 직후 예전 명령은 무시
+  if (!cmd || cmd.seq === filmSeq) return;
+  filmSeq = cmd.seq;
+  const box = document.getElementById('film'), v = document.getElementById('filmVideo');
+  if (!box || !v) return;
+  v.onended = () => box.classList.remove('started');
+  const play = () => { box.classList.add('started'); return v.play().catch(() => { v.muted = true; showSound(true); return v.play().catch(() => {}); }); };
+  if (cmd.type === 'play') play();
+  else if (cmd.type === 'pause') v.pause();
+  else if (cmd.type === 'restart') { v.currentTime = 0; play(); }
+}
+
+// 브라우저는 사람이 한 번도 누르지 않은 페이지에서 소리 있는 재생을 막아요 → 행사 전 한 번 클릭
+const soundBtn = document.createElement('button');
+soundBtn.type = 'button'; soundBtn.className = 'sound-btn';
+soundBtn.textContent = '소리 켜기 · 행사 전 한 번 클릭';
+document.body.appendChild(soundBtn);
+function showSound(force) { soundBtn.hidden = false; if (force) soundBtn.textContent = '화면을 한 번 클릭하면 소리가 나와요'; }
+document.addEventListener('pointerdown', () => {
+  soundBtn.hidden = true;
+  const v = document.getElementById('filmVideo'); if (v) v.muted = false;
+});
+if (!FILM.src) soundBtn.hidden = true;
 
 // ---------- 무대 그리기 ----------
 function draw() {
@@ -74,7 +103,8 @@ function draw() {
         html = `<div class="program"><div class="center" style="gap:1.4vmin"><div class="eyebrow">Before We Begin</div><h1 class="h1">본식에 앞서</h1></div>
           <ol class="prog notice">${NOTICES.map((n, i) => `<li><span class="pn">${i + 1}</span><div><b>${esc(n.title)}</b>${n.text ? `<small>${esc(n.text)}</small>` : ''}</div></li>`).join('')}</ol></div>`;
       } else if (step === 2) {
-        html = `<div class="center open-hero" style="gap:4.2vmin"><div class="eyebrow">Congratulatory Film</div><h1 class="h1" style="font-size:9vmin">축전 영상</h1><div class="rule"></div><p class="sub" style="line-height:1.8">마르투스를 위해 보내 주신 축하 메시지를 함께 보겠습니다</p></div>`;
+        const intro = `<div class="center open-hero film-intro" style="gap:4.2vmin"><div class="eyebrow">Congratulatory Film</div><h1 class="h1" style="font-size:9vmin">축전 영상</h1><div class="rule"></div><p class="sub" style="line-height:1.8">마르투스를 위해 보내 주신 축하 메시지를 함께 보겠습니다</p></div>`;
+        html = FILM.src ? `<div class="film" id="film">${intro}<video id="filmVideo" src="${esc(FILM.src)}" preload="auto" playsinline></video></div>` : intro;
       } else {
         html = `<div class="center open-hero"><div class="eyebrow">Opening Ceremony</div><h1 class="word">MARTUS<small>Awards</small></h1><div class="rule"></div>
           <p class="h1" style="font-size:5.2vmin">개회를 선언합니다</p>

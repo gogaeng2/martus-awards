@@ -76,6 +76,9 @@ export const NOTICES = [
   { title: '수상자에게 큰 박수와 환호를!', text: '오늘의 주인공은 우리 모두입니다.' }
 ];
 
+// 축전 영상 (스크린에서 재생, 사회자 화면에서 조작). 영상을 빼려면 src를 ''로
+export const FILM = { src: 'videos/congrats.mp4', length: '1분 33초' };
+
 // 럭키드로우 숫자가 굴러가는 시간(밀리초)
 export const LUCKY_ROLL_MS = 5000;
 
@@ -94,7 +97,7 @@ export const STAGES = [
 
 export const DEFAULT_STATE = {
   stage: 'waiting',
-  openingStep: 0,
+  openingStep: 0, film: null,
   part1Award: 0, part1Winner: null,
   titleRound: 0, titlePhase: 'write', finalists: [], titleResult: null,
   lucky: [], luckyMax: 0,
