@@ -1,8 +1,8 @@
 // 프로젝터 스크린: 사회자 화면의 조작을 따라 자동으로 바뀝니다. 읽기 전용.
-import { db, ensureAnon, onSnapshot, collection, query, where, stateRef } from './fb.js?v=20261204s';
+import { db, ensureAnon, onSnapshot, collection, query, where, stateRef } from './fb.js?v=20261204t';
 import {
-  AWARDS_PART1, AWARDS_PART2, TITLE_PHOTOS, DEFAULT_STATE, GUEST_URL, EXHIBITION_URL, LUCKY_ROLL_MS, FILM, OPENING, PROGRAM, NOTICES, stageOf, esc, lines
-} from './content.js?v=20261204s';
+  AWARDS_PART1, AWARDS_PART2, TITLE_PHOTOS, DEFAULT_STATE, GUEST_URL, EXHIBITION_URL, LUCKY_ROLL_MS, FILM, OPENING, PROGRAM, NOTICES, stageOf, esc, lines, leftText, TITLE_WRITE_SEC
+} from './content.js?v=20261204t';
 
 const main = document.getElementById('main');
 const nowEl = document.getElementById('now');
@@ -44,7 +44,7 @@ function apply() {
   }
   for (const k of Object.keys(want)) if (!subs[k]) subs[k] = want[k]();
 
-  const key = JSON.stringify([state.stage, state.openingStep, state.part1Award, state.part1Winner, state.titleRound, state.titlePhase,
+  const key = JSON.stringify([state.stage, state.openingStep, state.part1Award, state.part1Winner, state.titleRound, state.titlePhase, state.titleEnds,
     state.finalists, state.titleResult, state.voteAward, state.voteOpen, state.voteResult, state.cite]);
   if (key !== layout) { layout = key; draw(); }
   update();
@@ -217,13 +217,22 @@ function fitCites() {
 addEventListener('resize', fitCites);
 
 function drawTitle() {
+  if (state.titlePhase === 'intro') {
+    return `<div class="center open-hero" style="gap:3vmin"><div class="eyebrow">Intermission</div><h1 class="h1" style="font-size:8vmin">마르투스 제목학원</h1><div class="rule"></div>
+      <ol class="prog notice tintro">
+        <li><span class="pn">1</span><div><b>스크린 사진을 보고</b><small>휴대폰 시상식장 화면에 닉네임과 제목을 적어 주세요</small></div></li>
+        <li><span class="pn">2</span><div><b>제한 시간 ${TITLE_WRITE_SEC / 60}분</b><small>제목은 사진마다 한 사람당 하나, 다시 내면 수정돼요</small></div></li>
+        <li><span class="pn">3</span><div><b>들어온 제목 모두 투표</b><small>가장 마음에 드는 제목에 한 표씩</small></div></li>
+        <li><span class="pn">4</span><div><b>베스트 제목 발표!</b><small>모두가 웃을 수 있는 제목으로 부탁해요</small></div></li>
+      </ol></div>`;
+  }
   const r = state.titleRound;
   const photo = TITLE_PHOTOS[r] || TITLE_PHOTOS[0];
   const left = `<div class="title-photo"><div class="ph"><img src="${esc(photo.src)}" alt=""></div>
     <div class="cap"><span class="eyebrow">Martus 제목학원 · ${photo.label ? esc(photo.label) : `사진 ${r + 1}`}</span></div></div>`;
   let right = '';
   if (state.titlePhase === 'write') {
-    right = `<div class="title-side"><span class="live">제목 접수 중</span><h1 class="h1">이 사진의 제목은?</h1>
+    right = `<div class="title-side"><span class="live">제목 접수 중</span><div class="tleft" id="tLeft">${state.titleEnds ? leftText(state.titleEnds) : ''}</div><h1 class="h1">이 사진의 제목은?</h1>
       <p class="sub">휴대폰에서 제목을 등록해 주세요 · <b style="color:var(--gold)" id="tcount">0</b>개</p><div class="wall" id="wall"></div></div>`;
   } else {
     const fin = state.finalists || [];
@@ -336,3 +345,6 @@ function updateLucky() {
     });
   } else sub.textContent = `당첨 번호 ${list.length}개`;
 }
+
+// 제목학원 남은 시간
+setInterval(() => { const el = document.getElementById('tLeft'); if (!el || !state?.titleEnds) return; const t = leftText(state.titleEnds); el.textContent = t === '0:00' ? '마감!' : t; el.classList.toggle('urgent', state.titleEnds - Date.now() < 15000); }, 250);

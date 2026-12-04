@@ -1,9 +1,9 @@
 // 참석자 휴대폰: 시상식장(#hall) 화면. 사회자가 단계를 넘기면 자동으로 바뀝니다.
-import './lightbox.js?v=20261204s';
-import { db, ensureAnon, doc, getDoc, setDoc, onSnapshot, serverTimestamp, stateRef } from './fb.js?v=20261204s';
+import './lightbox.js?v=20261204t';
+import { db, ensureAnon, doc, getDoc, setDoc, onSnapshot, serverTimestamp, stateRef } from './fb.js?v=20261204t';
 import {
-  AWARDS_PART1, AWARDS_PART2, TITLE_PHOTOS, TITLE_MAX, NICK_MAX, DEFAULT_STATE, LUCKY_ROLL_MS, EXHIBITION_URL, OPENING, PROGRAM, NOTICES, stageOf, winnersOf, esc, lines
-} from './content.js?v=20261204s';
+  AWARDS_PART1, AWARDS_PART2, TITLE_PHOTOS, TITLE_MAX, NICK_MAX, DEFAULT_STATE, LUCKY_ROLL_MS, EXHIBITION_URL, OPENING, PROGRAM, NOTICES, stageOf, winnersOf, esc, lines, leftText, TITLE_WRITE_SEC
+} from './content.js?v=20261204t';
 
 const root = document.getElementById('live');
 let state = null, uid = null, started = false, lastKey = '';
@@ -169,10 +169,19 @@ function renderTitle() {
   const img = `<button class="lv-zbtn" type="button" data-zoom="${esc(photo.src)}" data-cap="제목학원 · ${photo.label ? esc(photo.label) : `사진 ${r + 1}`}" aria-label="사진 크게 보기"><img class="lv-hero" src="${esc(photo.src)}" alt="제목학원 사진 ${r + 1}"><span class="lv-zi">${ZI}</span></button>`;
   const head = `제목학원 · ${photo.label ? esc(photo.label) : `사진 ${r + 1}`}`;
 
+  if (state.titlePhase === 'intro') {
+    return card('Intermission', `${live}<p class="lv-big">곧 제목학원이 시작돼요</p>
+      <ol class="lv-prog">
+        <li><span class="lv-key">1</span><div><b>스크린 사진을 보고</b><small>여기에 닉네임과 제목을 적어요</small></div></li>
+        <li><span class="lv-key">2</span><div><b>제한 시간 ${TITLE_WRITE_SEC / 60}분</b><small>사진마다 한 사람당 하나, 다시 내면 수정돼요</small></div></li>
+        <li><span class="lv-key">3</span><div><b>들어온 제목 모두 투표</b><small>베스트 제목을 뽑아요</small></div></li>
+      </ol>`, '마르투스 제목학원');
+  }
   if (state.titlePhase === 'write') {
     const my = mine.title[id];
     return card('Intermission', `${img}
       <form class="lv-form" id="titleForm">
+        ${state.titleEnds ? `<p class="lv-sub" style="text-align:center">남은 시간 <b class="lv-gold" id="gLeft">${leftText(state.titleEnds)}</b></p>` : ''}
         <label for="nickInput" class="lv-label">닉네임</label>
         <input id="nickInput" class="lv-input" maxlength="${NICK_MAX}" placeholder="스크린에 함께 보여요 (최대 ${NICK_MAX}자)" value="${esc(my?.name || getNick())}" required autocomplete="nickname">
         <label for="titleInput" class="lv-label">제목</label>
@@ -282,3 +291,5 @@ function bind() {
     } catch { toast('투표가 마감됐어요'); }
   }));
 }
+
+setInterval(() => { const el = document.getElementById('gLeft'); if (el && state?.titleEnds) el.textContent = leftText(state.titleEnds); }, 500);

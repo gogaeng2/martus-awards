@@ -3,12 +3,12 @@
 import {
   db, watchUser, googleSignIn, logout, setState, stateRef,
   doc, setDoc, deleteDoc, onSnapshot, collection, query, where, getDocs, writeBatch
-} from './fb.js?v=20261204s';
-import './lightbox.js?v=20261204s';
+} from './fb.js?v=20261204t';
+import './lightbox.js?v=20261204t';
 const ZI = '<svg width="15" height="15" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="7" cy="7" r="4.6"/><path d="M10.6 10.6L14 14M7 5v4M5 7h4"/></svg>';
 import {
-  AWARDS_PART1, AWARDS_PART2, TITLE_PHOTOS, OPENING_STEPS, LUCKY_ROLL_MS, FILM, STAGES, DEFAULT_STATE, winnersOf, esc, lines
-} from './content.js?v=20261204s';
+  AWARDS_PART1, AWARDS_PART2, TITLE_PHOTOS, OPENING_STEPS, LUCKY_ROLL_MS, FILM, STAGES, DEFAULT_STATE, winnersOf, esc, lines, leftText, TITLE_WRITE_SEC
+} from './content.js?v=20261204t';
 
 const app = document.getElementById('app');
 const who = document.getElementById('who');
@@ -148,7 +148,9 @@ function titlePanel() {
   const tc = countBy(tvotes, fin.length);
   const ranked = fin.map((f, i) => ({ ...f, i, c: tc[i] })).sort((a, b) => b.c - a.c || a.i - b.i);
   const by = n => n ? ` <small class="by">${esc(n)}</small>` : '';
-  const hint = ph === 'write'
+  const hint = ph === 'intro'
+    ? '스크린에 제목학원 규칙이 떠 있어요. 설명이 끝나면 ① 제목 받기를 누르세요. 그때부터 ' + (TITLE_WRITE_SEC / 60) + '분 타이머가 시작돼요.'
+    : ph === 'write'
     ? '제목이 들어오는 대로 아래에 쌓여요. 부적절한 제목은 삭제해 주세요. 2개 이상 모이면 투표를 열 수 있어요.'
     : ph === 'vote'
       ? '들어온 제목 전부가 참석자 휴대폰에 투표 후보로 떠 있어요. 투표 중에는 새 제목을 받지 않아요. 충분히 모이면 ③ 결과 발표를 누르세요.'
@@ -157,11 +159,13 @@ function titlePanel() {
       <button class="line-btn ${i === r ? 'is-on' : ''}" data-act="tround" data-v="${i}" type="button">${p.label ? esc(p.label) : `사진 ${i + 1}`}</button>`).join('')}</div>
       <p class="hint">사진을 바꾸면 그 사진의 제목 접수부터 다시 시작해요.</p></div>
     <div class="sec"><span class="lbl">진행</span><div class="row">
-      <button class="line-btn ${ph === 'write' ? 'is-on' : ''}" data-act="twrite" type="button">① 제목 받기</button>
+      <button class="line-btn ${ph === 'intro' ? 'is-on' : ''}" data-act="tintro" type="button">⓪ 규칙 설명</button>
+      <button class="line-btn ${ph === 'write' ? 'is-on' : ''}" data-act="twrite" type="button">① 제목 받기 (${TITLE_WRITE_SEC / 60}분)</button>
       <button class="line-btn ${ph === 'vote' ? 'is-on' : ''}" data-act="topen" type="button" ${ph !== 'write' || titles.length < 2 ? 'disabled' : ''}>② 투표 열기 (제목 ${titles.length}개 전부)</button>
       <button class="gold-btn" data-act="tresult" type="button" ${ph !== 'vote' ? 'disabled' : ''}>③ 결과 발표</button></div>
+      ${ph === 'write' && state.titleEnds ? `<div class="row"><span class="count" style="font-size:1.4rem">남은 시간 <b id="tLeft">${leftText(state.titleEnds)}</b></span><button class="line-btn" data-act="tmore" type="button">+30초</button></div>` : ''}
       <p class="hint">${hint}</p>
-      ${ph !== 'write' ? '<p class="hint">① 제목 받기로 돌아가면 이 사진의 투표는 지워지고, 투표를 다시 열 때 처음부터 다시 받아요.</p>' : ''}</div>
+      ${ph === 'vote' || ph === 'result' ? '<p class="hint">① 제목 받기로 돌아가면 이 사진의 투표는 지워지고, 투표를 다시 열 때 처음부터 다시 받아요.</p>' : ''}</div>
     ${ph === 'write'
       ? `<div class="sec"><span class="lbl">들어온 제목 · ${titles.length}개</span>
         ${titles.length ? `<div class="list">${titles.map(t => `
@@ -220,8 +224,10 @@ async function act(name, v) {
     case 'p1award': return setState({ part1Award: +v, part1Winner: null });
     case 'p1win': return setState({ part1Winner: +v });
     case 'p1clear': return setState({ part1Winner: null });
-    case 'tround': return setState({ titleRound: +v, titlePhase: 'write', finalists: [], titleResult: null });
-    case 'twrite': return setState({ titlePhase: 'write', finalists: [], titleResult: null });
+    case 'tround': return setState({ titleRound: +v, titlePhase: 'write', titleEnds: Date.now() + TITLE_WRITE_SEC * 1000, finalists: [], titleResult: null });
+    case 'tintro': return setState({ titlePhase: 'intro', finalists: [], titleResult: null });
+    case 'twrite': return setState({ titlePhase: 'write', titleEnds: Date.now() + TITLE_WRITE_SEC * 1000, finalists: [], titleResult: null });
+    case 'tmore': return setState({ titleEnds: Math.max(state.titleEnds || 0, Date.now()) + 30000 });
     case 'topen': {
       // 이 사진의 이전 투표를 지우고, 들어온 제목 전부를 투표 후보로 고정
       const r = state.titleRound;
@@ -283,3 +289,6 @@ async function handle(e) {
     toast(err?.code === 'permission-denied' ? '권한이 없어요. 사회자 계정으로 로그인했는지 확인해 주세요.' : '저장하지 못했어요. 다시 눌러 주세요.');
   } finally { busy = false; }
 }
+
+// 제목학원 남은 시간 표시
+setInterval(() => { const el = document.getElementById('tLeft'); if (el && state?.titleEnds) el.textContent = leftText(state.titleEnds); }, 500);

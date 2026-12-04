@@ -106,6 +106,9 @@ export const FILM = { src: 'videos/congrats.mp4', length: '1분 33초' };
 // 럭키드로우 숫자가 굴러가는 시간(밀리초)
 export const LUCKY_ROLL_MS = 5000;
 
+// 제목학원 제목 받는 시간(초) — 사회자 화면에서 +30초 연장 가능
+export const TITLE_WRITE_SEC = 120;
+
 export const TITLE_MAX = 30;      // 제목 최대 글자 수
 export const NICK_MAX = 12;       // 닉네임 최대 글자 수
 
@@ -123,7 +126,7 @@ export const DEFAULT_STATE = {
   stage: 'waiting',
   openingStep: 0, film: null, cite: false,
   part1Award: 0, part1Winner: null,
-  titleRound: 0, titlePhase: 'write', finalists: [], titleResult: null,
+  titleRound: 0, titlePhase: 'intro', titleEnds: 0, finalists: [], titleResult: null,
   lucky: [], luckyMax: 0,
   voteAward: '', voteOpen: false, voteResult: null
 };
@@ -141,6 +144,12 @@ export function winnersOf(counts) {
 // 상장 문구를 문장마다 한 줄씩 끊어서 보여 줌
 export function lines(s) {
   return String(s || '').split(/(?<=[.!?])\s+/).filter(Boolean).map(x => `<span class="sl">${esc(x)}</span>`).join('');
+}
+
+// 남은 시간 표시 (m:ss)
+export function leftText(ends) {
+  const s = Math.max(0, Math.ceil((ends - Date.now()) / 1000));
+  return Math.floor(s / 60) + ':' + String(s % 60).padStart(2, '0');
 }
 
 export function esc(s) {
