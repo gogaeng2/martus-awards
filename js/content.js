@@ -109,6 +109,11 @@ export const LUCKY_ROLL_MS = 5000;
 // 제목학원 제목 받는 시간(초) — 사회자 화면에서 +30초 연장 가능
 export const TITLE_WRITE_SEC = 120;
 
+// 2부 현장 투표 시간(초) — 끝나면 자동 마감, 사회자 화면에서 +10초 연장 가능
+export const VOTE_SEC = 10;
+// 제목학원 투표 시간(초) — 끝나면 자동 마감
+export const TITLE_VOTE_SEC = 30;
+
 export const TITLE_MAX = 30;      // 제목 최대 글자 수
 export const NICK_MAX = 12;       // 닉네임 최대 글자 수
 
@@ -126,7 +131,7 @@ export const DEFAULT_STATE = {
   stage: 'waiting',
   openingStep: 0, film: null, cite: false,
   part1Award: 0, part1Winner: null,
-  titleRound: 0, titlePhase: 'intro', titleEnds: 0, finalists: [], titleResult: null,
+  titleRound: 0, titlePhase: 'intro', titleEnds: 0, voteEnds: 0, titleVoteEnds: 0, finalists: [], titleResult: null,
   lucky: [], luckyMax: 0,
   voteAward: '', voteOpen: false, voteResult: null
 };

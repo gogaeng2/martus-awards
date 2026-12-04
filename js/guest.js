@@ -1,9 +1,9 @@
 // 참석자 휴대폰: 시상식장(#hall) 화면. 사회자가 단계를 넘기면 자동으로 바뀝니다.
-import './lightbox.js?v=20261204t';
-import { db, ensureAnon, doc, getDoc, setDoc, onSnapshot, serverTimestamp, stateRef } from './fb.js?v=20261204t';
+import './lightbox.js?v=20261204v';
+import { db, ensureAnon, doc, getDoc, setDoc, onSnapshot, serverTimestamp, stateRef } from './fb.js?v=20261204v';
 import {
   AWARDS_PART1, AWARDS_PART2, TITLE_PHOTOS, TITLE_MAX, NICK_MAX, DEFAULT_STATE, LUCKY_ROLL_MS, EXHIBITION_URL, OPENING, PROGRAM, NOTICES, stageOf, winnersOf, esc, lines, leftText, TITLE_WRITE_SEC
-} from './content.js?v=20261204t';
+} from './content.js?v=20261204v';
 
 const root = document.getElementById('live');
 let state = null, uid = null, started = false, lastKey = '';
@@ -197,7 +197,7 @@ function renderTitle() {
     const myv = mine.titleVote[id];
     const many = fin.length > 12;
     const picked = myv && fin[myv.choice];
-    return card('Intermission', `${img}<p class="lv-sub">후보 ${fin.length}개 중 베스트 제목에 투표해 주세요.<br>마감 전까지 다시 눌러 바꿀 수 있어요.</p>
+    return card('Intermission', `${img}${state.titleVoteEnds ? `<p class="lv-big lv-gold" style="margin:0">남은 <span id="gtvLeft">${leftText(state.titleVoteEnds)}</span></p>` : ''}<p class="lv-sub">후보 ${fin.length}개 중 베스트 제목에 투표해 주세요.<br>마감 전까지 다시 눌러 바꿀 수 있어요.</p>
       ${many ? `<input id="tSearch" class="lv-input lv-search" type="search" placeholder="제목이나 닉네임으로 찾기" autocomplete="off" aria-label="후보 찾기">` : ''}
       <div class="lv-choices ${many ? 'compact' : ''}">${fin.map((f, i) => `
         <button class="lv-choice ${myv && myv.choice === i ? 'is-on' : ''}" data-tvote="${i}" data-q="${esc((f.text + ' ' + (f.name || '')).toLowerCase())}" type="button">
@@ -210,6 +210,7 @@ function renderTitle() {
     return card('Intermission', `${img}<p class="lv-sub">베스트 제목</p>
       ${w.map(i => `<p class="lv-big lv-gold">“ ${esc(fin[i]?.text)} ”${by(fin[i]?.name)}</p>`).join('') || '<p class="lv-big">투표가 없었어요</p>'}`, head);
   }
+  if (state.titlePhase === 'voted') return card('Intermission', `${img}<p class="lv-big">투표가 마감됐어요</p><p class="lv-sub">결과를 기다려 주세요!</p>`, head);
   return card('Intermission', `${img}${live}<p class="lv-big">잠시만 기다려 주세요</p><p class="lv-sub">곧 베스트 제목 투표가 열려요.</p>`, head);
 }
 
@@ -232,6 +233,7 @@ function renderVote() {
   const status = res ? '투표 결과' : state.voteOpen ? (myv ? '투표했어요! 마감 전까지 바꿀 수 있어요.' : '마음에 드는 사진을 눌러 투표해 주세요') : (myv ? '투표가 마감됐어요. 결과를 기다려 주세요.' : '투표가 아직 열리지 않았어요');
   return card('Part II · 현장 투표', `
     <p class="lv-sub">${state.voteOpen && !res ? live : ''} ${status}</p>
+    ${state.voteOpen && !res && state.voteEnds ? `<p class="lv-big lv-gold" style="margin:0">남은 <span id="gvLeft">${leftText(state.voteEnds)}</span></p>` : ''}
     <div class="lv-vote">${a.candidates.map((c, i) => {
       return `<div class="lv-vcw"><button type="button" class="lv-vc ${myv && myv.choice === i ? 'is-on' : ''} ${w.includes(i) ? 'is-win' : ''}" data-vote="${i}" ${state.voteOpen && !res ? '' : 'disabled'}>
         <img src="${esc(c.src)}" alt="후보 ${esc(c.caption)}" loading="lazy">
@@ -293,3 +295,7 @@ function bind() {
 }
 
 setInterval(() => { const el = document.getElementById('gLeft'); if (el && state?.titleEnds) el.textContent = leftText(state.titleEnds); }, 500);
+
+setInterval(() => { const el = document.getElementById('gvLeft'); if (el && state?.voteEnds) el.textContent = leftText(state.voteEnds); }, 250);
+
+setInterval(() => { const el = document.getElementById('gtvLeft'); if (el && state?.titleVoteEnds) el.textContent = leftText(state.titleVoteEnds); }, 250);

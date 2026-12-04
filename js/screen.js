@@ -1,8 +1,8 @@
 // 프로젝터 스크린: 사회자 화면의 조작을 따라 자동으로 바뀝니다. 읽기 전용.
-import { db, ensureAnon, onSnapshot, collection, query, where, stateRef } from './fb.js?v=20261204t';
+import { db, ensureAnon, onSnapshot, collection, query, where, stateRef } from './fb.js?v=20261204v';
 import {
-  AWARDS_PART1, AWARDS_PART2, TITLE_PHOTOS, DEFAULT_STATE, GUEST_URL, EXHIBITION_URL, LUCKY_ROLL_MS, FILM, OPENING, PROGRAM, NOTICES, stageOf, esc, lines, leftText, TITLE_WRITE_SEC
-} from './content.js?v=20261204t';
+  AWARDS_PART1, AWARDS_PART2, TITLE_PHOTOS, DEFAULT_STATE, GUEST_URL, EXHIBITION_URL, LUCKY_ROLL_MS, FILM, OPENING, PROGRAM, NOTICES, stageOf, esc, lines, leftText, TITLE_WRITE_SEC, VOTE_SEC, TITLE_VOTE_SEC
+} from './content.js?v=20261204v';
 
 const main = document.getElementById('main');
 const nowEl = document.getElementById('now');
@@ -44,8 +44,8 @@ function apply() {
   }
   for (const k of Object.keys(want)) if (!subs[k]) subs[k] = want[k]();
 
-  const key = JSON.stringify([state.stage, state.openingStep, state.part1Award, state.part1Winner, state.titleRound, state.titlePhase, state.titleEnds,
-    state.finalists, state.titleResult, state.voteAward, state.voteOpen, state.voteResult, state.cite]);
+  const key = JSON.stringify([state.stage, state.openingStep, state.part1Award, state.part1Winner, state.titleRound, state.titlePhase, state.titleEnds, state.titleVoteEnds,
+    state.finalists, state.titleResult, state.voteAward, state.voteOpen, state.voteResult, state.cite, state.voteEnds]);
   if (key !== layout) { layout = key; draw(); }
   update();
   handleFilm();
@@ -146,7 +146,7 @@ function draw() {
           return `<figure class="cand ${win ? 'win' : ''}">
             <div class="ph"><img src="${esc(c.src)}" alt=""></div><figcaption>${esc(c.caption)}</figcaption>
             </figure>`; }).join('')}</div>
-        <div class="foot">${res ? `<span>수상을 축하합니다!</span>` : state.voteOpen ? '<span class="live">투표 진행 중</span><span>지금 휴대폰으로 투표해 주세요 · <b id="vcount">0</b>표</span>' : '<span>투표가 곧 시작됩니다</span>'}</div></div>`;
+        <div class="foot">${res ? `<span>수상을 축하합니다!</span>` : state.voteOpen ? '<span class="vleft" id="vLeft"></span><span class="live">투표 진행 중</span><span>지금 휴대폰으로 투표해 주세요 · <b id="vcount">0</b>표</span>' : '<span>투표가 곧 시작됩니다</span>'}</div></div>`;
       break;
     }
     case 'closing': {
@@ -239,7 +239,7 @@ function drawTitle() {
     const res = state.titlePhase === 'result' ? state.titleResult : null;
     const by = n => n ? `<small class="by">${esc(n)}</small>` : '';
     if (!res) {
-      right = `<div class="title-side"><span class="live">베스트 제목 투표 중</span><h1 class="h1">휴대폰으로 투표해 주세요</h1>
+      right = `<div class="title-side">${state.titlePhase === 'vote' ? `<span class="live">베스트 제목 투표 중</span><div class="tleft" id="tvLeft"></div><h1 class="h1">휴대폰으로 투표해 주세요</h1>` : `<span class="live">투표 마감</span><h1 class="h1">곧 결과를 발표합니다</h1>`}
         <p class="sub">후보 ${fin.length}개 · 총 <b style="color:var(--gold)" id="tvcount">0</b>표</p>
         <div class="fin-view" id="finView"><div class="track"><div class="finals grid">${fin.map((f, i) => `
           <div class="fin"><span class="n">${i + 1}</span><span>${esc(f.text)}${by(f.name)}</span></div>`).join('')}</div></div></div></div>`;
@@ -348,3 +348,7 @@ function updateLucky() {
 
 // 제목학원 남은 시간
 setInterval(() => { const el = document.getElementById('tLeft'); if (!el || !state?.titleEnds) return; const t = leftText(state.titleEnds); el.textContent = t === '0:00' ? '마감!' : t; el.classList.toggle('urgent', state.titleEnds - Date.now() < 15000); }, 250);
+
+setInterval(() => { const el = document.getElementById('vLeft'); if (!el || !state?.voteEnds) return; const t = leftText(state.voteEnds); el.textContent = t === '0:00' ? '마감!' : String(Math.max(0, Math.ceil((state.voteEnds - Date.now()) / 1000))) + '초'; el.classList.toggle('urgent', state.voteEnds - Date.now() < 4000); }, 200);
+
+setInterval(() => { const el = document.getElementById('tvLeft'); if (!el || !state?.titleVoteEnds) return; const t = leftText(state.titleVoteEnds); el.textContent = t === '0:00' ? '마감!' : t; el.classList.toggle('urgent', state.titleVoteEnds - Date.now() < 6000); }, 250);

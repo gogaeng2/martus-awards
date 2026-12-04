@@ -3,12 +3,12 @@
 import {
   db, watchUser, googleSignIn, logout, setState, stateRef,
   doc, setDoc, deleteDoc, onSnapshot, collection, query, where, getDocs, writeBatch
-} from './fb.js?v=20261204t';
-import './lightbox.js?v=20261204t';
+} from './fb.js?v=20261204v';
+import './lightbox.js?v=20261204v';
 const ZI = '<svg width="15" height="15" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="7" cy="7" r="4.6"/><path d="M10.6 10.6L14 14M7 5v4M5 7h4"/></svg>';
 import {
-  AWARDS_PART1, AWARDS_PART2, TITLE_PHOTOS, OPENING_STEPS, LUCKY_ROLL_MS, FILM, STAGES, DEFAULT_STATE, winnersOf, esc, lines, leftText, TITLE_WRITE_SEC
-} from './content.js?v=20261204t';
+  AWARDS_PART1, AWARDS_PART2, TITLE_PHOTOS, OPENING_STEPS, LUCKY_ROLL_MS, FILM, STAGES, DEFAULT_STATE, winnersOf, esc, lines, leftText, TITLE_WRITE_SEC, VOTE_SEC, TITLE_VOTE_SEC
+} from './content.js?v=20261204v';
 
 const app = document.getElementById('app');
 const who = document.getElementById('who');
@@ -152,6 +152,8 @@ function titlePanel() {
     ? '스크린에 제목학원 규칙이 떠 있어요. 설명이 끝나면 ① 제목 받기를 누르세요. 그때부터 ' + (TITLE_WRITE_SEC / 60) + '분 타이머가 시작돼요.'
     : ph === 'write'
     ? '제목이 들어오는 대로 아래에 쌓여요. 부적절한 제목은 삭제해 주세요. 2개 이상 모이면 투표를 열 수 있어요.'
+    : ph === 'voted'
+      ? '투표가 마감됐어요. ③ 결과 발표를 누르세요. 더 받으려면 +10초.'
     : ph === 'vote'
       ? '들어온 제목 전부가 참석자 휴대폰에 투표 후보로 떠 있어요. 투표 중에는 새 제목을 받지 않아요. 충분히 모이면 ③ 결과 발표를 누르세요.'
       : '스크린에 베스트 제목이 발표됐어요. 다음 사진으로 넘어가거나 럭키드로우로 이동하세요.';
@@ -161,8 +163,9 @@ function titlePanel() {
     <div class="sec"><span class="lbl">진행</span><div class="row">
       <button class="line-btn ${ph === 'intro' ? 'is-on' : ''}" data-act="tintro" type="button">⓪ 규칙 설명</button>
       <button class="line-btn ${ph === 'write' ? 'is-on' : ''}" data-act="twrite" type="button">① 제목 받기 (${TITLE_WRITE_SEC / 60}분)</button>
-      <button class="line-btn ${ph === 'vote' ? 'is-on' : ''}" data-act="topen" type="button" ${ph !== 'write' || titles.length < 2 ? 'disabled' : ''}>② 투표 열기 (제목 ${titles.length}개 전부)</button>
-      <button class="gold-btn" data-act="tresult" type="button" ${ph !== 'vote' ? 'disabled' : ''}>③ 결과 발표</button></div>
+      <button class="line-btn ${ph === 'vote' ? 'is-on' : ''}" data-act="topen" type="button" ${ph !== 'write' || titles.length < 2 ? 'disabled' : ''}>② 투표 열기 ${TITLE_VOTE_SEC}초 (제목 ${titles.length}개 전부)</button>
+      <button class="gold-btn" data-act="tresult" type="button" ${ph !== 'vote' && ph !== 'voted' ? 'disabled' : ''}>③ 결과 발표</button></div>
+      ${(ph === 'vote' || ph === 'voted') && state.titleVoteEnds ? `<div class="row"><span class="count" style="font-size:1.3rem">${ph === 'vote' ? `투표 남은 <b id="tvLeft">${leftText(state.titleVoteEnds)}</b>` : '투표 마감'}</span><button class="line-btn" data-act="tvmore" type="button">+10초</button></div>` : ''}
       ${ph === 'write' && state.titleEnds ? `<div class="row"><span class="count" style="font-size:1.4rem">남은 시간 <b id="tLeft">${leftText(state.titleEnds)}</b></span><button class="line-btn" data-act="tmore" type="button">+30초</button></div>` : ''}
       <p class="hint">${hint}</p>
       ${ph === 'vote' || ph === 'result' ? '<p class="hint">① 제목 받기로 돌아가면 이 사진의 투표는 지워지고, 투표를 다시 열 때 처음부터 다시 받아요.</p>' : ''}</div>
@@ -202,8 +205,9 @@ function part2() {
   return pick + `<div class="sec"><span class="lbl">실시간 집계 · 사회자에게만 보여요 · 총 ${votes.length}표</span>
       <div class="thumbs">${a.candidates.map((c, i) => `<div class="thumb ${res && res.winners.includes(i) ? 'is-on' : ''}"><button class="ph" type="button" data-zoom="${esc(c.src)}" data-cap="${esc(a.name)} · 후보 ${esc(c.caption)}" aria-label="후보 ${esc(c.caption)} 크게 보기"><img src="${esc(c.src)}" alt=""><span class="zi">${ZI}</span></button><span>${esc(c.caption)}<b>${counts[i]}표</b></span></div>`).join('')}</div></div>
     <div class="sec"><span class="lbl">진행</span><div class="row">
-      <button class="line-btn ${state.voteOpen ? 'is-on' : ''}" data-act="vopen" type="button" ${state.voteOpen || res ? 'disabled' : ''}>① 투표 열기</button>
+      <button class="line-btn ${state.voteOpen ? 'is-on' : ''}" data-act="vopen" type="button" ${state.voteOpen || res ? 'disabled' : ''}>① 투표 열기 (${VOTE_SEC}초)</button>
       <button class="line-btn" data-act="vclose" type="button" ${!state.voteOpen ? 'disabled' : ''}>② 투표 마감</button>
+      ${!res && state.voteEnds ? `<span class="count" style="font-size:1.3rem">${state.voteOpen ? `남은 <b id="vLeft">${leftText(state.voteEnds)}</b>` : '투표 마감'}</span><button class="line-btn" data-act="vmore" type="button">+10초</button>` : ''}
       <button class="gold-btn" data-act="vresult" type="button" ${res || !votes.length ? 'disabled' : ''}>③ 결과 발표</button>
       <button class="${state.cite ? 'line-btn is-on' : 'gold-btn'}" data-act="${state.cite ? 'uncite' : 'cite'}" type="button" ${res ? '' : 'disabled'}>④ ${state.cite ? '득표율 다시 보기' : '상장 문구 보기'}</button>
       ${res ? `<button class="line-btn" data-act="vhide" type="button">발표 취소</button>` : ''}
@@ -227,6 +231,7 @@ async function act(name, v) {
     case 'tround': return setState({ titleRound: +v, titlePhase: 'write', titleEnds: Date.now() + TITLE_WRITE_SEC * 1000, finalists: [], titleResult: null });
     case 'tintro': return setState({ titlePhase: 'intro', finalists: [], titleResult: null });
     case 'twrite': return setState({ titlePhase: 'write', titleEnds: Date.now() + TITLE_WRITE_SEC * 1000, finalists: [], titleResult: null });
+    case 'tvmore': return setState({ titlePhase: 'vote', titleVoteEnds: Math.max(state.titleVoteEnds || 0, Date.now()) + 10000 });
     case 'tmore': return setState({ titleEnds: Math.max(state.titleEnds || 0, Date.now()) + 30000 });
     case 'topen': {
       // 이 사진의 이전 투표를 지우고, 들어온 제목 전부를 투표 후보로 고정
@@ -235,7 +240,7 @@ async function act(name, v) {
       for (let i = 0; i < old.docs.length; i += 400) {
         const bt = writeBatch(db); old.docs.slice(i, i + 400).forEach(d => bt.delete(d.ref)); await bt.commit();
       }
-      return setState({ titlePhase: 'vote', titleResult: null, finalists: titles.map(t => ({ id: t.id, text: t.text, name: t.name || '' })) });
+      return setState({ titlePhase: 'vote', titleVoteEnds: Date.now() + TITLE_VOTE_SEC * 1000, titleResult: null, finalists: titles.map(t => ({ id: t.id, text: t.text, name: t.name || '' })) });
     }
     case 'tresult': { const c = countBy(tvotes, fin.length); return setState({ titlePhase: 'result', titleResult: { counts: c, winners: winnersOf(c) } }); }
     case 'tdel': return deleteDoc(doc(db, 'titles', v));
@@ -254,8 +259,9 @@ async function act(name, v) {
     case 'vaward': return setState({ voteAward: v, voteOpen: false, voteResult: null, cite: false });
     case 'cite': return setState({ cite: true });
     case 'uncite': return setState({ cite: false });
-    case 'vopen': return setState({ voteOpen: true });
-    case 'vclose': return setState({ voteOpen: false });
+    case 'vopen': return setState({ voteOpen: true, voteEnds: Date.now() + VOTE_SEC * 1000 });
+    case 'vclose': return setState({ voteOpen: false, voteEnds: 0 });
+    case 'vmore': return setState({ voteOpen: true, voteEnds: Math.max(state.voteEnds || 0, Date.now()) + 10000 });
     case 'vresult': {
       const a = AWARDS_PART2.find(x => x.id === state.voteAward);
       const c = countBy(votes, a.candidates.length);
@@ -292,3 +298,18 @@ async function handle(e) {
 
 // 제목학원 남은 시간 표시
 setInterval(() => { const el = document.getElementById('tLeft'); if (el && state?.titleEnds) el.textContent = leftText(state.titleEnds); }, 500);
+
+// 2부 투표 타이머: 시간이 끝나면 자동 마감 (사회자 화면이 열려 있을 때)
+let autoClosing = false;
+setInterval(() => {
+  const el = document.getElementById('vLeft'); if (el && state?.voteEnds) el.textContent = leftText(state.voteEnds);
+  if (user && state?.stage === 'part2' && state.voteOpen && state.voteEnds && Date.now() >= state.voteEnds && !autoClosing) {
+    autoClosing = true;
+    setState({ voteOpen: false }).catch(() => {}).finally(() => { autoClosing = false; });
+  }
+  const tv = document.getElementById('tvLeft'); if (tv && state?.titleVoteEnds) tv.textContent = leftText(state.titleVoteEnds);
+  if (user && state?.stage === 'title' && state.titlePhase === 'vote' && state.titleVoteEnds && Date.now() >= state.titleVoteEnds && !autoClosing) {
+    autoClosing = true;
+    setState({ titlePhase: 'voted' }).catch(() => {}).finally(() => { autoClosing = false; });
+  }
+}, 250);
