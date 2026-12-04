@@ -28,12 +28,14 @@ export const AWARDS_PART1 = [
     citation: '위 분은 2026년 한 해 동안 말씀과 기도로 마르투스 공동체를 품고 이끌어 주셨습니다. 예배의 자리에서도, 사역의 현장에서도, 흔들리는 순간마다 늘 그 자리에 계셔서 공동체는 마음 놓고 웃고 울고 성장할 수 있었습니다. 그 모든 수고와 사랑에 감사하며, 공동체 모두의 마음을 담아 이 상을 드립니다. 목사님, 계셔서 참 다행이었습니다.' }
 ];
 
-// 본식 2부 · 현장 투표 (id는 영문·숫자·하이픈만, 마지막은 특별상: 투표 없이 발표)
+// 본식 2부 · 현장 투표 (id는 영문·숫자·하이픈만, 후보는 2~8개, 마지막은 특별상: 투표 없이 발표)
 export const AWARDS_PART2 = [
   { id: 'v-pictorial', name: '분명 예배였는데 화보상', candidates: [
-    { src: 'photos/p2-1-a.svg', caption: 'A' },
-    { src: 'photos/p2-1-b.svg', caption: 'B' },
-    { src: 'photos/p2-1-c.svg', caption: 'C' } ],
+    { src: 'photos/p2-1-a.jpg', caption: 'A' },
+    { src: 'photos/p2-1-b.jpg', caption: 'B' },
+    { src: 'photos/p2-1-c.jpg', caption: 'C' },
+    { src: 'photos/p2-1-d.jpg', caption: 'D' },
+    { src: 'photos/p2-1-e.jpg', caption: 'E' } ],
     citation: '위 사람은 2026년 한 해 동안 예배의 자리에 있었을 뿐인데, 찍히는 사진마다 화보가 되어 사진 담당자의 셔터를 쉴 틈 없게 만들었습니다. 찬양하는 순간도, 말씀 듣는 순간도 작품으로 남겼기에 마르투스 공식 표지 모델로 임명하며 이 상을 드립니다.' },
   { id: 'v-testimony', name: '사진이 곧 간증인상', candidates: [
     { src: 'photos/p2-2-a.svg', caption: 'A' },

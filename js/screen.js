@@ -1,8 +1,8 @@
 // 프로젝터 스크린: 사회자 화면의 조작을 따라 자동으로 바뀝니다. 읽기 전용.
-import { db, ensureAnon, onSnapshot, collection, query, where, stateRef } from './fb.js?v=20261204b';
+import { db, ensureAnon, onSnapshot, collection, query, where, stateRef } from './fb.js?v=20261204c';
 import {
   AWARDS_PART1, AWARDS_PART2, TITLE_PHOTOS, DEFAULT_STATE, GUEST_URL, EXHIBITION_URL, LUCKY_ROLL_MS, FILM, OPENING, PROGRAM, NOTICES, stageOf, esc
-} from './content.js?v=20261204b';
+} from './content.js?v=20261204c';
 
 const main = document.getElementById('main');
 const nowEl = document.getElementById('now');
@@ -119,7 +119,7 @@ function draw() {
       if (w != null) { html = citeView(a, 'Part I · 미디어팀 선정', [w]); break; }
       html = `<div class="award">
         <div class="award-head"><div class="eyebrow">Part I · 미디어팀 선정</div><h1 class="h1">${esc(a.name)}</h1></div>
-        <div class="trio">${a.candidates.map(c => `
+        <div class="trio" style="grid-template-columns:repeat(${a.candidates.length},minmax(0,1fr))">${a.candidates.map(c => `
           <figure class="cand"><div class="ph"><img src="${esc(c.src)}" alt=""></div><figcaption>${esc(c.caption)}</figcaption></figure>`).join('')}</div>
         <div class="foot"><span class="live">수상작 발표</span></div></div>`;
       break;
@@ -139,7 +139,7 @@ function draw() {
       const total = res ? res.counts.reduce((x, y) => x + y, 0) : 0;
       html = `<div class="award">
         <div class="award-head"><div class="eyebrow">Part II · 현장 투표</div><h1 class="h1">${esc(a.name)}</h1></div>
-        <div class="trio ${res ? 'revealed' : ''}">${a.candidates.map((c, i) => {
+        <div class="trio ${res ? 'revealed' : ''}" style="grid-template-columns:repeat(${a.candidates.length},minmax(0,1fr))">${a.candidates.map((c, i) => {
           const win = res && res.winners.includes(i);
           const pct = total ? Math.round(res.counts[i] / total * 100) : 0;
           return `<figure class="cand ${win ? 'win' : ''}">${win ? '<span class="badge">WINNER</span>' : ''}
