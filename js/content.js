@@ -35,7 +35,7 @@ export const AWARDS_PART2 = [
     { src: 'photos/p2-1-a.jpg', caption: 'A' },
     { src: 'photos/p2-1-b.jpg', caption: 'B' },
     { src: 'photos/p2-1-c.jpg', caption: 'C' },
-    { src: 'photos/p2-1-d.jpg', caption: 'D' } ],
+    { src: 'photos/p2-1-d.jpg?v=2', caption: 'D' } ],
     citation: '위 사람은 2026년 한 해 동안 예배의 자리에 있었을 뿐인데, 찍히는 사진마다 화보가 되어 사진 담당자의 셔터를 쉴 틈 없게 만들었습니다. 찬양하는 순간도, 말씀 듣는 순간도 작품으로 남겼기에 마르투스 공식 표지 모델로 임명하며 이 상을 드립니다.' },
   { id: 'v-testimony', name: '사진이 곧 간증인상', candidates: [
     { src: 'photos/p2-2-a.jpg', caption: 'A' },
