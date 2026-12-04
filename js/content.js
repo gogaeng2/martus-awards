@@ -38,9 +38,10 @@ export const AWARDS_PART2 = [
     { src: 'photos/p2-1-e.jpg', caption: 'E' } ],
     citation: '위 사람은 2026년 한 해 동안 예배의 자리에 있었을 뿐인데, 찍히는 사진마다 화보가 되어 사진 담당자의 셔터를 쉴 틈 없게 만들었습니다. 찬양하는 순간도, 말씀 듣는 순간도 작품으로 남겼기에 마르투스 공식 표지 모델로 임명하며 이 상을 드립니다.' },
   { id: 'v-testimony', name: '사진이 곧 간증인상', candidates: [
-    { src: 'photos/p2-2-a.svg', caption: 'A' },
-    { src: 'photos/p2-2-b.svg', caption: 'B' },
-    { src: 'photos/p2-2-c.svg', caption: 'C' } ],
+    { src: 'photos/p2-2-a.jpg', caption: 'A' },
+    { src: 'photos/p2-2-b.jpg', caption: 'B' },
+    { src: 'photos/p2-2-c.jpg', caption: 'C' },
+    { src: 'photos/p2-2-d.jpg', caption: 'D' } ],
     citation: '위 사람은 찬양하는 표정 하나, 기도하는 뒷모습 하나만으로 설교 세 편 분량의 은혜를 전했습니다. 말보다 먼저 하나님을 향한 마음이 보여서 누군가에게는 또 하나의 간증이 되었기에 이 상을 드립니다. 자세한 설명은 생략합니다. 사진이 다 했습니다.' },
   { id: 'v-meme', name: '올해의 짤 제조기상', candidates: [
     { src: 'photos/p2-3-a.svg', caption: 'A' },
