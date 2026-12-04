@@ -1,9 +1,9 @@
 // 참석자 휴대폰: 시상식장(#hall) 화면. 사회자가 단계를 넘기면 자동으로 바뀝니다.
-import './lightbox.js?v=20261204i';
-import { db, ensureAnon, doc, getDoc, setDoc, onSnapshot, serverTimestamp, stateRef } from './fb.js?v=20261204i';
+import './lightbox.js?v=20261204j';
+import { db, ensureAnon, doc, getDoc, setDoc, onSnapshot, serverTimestamp, stateRef } from './fb.js?v=20261204j';
 import {
   AWARDS_PART1, AWARDS_PART2, TITLE_PHOTOS, TITLE_MAX, NICK_MAX, DEFAULT_STATE, LUCKY_ROLL_MS, EXHIBITION_URL, OPENING, PROGRAM, NOTICES, stageOf, winnersOf, esc
-} from './content.js?v=20261204i';
+} from './content.js?v=20261204j';
 
 const root = document.getElementById('live');
 let state = null, uid = null, started = false, lastKey = '';
@@ -208,7 +208,8 @@ function specialCard(a, eyebrow, shown) {
   const who = (a.recipients || []).length ? `<p class="lv-big lv-gold">${a.recipients.map(esc).join(' · ')}</p>` : (a.recipientNote ? `<p class="lv-sub">${esc(a.recipientNote)}</p>` : '');
   if (!shown) return card(eyebrow, `${live}<p class="lv-big">곧 발표합니다</p>`, esc(a.name));
   const gal = (a.gallery || []).length ? `<div class="lv-marq" style="--n:${a.gallery.length}"><div class="lv-track">${[...a.gallery, ...a.gallery].map(s => `<img src="${esc(s)}" alt="" loading="lazy">`).join('')}</div></div>` : '';
-  return card(eyebrow, `${who}${gal}<p class="lv-cite">${esc(a.citation || '')}</p>`, esc(a.name));
+  const pics = (a.photos || []).length ? `<div class="lv-photos" style="grid-template-columns:repeat(${a.photos.length},1fr)">${a.photos.map(s => `<button class="lv-zbtn" type="button" data-zoom="${esc(s)}" data-cap="${esc(a.name)}"><img src="${esc(s)}" alt="" loading="lazy" style="aspect-ratio:3/4;object-fit:cover;width:100%;border-radius:8px"></button>`).join('')}</div>` : '';
+  return card(eyebrow, `${who}${pics}${gal}<p class="lv-cite">${esc(a.citation || '')}</p>`, esc(a.name));
 }
 
 function renderVote() {

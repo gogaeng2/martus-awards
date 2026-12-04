@@ -1,8 +1,8 @@
 // 프로젝터 스크린: 사회자 화면의 조작을 따라 자동으로 바뀝니다. 읽기 전용.
-import { db, ensureAnon, onSnapshot, collection, query, where, stateRef } from './fb.js?v=20261204i';
+import { db, ensureAnon, onSnapshot, collection, query, where, stateRef } from './fb.js?v=20261204j';
 import {
   AWARDS_PART1, AWARDS_PART2, TITLE_PHOTOS, DEFAULT_STATE, GUEST_URL, EXHIBITION_URL, LUCKY_ROLL_MS, FILM, OPENING, PROGRAM, NOTICES, stageOf, esc
-} from './content.js?v=20261204i';
+} from './content.js?v=20261204j';
 
 const main = document.getElementById('main');
 const nowEl = document.getElementById('now');
@@ -189,6 +189,11 @@ function specialView(a, eyebrow, shown) {
     const strip = a.gallery.map(src => `<img src="${esc(src)}" alt="">`).join('');
     return `<div class="gal-wrap"><div class="center" style="gap:1.2vmin"><div class="eyebrow">${esc(eyebrow)}</div><h1 class="h1" style="font-size:5.4vmin">${esc(a.name)}</h1><p class="gal-note">${esc(a.recipientNote || '')}</p></div>
       <div class="marquee" style="--n:${a.gallery.length}"><div class="track">${strip}${strip}</div></div>
+      <p class="cite-text gal-cite">${esc(a.citation || '')}</p></div>`;
+  }
+  if (a.photos && a.photos.length) {
+    return `<div class="gal-wrap"><div class="center" style="gap:1.2vmin"><div class="eyebrow">${esc(eyebrow)}</div><h1 class="h1" style="font-size:5.4vmin">${esc(a.name)}</h1>${who}</div>
+      <div class="sp-photos">${a.photos.map(src => `<img src="${esc(src)}" alt="">`).join('')}</div>
       <p class="cite-text gal-cite">${esc(a.citation || '')}</p></div>`;
   }
   return `<div class="center open-hero special"><div class="eyebrow">${esc(eyebrow)}</div><h1 class="h1" style="font-size:6.4vmin">${esc(a.name)}</h1>${who}<div class="rule"></div>
