@@ -1,8 +1,8 @@
 // 프로젝터 스크린: 사회자 화면의 조작을 따라 자동으로 바뀝니다. 읽기 전용.
-import { db, ensureAnon, onSnapshot, collection, query, where, stateRef } from './fb.js?v=20261204a';
+import { db, ensureAnon, onSnapshot, collection, query, where, stateRef } from './fb.js?v=20261204b';
 import {
   AWARDS_PART1, AWARDS_PART2, TITLE_PHOTOS, DEFAULT_STATE, GUEST_URL, EXHIBITION_URL, LUCKY_ROLL_MS, FILM, OPENING, PROGRAM, NOTICES, stageOf, esc
-} from './content.js?v=20261204a';
+} from './content.js?v=20261204b';
 
 const main = document.getElementById('main');
 const nowEl = document.getElementById('now');
@@ -45,7 +45,7 @@ function apply() {
   for (const k of Object.keys(want)) if (!subs[k]) subs[k] = want[k]();
 
   const key = JSON.stringify([state.stage, state.openingStep, state.part1Award, state.part1Winner, state.titleRound, state.titlePhase,
-    state.finalists, state.titleResult, state.voteAward, state.voteOpen, state.voteResult]);
+    state.finalists, state.titleResult, state.voteAward, state.voteOpen, state.voteResult, state.cite]);
   if (key !== layout) { layout = key; draw(); }
   update();
   handleFilm();
@@ -115,12 +115,13 @@ function draw() {
     case 'part1': {
       const a = AWARDS_PART1[state.part1Award] || AWARDS_PART1[0];
       const w = state.part1Winner;
+      if (a.special) { html = specialView(a, 'Part I · 특별상', w != null); break; }
+      if (w != null) { html = citeView(a, 'Part I · 미디어팀 선정', [w]); break; }
       html = `<div class="award">
         <div class="award-head"><div class="eyebrow">Part I · 미디어팀 선정</div><h1 class="h1">${esc(a.name)}</h1></div>
-        <div class="trio ${w != null ? 'revealed' : ''}">${a.candidates.map((c, i) => `
-          <figure class="cand ${w === i ? 'win' : ''}">${w === i ? '<span class="badge">WINNER</span>' : ''}
-            <div class="ph"><img src="${esc(c.src)}" alt=""></div><figcaption>${esc(c.caption)}</figcaption></figure>`).join('')}</div>
-        <div class="foot">${w == null ? '<span class="live">수상작 발표</span>' : '<span>수상을 축하합니다!</span>'}</div></div>`;
+        <div class="trio">${a.candidates.map(c => `
+          <figure class="cand"><div class="ph"><img src="${esc(c.src)}" alt=""></div><figcaption>${esc(c.caption)}</figcaption></figure>`).join('')}</div>
+        <div class="foot"><span class="live">수상작 발표</span></div></div>`;
       break;
     }
     case 'title':
@@ -132,7 +133,9 @@ function draw() {
     case 'part2': {
       const a = AWARDS_PART2.find(x => x.id === state.voteAward);
       if (!a) { html = `<div class="center"><div class="eyebrow">Part II · 현장 투표</div><h1 class="h1">여러분의 한 표로<br>수상작이 결정됩니다</h1><p class="sub">휴대폰의 시상식장 화면을 열어 두세요</p></div>`; break; }
+      if (a.special) { html = specialView(a, 'Part II · 특별상', !!state.cite); break; }
       const res = state.voteResult && state.voteResult.award === a.id ? state.voteResult : null;
+      if (res && state.cite && res.winners.length) { html = citeView(a, 'Part II · 현장 투표', res.winners); break; }
       const total = res ? res.counts.reduce((x, y) => x + y, 0) : 0;
       html = `<div class="award">
         <div class="award-head"><div class="eyebrow">Part II · 현장 투표</div><h1 class="h1">${esc(a.name)}</h1></div>
@@ -169,6 +172,22 @@ function draw() {
     track.style.setProperty('--dur', Math.max(12, grid.offsetHeight / 28) + 's');
     view.classList.add('scrolling');
   });
+}
+
+// 수상 발표: 수상 사진 + 상장 문구
+function citeView(a, eyebrow, winners) {
+  const ws = winners.map(i => a.candidates[i]).filter(Boolean);
+  return `<div class="cite-wrap">
+    <div class="cite-photos n${ws.length}">${ws.map(c => `<figure><div class="ph"><img src="${esc(c.src)}" alt=""><span class="badge">WINNER</span></div><figcaption>${esc(c.caption)}</figcaption></figure>`).join('')}</div>
+    <div class="cite"><div class="eyebrow">${esc(eyebrow)}</div><h1 class="h1">${esc(a.name)}</h1><div class="rule"></div>
+      <p class="cite-text">${esc(a.citation || '')}</p><p class="cite-sign">2026 MARTUS Awards · 미디어팀</p></div></div>`;
+}
+// 특별상: 발표 전에는 상 이름만, 발표하면 받는 분과 상장 문구
+function specialView(a, eyebrow, shown) {
+  const who = (a.recipients || []).length ? `<div class="names">${a.recipients.map(n => `<span class="nm">${esc(n)}</span>`).join('')}</div>` : (a.recipientNote ? `<p class="sub">${esc(a.recipientNote)}</p>` : '');
+  if (!shown) return `<div class="center open-hero"><div class="eyebrow">${esc(eyebrow)}</div><h1 class="h1" style="font-size:7vmin">${esc(a.name)}</h1><div class="rule"></div><span class="live">곧 발표합니다</span></div>`;
+  return `<div class="center open-hero special"><div class="eyebrow">${esc(eyebrow)}</div><h1 class="h1" style="font-size:6.4vmin">${esc(a.name)}</h1>${who}<div class="rule"></div>
+    <p class="cite-text">${esc(a.citation || '')}</p><p class="cite-sign">2026 MARTUS Awards · 미디어팀</p></div>`;
 }
 
 function drawTitle() {

@@ -3,12 +3,12 @@
 import {
   db, watchUser, googleSignIn, logout, setState, stateRef,
   doc, setDoc, deleteDoc, onSnapshot, collection, query, where, getDocs, writeBatch
-} from './fb.js?v=20261204a';
-import './lightbox.js?v=20261204a';
+} from './fb.js?v=20261204b';
+import './lightbox.js?v=20261204b';
 const ZI = '<svg width="15" height="15" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="7" cy="7" r="4.6"/><path d="M10.6 10.6L14 14M7 5v4M5 7h4"/></svg>';
 import {
   AWARDS_PART1, AWARDS_PART2, TITLE_PHOTOS, OPENING_STEPS, LUCKY_ROLL_MS, FILM, STAGES, DEFAULT_STATE, winnersOf, esc
-} from './content.js?v=20261204a';
+} from './content.js?v=20261204b';
 
 const app = document.getElementById('app');
 const who = document.getElementById('who');
@@ -122,19 +122,24 @@ function panel() {
   return head;
 }
 
+const citeHint = a => a.citation ? `<div class="sec"><span class="lbl">상장 문구 · 사회자 낭독용</span><p class="hint" style="color:var(--cream);line-height:1.8">${esc(a.citation)}</p></div>` : '';
+
 function part1() {
   const a = AWARDS_PART1[state.part1Award] || AWARDS_PART1[0];
   const w = state.part1Winner;
-  return `<div class="sec"><span class="lbl">발표할 상</span><div class="row">${AWARDS_PART1.map((x, i) => `
-      <button class="line-btn ${i === state.part1Award ? 'is-on' : ''}" data-act="p1award" data-v="${i}" type="button">${esc(x.name)}</button>`).join('')}</div></div>
-    <div class="sec"><span class="lbl">후보 · 사진을 누르면 크게 보여요</span>
-      <p class="hint"><b>수상 발표</b> 버튼을 누르는 순간 스크린과 참석자 휴대폰에 공개돼요.</p>
+  const pick = `<div class="sec"><span class="lbl">발표할 상</span><div class="row">${AWARDS_PART1.map((x, i) => `
+      <button class="line-btn ${i === state.part1Award ? 'is-on' : ''}" data-act="p1award" data-v="${i}" type="button">${x.special ? '★ ' : ''}${esc(x.name)}</button>`).join('')}</div></div>`;
+  const next = state.part1Award < AWARDS_PART1.length - 1 ? `<button class="gold-btn" data-act="p1award" data-v="${state.part1Award + 1}" type="button">다음 상으로 →</button>` : '';
+  if (a.special) return pick + `<div class="sec"><span class="lbl">특별상 · 받는 분: ${esc((a.recipients || []).join(', ') || a.recipientNote || '')}</span>
+      <div class="row">${w == null ? `<button class="gold-btn" data-act="p1win" data-v="0" type="button">수상 발표</button>` : `<button class="line-btn" data-act="p1clear" type="button">발표 취소 (다시 숨기기)</button>`}${next}</div>
+      <p class="hint">발표 전에는 상 이름만 보여요. 수상 발표를 누르면 받는 분과 상장 문구가 스크린과 휴대폰에 떠요.</p></div>` + citeHint(a);
+  return pick + `<div class="sec"><span class="lbl">후보 · 사진을 누르면 크게 보여요</span>
+      <p class="hint"><b>수상 발표</b> 버튼을 누르는 순간 스크린에 수상 사진과 상장 문구가 떠요.</p>
       <div class="thumbs">${a.candidates.map((c, i) => `
         <div class="thumb ${w === i ? 'is-on' : ''}">
           <button class="ph" type="button" data-zoom="${esc(c.src)}" data-cap="${esc(a.name)} · ${esc(c.caption)}" aria-label="${esc(c.caption)} 크게 보기"><img src="${esc(c.src)}" alt=""><span class="zi">${ZI}</span></button>
           <span>${esc(c.caption)}${w === i ? '<b>WINNER</b>' : `<button class="mini" data-act="p1win" data-v="${i}" type="button">수상 발표</button>`}</span></div>`).join('')}</div>
-      <div class="row">${w != null ? `<button class="line-btn" data-act="p1clear" type="button">발표 취소 (다시 숨기기)</button>` : ''}
-      ${state.part1Award < AWARDS_PART1.length - 1 ? `<button class="gold-btn" data-act="p1award" data-v="${state.part1Award + 1}" type="button">다음 상으로 →</button>` : ''}</div></div>`;
+      <div class="row">${w != null ? `<button class="line-btn" data-act="p1clear" type="button">발표 취소 (다시 숨기기)</button>` : ''}${next}</div></div>` + citeHint(a);
 }
 
 function titlePanel() {
@@ -180,21 +185,26 @@ function luckyPanel() {
 
 function part2() {
   const a = AWARDS_PART2.find(x => x.id === state.voteAward);
-  const pick = `<div class="sec"><span class="lbl">투표할 상</span><div class="row">${AWARDS_PART2.map(x => `
-      <button class="line-btn ${x.id === state.voteAward ? 'is-on' : ''}" data-act="vaward" data-v="${esc(x.id)}" type="button">${esc(x.name)}</button>`).join('')}</div></div>`;
+  const pick = `<div class="sec"><span class="lbl">발표할 상</span><div class="row">${AWARDS_PART2.map(x => `
+      <button class="line-btn ${x.id === state.voteAward ? 'is-on' : ''}" data-act="vaward" data-v="${esc(x.id)}" type="button">${x.special ? '★ ' : ''}${esc(x.name)}</button>`).join('')}</div></div>`;
   if (!a) return pick + '<p class="hint">상을 고르면 스크린에 후보 사진이 떠요. 투표는 "투표 열기"를 눌러야 시작돼요.</p>';
+  const idx = AWARDS_PART2.findIndex(x => x.id === a.id);
+  const next = AWARDS_PART2[idx + 1] ? `<button class="gold-btn" data-act="vaward" data-v="${esc(AWARDS_PART2[idx + 1].id)}" type="button">다음 상으로 →</button>` : '';
+  if (a.special) return pick + `<div class="sec"><span class="lbl">특별상 · 투표 없음 · 받는 분: ${esc((a.recipients || []).join(', ') || a.recipientNote || '')}</span>
+      <div class="row">${state.cite ? `<button class="line-btn" data-act="uncite" type="button">발표 취소 (다시 숨기기)</button>` : `<button class="gold-btn" data-act="cite" type="button">수상 발표</button>`}${next}</div>
+      <p class="hint">발표 전에는 상 이름만 보여요. 수상 발표를 누르면 받는 분과 상장 문구가 스크린과 휴대폰에 떠요.</p></div>` + citeHint(a);
   const counts = countBy(votes, a.candidates.length);
   const res = state.voteResult && state.voteResult.award === a.id ? state.voteResult : null;
-  const next = AWARDS_PART2.findIndex(x => x.id === a.id) + 1;
   return pick + `<div class="sec"><span class="lbl">실시간 집계 · 사회자에게만 보여요 · 총 ${votes.length}표</span>
       <div class="thumbs">${a.candidates.map((c, i) => `<div class="thumb ${res && res.winners.includes(i) ? 'is-on' : ''}"><button class="ph" type="button" data-zoom="${esc(c.src)}" data-cap="${esc(a.name)} · 후보 ${esc(c.caption)}" aria-label="후보 ${esc(c.caption)} 크게 보기"><img src="${esc(c.src)}" alt=""><span class="zi">${ZI}</span></button><span>${esc(c.caption)}<b>${counts[i]}표</b></span></div>`).join('')}</div></div>
     <div class="sec"><span class="lbl">진행</span><div class="row">
       <button class="line-btn ${state.voteOpen ? 'is-on' : ''}" data-act="vopen" type="button" ${state.voteOpen || res ? 'disabled' : ''}>① 투표 열기</button>
       <button class="line-btn" data-act="vclose" type="button" ${!state.voteOpen ? 'disabled' : ''}>② 투표 마감</button>
       <button class="gold-btn" data-act="vresult" type="button" ${res || !votes.length ? 'disabled' : ''}>③ 결과 발표</button>
+      <button class="${state.cite ? 'line-btn is-on' : 'gold-btn'}" data-act="${state.cite ? 'uncite' : 'cite'}" type="button" ${res ? '' : 'disabled'}>④ ${state.cite ? '득표율 다시 보기' : '상장 문구 보기'}</button>
       ${res ? `<button class="line-btn" data-act="vhide" type="button">발표 취소</button>` : ''}
-      ${res && AWARDS_PART2[next] ? `<button class="gold-btn" data-act="vaward" data-v="${esc(AWARDS_PART2[next].id)}" type="button">다음 상으로 →</button>` : ''}</div>
-      <p class="hint">결과 발표를 누르면 투표가 자동으로 마감되고 득표율과 수상작이 스크린과 휴대폰에 공개돼요.${res && res.winners.length > 1 ? ' <b>동점이라 공동 수상으로 표시됐어요.</b>' : ''}</p></div>`;
+      ${res ? next : ''}</div>
+      <p class="hint">결과 발표를 누르면 투표가 자동으로 마감되고 득표율과 수상작이 공개돼요. 이어서 ④를 누르면 수상 사진과 상장 문구가 떠요.${res && res.winners.length > 1 ? ' <b>동점이라 공동 수상으로 표시됐어요.</b>' : ''}</p></div>` + citeHint(a);
 }
 
 // ---------- 조작 ----------
@@ -235,7 +245,9 @@ async function act(name, v) {
     }
     case 'undraw': return setState({ lucky: state.lucky.slice(0, -1) });
     case 'clearlucky': return setState({ lucky: [] });
-    case 'vaward': return setState({ voteAward: v, voteOpen: false, voteResult: null });
+    case 'vaward': return setState({ voteAward: v, voteOpen: false, voteResult: null, cite: false });
+    case 'cite': return setState({ cite: true });
+    case 'uncite': return setState({ cite: false });
     case 'vopen': return setState({ voteOpen: true });
     case 'vclose': return setState({ voteOpen: false });
     case 'vresult': {
@@ -243,7 +255,7 @@ async function act(name, v) {
       const c = countBy(votes, a.candidates.length);
       return setState({ voteOpen: false, voteResult: { award: a.id, counts: c, winners: winnersOf(c) } });
     }
-    case 'vhide': return setState({ voteResult: null });
+    case 'vhide': return setState({ voteResult: null, cite: false });
     case 'reset': confirmReset = true; return render();
     case 'reset-cancel': confirmReset = false; return render();
     case 'reset-go': {

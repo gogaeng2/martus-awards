@@ -1,9 +1,9 @@
 // 참석자 휴대폰: 시상식장(#hall) 화면. 사회자가 단계를 넘기면 자동으로 바뀝니다.
-import './lightbox.js?v=20261204a';
-import { db, ensureAnon, doc, getDoc, setDoc, onSnapshot, serverTimestamp, stateRef } from './fb.js?v=20261204a';
+import './lightbox.js?v=20261204b';
+import { db, ensureAnon, doc, getDoc, setDoc, onSnapshot, serverTimestamp, stateRef } from './fb.js?v=20261204b';
 import {
   AWARDS_PART1, AWARDS_PART2, TITLE_PHOTOS, TITLE_MAX, NICK_MAX, DEFAULT_STATE, LUCKY_ROLL_MS, EXHIBITION_URL, OPENING, PROGRAM, NOTICES, stageOf, winnersOf, esc
-} from './content.js?v=20261204a';
+} from './content.js?v=20261204b';
 
 const root = document.getElementById('live');
 let state = null, uid = null, started = false, lastKey = '';
@@ -90,13 +90,15 @@ function render() {
     case 'part1': {
       const a = AWARDS_PART1[state.part1Award] || AWARDS_PART1[0];
       const w = state.part1Winner;
+      if (a.special) { html = specialCard(a, 'Part I · 특별상', w != null); break; }
       html = card('Part I · 미디어팀 선정', `
         <div class="lv-photos">${a.candidates.map((c, i) => `
           <figure class="lv-ph ${w === i ? 'is-win' : w != null ? 'is-dim' : ''}">
             <button class="lv-zbtn" type="button" data-zoom="${esc(c.src)}" data-cap="${esc(a.name)} · ${esc(c.caption)}" aria-label="${esc(c.caption)} 크게 보기"><img src="${esc(c.src)}" alt="${esc(a.name)} ${esc(c.caption)}" loading="lazy"><span class="lv-zi">${ZI}</span></button>
             <figcaption>${w === i ? 'WINNER' : esc(c.caption)}</figcaption>
           </figure>`).join('')}</div>
-        <p class="lv-sub">${w == null ? '수상작 발표를 기다리고 있어요' : '수상을 축하합니다!'}</p>`, esc(a.name));
+        <p class="lv-sub">${w == null ? '수상작 발표를 기다리고 있어요' : '수상을 축하합니다!'}</p>
+        ${w != null && a.citation ? `<p class="lv-cite">${esc(a.citation)}</p>` : ''}`, esc(a.name));
       break;
     }
     case 'title':
@@ -202,9 +204,16 @@ function renderTitle() {
   return card('Intermission', `${img}${live}<p class="lv-big">잠시만 기다려 주세요</p><p class="lv-sub">곧 베스트 제목 투표가 열려요.</p>`, head);
 }
 
+function specialCard(a, eyebrow, shown) {
+  const who = (a.recipients || []).length ? `<p class="lv-big lv-gold">${a.recipients.map(esc).join(' · ')}</p>` : (a.recipientNote ? `<p class="lv-sub">${esc(a.recipientNote)}</p>` : '');
+  if (!shown) return card(eyebrow, `${live}<p class="lv-big">곧 발표합니다</p>`, esc(a.name));
+  return card(eyebrow, `${who}<p class="lv-cite">${esc(a.citation || '')}</p>`, esc(a.name));
+}
+
 function renderVote() {
   const a = AWARDS_PART2.find(x => x.id === state.voteAward);
   if (!a) return card('Part II · 현장 투표', `${live}<p class="lv-big">곧 투표가 시작돼요</p><p class="lv-sub">후보 사진을 보고 마음에 드는 사진에 투표해 주세요.</p>`);
+  if (a.special) return specialCard(a, 'Part II · 특별상', !!state.cite);
   const res = state.voteResult && state.voteResult.award === a.id ? state.voteResult : null;
   const myv = mine.vote[a.id + '_' + uid];
   const total = res ? res.counts.reduce((x, y) => x + y, 0) : 0;
@@ -218,7 +227,7 @@ function renderVote() {
         <img src="${esc(c.src)}" alt="후보 ${esc(c.caption)}" loading="lazy">
         <span class="lv-vc-bar"><b>${esc(c.caption)}</b>${res ? `<span>${w.includes(i) ? 'WINNER · ' : ''}${pct}%</span>` : myv && myv.choice === i ? '<span>내 선택</span>' : ''}</span>
       </button><button class="lv-zoom" type="button" data-zoom="${esc(c.src)}" data-cap="${esc(a.name)} · 후보 ${esc(c.caption)}" aria-label="후보 ${esc(c.caption)} 크게 보기">${ZI}</button></div>`; }).join('')}</div>
-    <p class="lv-sub">돋보기를 누르면 사진을 크게 볼 수 있어요.</p>`, esc(a.name));
+    ${res && state.cite && a.citation ? `<p class="lv-cite">${esc(a.citation)}</p>` : '<p class="lv-sub">돋보기를 누르면 사진을 크게 볼 수 있어요.</p>'}`, esc(a.name));
 }
 
 // ---------- 입력 처리 ----------

@@ -5,36 +5,48 @@
 //    발표 순간 사회자 화면에서 고르는 방식으로 스포일러를 막습니다.
 // ─────────────────────────────────────────────────────────────
 
-// 본식 1부 · 미디어팀 선정 사진상
+// 본식 1부 · 미디어팀 선정 (마지막은 특별상: 후보 없이 바로 발표)
+//   후보 사진은 photos/ 폴더에 넣고 src를 바꿔 주세요. caption은 후보 이름으로 바꿔도 돼요.
+//   ※ 수상작(정답)은 여기에 적지 않아요. 발표 순간 사회자 화면에서 골라요.
 export const AWARDS_PART1 = [
-  { id: 'p1-1', name: '1부 사진상 ①', note: '상 이름 미정', candidates: [
+  { id: 'p1-hexa', name: '사역 육각형 인재상', candidates: [
     { src: 'photos/p1-1-a.svg', caption: '후보 A' },
     { src: 'photos/p1-1-b.svg', caption: '후보 B' },
-    { src: 'photos/p1-1-c.svg', caption: '후보 C' } ] },
-  { id: 'p1-2', name: '1부 사진상 ②', note: '상 이름 미정', candidates: [
+    { src: 'photos/p1-1-c.svg', caption: '후보 C' } ],
+    citation: '위 사람은 예배, 팸모임, 행사, 수련회, 봉사, 그리고 단체사진까지 계획된 사역의 자리마다 반갑게 등장하여 참여 능력치 여섯 칸을 꽉 채웠습니다. 이 사람이 나온 사진만 모아도 마르투스 2026 연간 활동 보고서가 완성될 정도이기에 이 상을 드립니다.' },
+  { id: 'p1-new', name: '주님 저도 제가 낯설었상', candidates: [
     { src: 'photos/p1-2-a.svg', caption: '후보 A' },
     { src: 'photos/p1-2-b.svg', caption: '후보 B' },
-    { src: 'photos/p1-2-c.svg', caption: '후보 C' } ] },
-  { id: 'p1-3', name: '1부 사진상 ③', note: '상 이름 미정', candidates: [
+    { src: 'photos/p1-2-c.svg', caption: '후보 C' } ],
+    citation: '위 사람은 작년의 본인이 올해의 본인을 보면 “누구세요?”라고 물을 만큼 극적으로 달라졌습니다. 어색하던 공동체가 어느새 내 자리가 되었고, 구경하던 사역에는 직접 뛰어들었습니다. 그 놀라운 변화를 축하하며, 내년에는 또 얼마나 낯설어질지 기대하는 마음으로 이 상을 드립니다.' },
+  { id: 'p1-shine', name: '티나게 빛났상', candidates: [
     { src: 'photos/p1-3-a.svg', caption: '후보 A' },
     { src: 'photos/p1-3-b.svg', caption: '후보 B' },
-    { src: 'photos/p1-3-c.svg', caption: '후보 C' } ] }
+    { src: 'photos/p1-3-c.svg', caption: '후보 C' } ],
+    citation: '위 사람은 누가 시키기 전에 먼저 움직이고, 부탁하려고 하면 이미 준비를 마쳐 두었습니다. 사역이 시작되기 전부터 필요한 것을 살피고 다음 순서를 고민하며 묵묵히 자리를 지켰습니다. 본인은 조용히 섬기려 했으나 너무 빛나는 바람에 모두에게 다 티가 났기에 이 상을 드립니다.' },
+  { id: 'p1-pastor', name: '당신이 있어 참 다행이었상', special: true, recipients: ['최장혁 목사님'], photo: '',
+    citation: '위 분은 2026년 한 해 동안 말씀과 기도로 마르투스 공동체를 품고 이끌어 주셨습니다. 예배의 자리에서도, 사역의 현장에서도, 흔들리는 순간마다 늘 그 자리에 계셔서 공동체는 마음 놓고 웃고 울고 성장할 수 있었습니다. 그 모든 수고와 사랑에 감사하며, 공동체 모두의 마음을 담아 이 상을 드립니다. 목사님, 계셔서 참 다행이었습니다.' }
 ];
 
-// 본식 2부 · 현장 투표 사진상 (id는 영문·숫자·하이픈만)
+// 본식 2부 · 현장 투표 (id는 영문·숫자·하이픈만, 마지막은 특별상: 투표 없이 발표)
 export const AWARDS_PART2 = [
-  { id: 'v1', name: '투표 사진상 ①', note: '상 이름 미정', candidates: [
+  { id: 'v-pictorial', name: '분명 예배였는데 화보상', candidates: [
     { src: 'photos/p2-1-a.svg', caption: 'A' },
     { src: 'photos/p2-1-b.svg', caption: 'B' },
-    { src: 'photos/p2-1-c.svg', caption: 'C' } ] },
-  { id: 'v2', name: '투표 사진상 ②', note: '상 이름 미정', candidates: [
+    { src: 'photos/p2-1-c.svg', caption: 'C' } ],
+    citation: '위 사람은 2026년 한 해 동안 예배의 자리에 있었을 뿐인데, 찍히는 사진마다 화보가 되어 사진 담당자의 셔터를 쉴 틈 없게 만들었습니다. 찬양하는 순간도, 말씀 듣는 순간도 작품으로 남겼기에 마르투스 공식 표지 모델로 임명하며 이 상을 드립니다.' },
+  { id: 'v-testimony', name: '사진이 곧 간증인상', candidates: [
     { src: 'photos/p2-2-a.svg', caption: 'A' },
     { src: 'photos/p2-2-b.svg', caption: 'B' },
-    { src: 'photos/p2-2-c.svg', caption: 'C' } ] },
-  { id: 'v3', name: '투표 사진상 ③', note: '상 이름 미정', candidates: [
+    { src: 'photos/p2-2-c.svg', caption: 'C' } ],
+    citation: '위 사람은 찬양하는 표정 하나, 기도하는 뒷모습 하나만으로 설교 세 편 분량의 은혜를 전했습니다. 말보다 먼저 하나님을 향한 마음이 보여서 누군가에게는 또 하나의 간증이 되었기에 이 상을 드립니다. 자세한 설명은 생략합니다. 사진이 다 했습니다.' },
+  { id: 'v-meme', name: '올해의 짤 제조기상', candidates: [
     { src: 'photos/p2-3-a.svg', caption: 'A' },
     { src: 'photos/p2-3-b.svg', caption: 'B' },
-    { src: 'photos/p2-3-c.svg', caption: 'C' } ] }
+    { src: 'photos/p2-3-c.svg', caption: 'C' } ],
+    citation: '위 사람은 2026년 한 해 동안 카메라 앞에 설 때마다 예상치 못한 표정과 포즈로 사진 담당자의 웃음을 책임졌습니다. 진지한 순간에도, 단체 사진 속 한구석에서도 찍히는 족족 짤이 되어 공동체에 큰 웃음을 주었기에 이 상을 드립니다. 원본 삭제 요청은 받지 않습니다.' },
+  { id: 'v-member', name: '마르투스 평생 회원권 발급상', special: true, recipients: [], recipientNote: '2026 새가족 수료자 · 수료 예정자', photo: '',
+    citation: '위 사람은 2026년 새가족 과정을 수료(또는 수료 예정)하여 마르투스의 정식 식구가 되었습니다. 이에 마르투스 평생 회원권을 발급하며, 공동체에 온 것을 진심으로 환영합니다. 본 회원권은 환불과 반품이 불가하며 2027년에도 자동 연장됨을 알려 드립니다.' }
 ];
 
 // 인터미션 · 마르투스 제목학원 사진
@@ -97,7 +109,7 @@ export const STAGES = [
 
 export const DEFAULT_STATE = {
   stage: 'waiting',
-  openingStep: 0, film: null,
+  openingStep: 0, film: null, cite: false,
   part1Award: 0, part1Winner: null,
   titleRound: 0, titlePhase: 'write', finalists: [], titleResult: null,
   lucky: [], luckyMax: 0,
