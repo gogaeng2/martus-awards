@@ -56,10 +56,10 @@ export const AWARDS_PART2 = [
 
 // 인터미션 · 마르투스 제목학원 사진
 export const TITLE_PHOTOS = [
-  { src: 'photos/title-1.svg' },
-  { src: 'photos/title-2.svg' },
-  { src: 'photos/title-3.svg' },
-  { src: 'photos/title-4.svg' }
+  { src: 'photos/title-1.jpg' },
+  { src: 'photos/title-2.jpg' },
+  { src: 'photos/title-3.jpg' },
+  { src: 'photos/title-4.jpg' }
 ];
 
 // 오프닝 · 개회 선언 페이지에 보일 이름 (비워 두면 그 줄은 안 보여요)
