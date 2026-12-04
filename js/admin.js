@@ -3,12 +3,12 @@
 import {
   db, watchUser, googleSignIn, logout, setState, stateRef,
   doc, setDoc, deleteDoc, onSnapshot, collection, query, where, getDocs, writeBatch
-} from './fb.js?v=20261204g';
-import './lightbox.js?v=20261204g';
+} from './fb.js?v=20261204h';
+import './lightbox.js?v=20261204h';
 const ZI = '<svg width="15" height="15" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="7" cy="7" r="4.6"/><path d="M10.6 10.6L14 14M7 5v4M5 7h4"/></svg>';
 import {
   AWARDS_PART1, AWARDS_PART2, TITLE_PHOTOS, OPENING_STEPS, LUCKY_ROLL_MS, FILM, STAGES, DEFAULT_STATE, winnersOf, esc
-} from './content.js?v=20261204g';
+} from './content.js?v=20261204h';
 
 const app = document.getElementById('app');
 const who = document.getElementById('who');
@@ -204,7 +204,7 @@ function part2() {
       <button class="${state.cite ? 'line-btn is-on' : 'gold-btn'}" data-act="${state.cite ? 'uncite' : 'cite'}" type="button" ${res ? '' : 'disabled'}>④ ${state.cite ? '득표율 다시 보기' : '상장 문구 보기'}</button>
       ${res ? `<button class="line-btn" data-act="vhide" type="button">발표 취소</button>` : ''}
       ${res ? next : ''}</div>
-      <p class="hint">결과 발표를 누르면 투표가 자동으로 마감되고 득표율과 수상작이 공개돼요. 이어서 ④를 누르면 수상 사진과 상장 문구가 떠요.${res && res.winners.length > 1 ? ' <b>동점이라 공동 수상으로 표시됐어요.</b>' : ''}</p></div>` + citeHint(a);
+      <p class="hint">결과 발표를 누르면 투표가 자동으로 마감되고 수상작만 공개돼요. 득표수는 사회자 화면에서만 보여요. 이어서 ④를 누르면 수상 사진과 상장 문구가 떠요.${res && res.winners.length > 1 ? ' <b>동점이라 공동 수상으로 표시됐어요.</b>' : ''}</p></div>` + citeHint(a);
 }
 
 // ---------- 조작 ----------

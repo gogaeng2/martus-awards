@@ -1,8 +1,8 @@
 // 프로젝터 스크린: 사회자 화면의 조작을 따라 자동으로 바뀝니다. 읽기 전용.
-import { db, ensureAnon, onSnapshot, collection, query, where, stateRef } from './fb.js?v=20261204g';
+import { db, ensureAnon, onSnapshot, collection, query, where, stateRef } from './fb.js?v=20261204h';
 import {
   AWARDS_PART1, AWARDS_PART2, TITLE_PHOTOS, DEFAULT_STATE, GUEST_URL, EXHIBITION_URL, LUCKY_ROLL_MS, FILM, OPENING, PROGRAM, NOTICES, stageOf, esc
-} from './content.js?v=20261204g';
+} from './content.js?v=20261204h';
 
 const main = document.getElementById('main');
 const nowEl = document.getElementById('now');
@@ -141,11 +141,10 @@ function draw() {
         <div class="award-head"><div class="eyebrow">Part II · 현장 투표</div><h1 class="h1">${esc(a.name)}</h1></div>
         <div class="trio ${res ? 'revealed' : ''}" style="grid-template-columns:repeat(${a.candidates.length},minmax(0,1fr))">${a.candidates.map((c, i) => {
           const win = res && res.winners.includes(i);
-          const pct = total ? Math.round(res.counts[i] / total * 100) : 0;
-          return `<figure class="cand ${win ? 'win' : ''}">${win ? '<span class="badge">WINNER</span>' : ''}
+          return `<figure class="cand ${win ? 'win' : ''}">
             <div class="ph"><img src="${esc(c.src)}" alt=""></div><figcaption>${esc(c.caption)}</figcaption>
-            ${res ? `<div class="meter"><b data-w="${pct}"></b></div><div class="pct">${pct}% · ${res.counts[i]}표</div>` : ''}</figure>`; }).join('')}</div>
-        <div class="foot">${res ? `<span>총 <b>${total}</b>표</span>` : state.voteOpen ? '<span class="live">투표 진행 중</span><span>지금 휴대폰으로 투표해 주세요 · <b id="vcount">0</b>표</span>' : '<span>투표가 곧 시작됩니다</span>'}</div></div>`;
+            </figure>`; }).join('')}</div>
+        <div class="foot">${res ? `<span>수상을 축하합니다!</span>` : state.voteOpen ? '<span class="live">투표 진행 중</span><span>지금 휴대폰으로 투표해 주세요 · <b id="vcount">0</b>표</span>' : '<span>투표가 곧 시작됩니다</span>'}</div></div>`;
       break;
     }
     case 'closing': {
@@ -178,7 +177,7 @@ function draw() {
 function citeView(a, eyebrow, winners) {
   const ws = winners.map(i => a.candidates[i]).filter(Boolean);
   return `<div class="cite-wrap">
-    <div class="cite-photos n${ws.length}">${ws.map(c => `<figure><div class="ph"><img src="${esc(c.src)}" alt=""><span class="badge">WINNER</span></div><figcaption>${esc(c.caption)}</figcaption></figure>`).join('')}</div>
+    <div class="cite-photos n${ws.length}">${ws.map(c => `<figure><div class="ph"><img src="${esc(c.src)}" alt=""></div><figcaption>${esc(c.caption)}</figcaption></figure>`).join('')}</div>
     <div class="cite"><div class="eyebrow">${esc(eyebrow)}</div><h1 class="h1">${esc(a.name)}</h1><div class="rule"></div>
       <p class="cite-text">${esc(a.citation || '')}</p><p class="cite-sign">2026 MARTUS Awards · 미디어팀</p></div></div>`;
 }

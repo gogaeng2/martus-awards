@@ -1,9 +1,9 @@
 // 참석자 휴대폰: 시상식장(#hall) 화면. 사회자가 단계를 넘기면 자동으로 바뀝니다.
-import './lightbox.js?v=20261204g';
-import { db, ensureAnon, doc, getDoc, setDoc, onSnapshot, serverTimestamp, stateRef } from './fb.js?v=20261204g';
+import './lightbox.js?v=20261204h';
+import { db, ensureAnon, doc, getDoc, setDoc, onSnapshot, serverTimestamp, stateRef } from './fb.js?v=20261204h';
 import {
   AWARDS_PART1, AWARDS_PART2, TITLE_PHOTOS, TITLE_MAX, NICK_MAX, DEFAULT_STATE, LUCKY_ROLL_MS, EXHIBITION_URL, OPENING, PROGRAM, NOTICES, stageOf, winnersOf, esc
-} from './content.js?v=20261204g';
+} from './content.js?v=20261204h';
 
 const root = document.getElementById('live');
 let state = null, uid = null, started = false, lastKey = '';
@@ -95,7 +95,7 @@ function render() {
         <div class="lv-photos" style="grid-template-columns:repeat(${Math.min(a.candidates.length, 3)},1fr)">${a.candidates.map((c, i) => `
           <figure class="lv-ph ${w === i ? 'is-win' : w != null ? 'is-dim' : ''}">
             <button class="lv-zbtn" type="button" data-zoom="${esc(c.src)}" data-cap="${esc(a.name)} · ${esc(c.caption)}" aria-label="${esc(c.caption)} 크게 보기"><img src="${esc(c.src)}" alt="${esc(a.name)} ${esc(c.caption)}" loading="lazy"><span class="lv-zi">${ZI}</span></button>
-            <figcaption>${w === i ? 'WINNER' : esc(c.caption)}</figcaption>
+            <figcaption>${esc(c.caption)}</figcaption>
           </figure>`).join('')}</div>
         <p class="lv-sub">${w == null ? '수상작 발표를 기다리고 있어요' : '수상을 축하합니다!'}</p>
         ${w != null && a.citation ? `<p class="lv-cite">${esc(a.citation)}</p>` : ''}`, esc(a.name));
@@ -223,10 +223,9 @@ function renderVote() {
   return card('Part II · 현장 투표', `
     <p class="lv-sub">${state.voteOpen && !res ? live : ''} ${status}</p>
     <div class="lv-vote">${a.candidates.map((c, i) => {
-      const pct = total ? Math.round(res.counts[i] / total * 100) : 0;
       return `<div class="lv-vcw"><button type="button" class="lv-vc ${myv && myv.choice === i ? 'is-on' : ''} ${w.includes(i) ? 'is-win' : ''}" data-vote="${i}" ${state.voteOpen && !res ? '' : 'disabled'}>
         <img src="${esc(c.src)}" alt="후보 ${esc(c.caption)}" loading="lazy">
-        <span class="lv-vc-bar"><b>${esc(c.caption)}</b>${res ? `<span>${w.includes(i) ? 'WINNER · ' : ''}${pct}%</span>` : myv && myv.choice === i ? '<span>내 선택</span>' : ''}</span>
+        <span class="lv-vc-bar"><b>${esc(c.caption)}</b>${res ? (w.includes(i) ? '<span>★ 수상</span>' : '') : myv && myv.choice === i ? '<span>내 선택</span>' : ''}</span>
       </button><button class="lv-zoom" type="button" data-zoom="${esc(c.src)}" data-cap="${esc(a.name)} · 후보 ${esc(c.caption)}" aria-label="후보 ${esc(c.caption)} 크게 보기">${ZI}</button></div>`; }).join('')}</div>
     ${res && state.cite && a.citation ? `<p class="lv-cite">${esc(a.citation)}</p>` : '<p class="lv-sub">돋보기를 누르면 사진을 크게 볼 수 있어요.</p>'}`, esc(a.name));
 }
