@@ -3,12 +3,12 @@
 import {
   db, watchUser, googleSignIn, logout, setState, stateRef,
   doc, setDoc, deleteDoc, onSnapshot, collection, query, where, getDocs, writeBatch
-} from './fb.js?v=20261204r';
-import './lightbox.js?v=20261204r';
+} from './fb.js?v=20261204s';
+import './lightbox.js?v=20261204s';
 const ZI = '<svg width="15" height="15" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="7" cy="7" r="4.6"/><path d="M10.6 10.6L14 14M7 5v4M5 7h4"/></svg>';
 import {
   AWARDS_PART1, AWARDS_PART2, TITLE_PHOTOS, OPENING_STEPS, LUCKY_ROLL_MS, FILM, STAGES, DEFAULT_STATE, winnersOf, esc, lines
-} from './content.js?v=20261204r';
+} from './content.js?v=20261204s';
 
 const app = document.getElementById('app');
 const who = document.getElementById('who');
@@ -186,10 +186,10 @@ function luckyPanel() {
 function part2() {
   const a = AWARDS_PART2.find(x => x.id === state.voteAward);
   const pick = `<div class="sec"><span class="lbl">발표할 상</span><div class="row">${AWARDS_PART2.map(x => `
-      <button class="line-btn ${x.id === state.voteAward ? 'is-on' : ''}" data-act="vaward" data-v="${esc(x.id)}" type="button">${x.special ? '★ ' : ''}${esc(x.name)}</button>`).join('')}</div></div>`;
+      <button class="line-btn ${x.id === state.voteAward ? 'is-on' : ''}" data-act="vaward" data-v="${esc(x.id)}" type="button">${x.special ? '★ ' : ''}${x.rehearsal ? '🧪 ' : ''}${esc(x.name)}</button>`).join('')}</div></div>`;
   if (!a) return pick + '<p class="hint">상을 고르면 스크린에 후보 사진이 떠요. 투표는 "투표 열기"를 눌러야 시작돼요.</p>';
   const idx = AWARDS_PART2.findIndex(x => x.id === a.id);
-  const next = AWARDS_PART2[idx + 1] ? `<button class="gold-btn" data-act="vaward" data-v="${esc(AWARDS_PART2[idx + 1].id)}" type="button">다음 상으로 →</button>` : '';
+  const next = AWARDS_PART2[idx + 1] && !AWARDS_PART2[idx + 1].rehearsal ? `<button class="gold-btn" data-act="vaward" data-v="${esc(AWARDS_PART2[idx + 1].id)}" type="button">다음 상으로 →</button>` : '';
   if (a.special) return pick + `<div class="sec"><span class="lbl">특별상 · 투표 없음 · 받는 분: ${esc((a.recipients || []).join(', ') || a.recipientNote || '')}</span>
       <div class="row">${state.cite ? `<button class="line-btn" data-act="uncite" type="button">발표 취소 (다시 숨기기)</button>` : `<button class="gold-btn" data-act="cite" type="button">수상 발표</button>`}${next}</div>
       <p class="hint">발표 전에는 상 이름만 보여요. 수상 발표를 누르면 받는 분과 상장 문구가 스크린과 휴대폰에 떠요.</p></div>` + citeHint(a);

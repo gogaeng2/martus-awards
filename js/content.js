@@ -52,7 +52,12 @@ export const AWARDS_PART2 = [
     citation: '위 사람은 2026년 한 해 동안 카메라 앞에 설 때마다 예상치 못한 표정과 포즈로 사진 담당자의 웃음을 책임졌습니다. 진지한 순간에도, 단체 사진 속 한구석에서도 찍히는 족족 짤이 되어 공동체에 큰 웃음을 주었기에 이 상을 드립니다. 원본 삭제 요청은 받지 않습니다.' },
   { id: 'v-pastor', name: '당신이 있어 참 다행이었상', special: true, recipients: ['최장혁 목사님'], photo: '',
     photos: ['photos/pastor-1.jpg', 'photos/pastor-2.jpg', 'photos/pastor-3.jpg'],
-    citation: '위 분은 2026년 한 해 동안 말씀과 기도로 마르투스 공동체를 품고 이끌어 주셨습니다. 예배의 자리에서도, 사역의 현장에서도, 흔들리는 순간마다 늘 그 자리에 계셔서 공동체는 마음 놓고 웃고 울고 성장할 수 있었습니다. 그 모든 수고와 사랑에 감사하며, 공동체 모두의 마음을 담아 이 상을 드립니다. 목사님, 계셔서 참 다행이었습니다.' }
+    citation: '위 분은 2026년 한 해 동안 말씀과 기도로 마르투스 공동체를 품고 이끌어 주셨습니다. 예배의 자리에서도, 사역의 현장에서도, 흔들리는 순간마다 늘 그 자리에 계셔서 공동체는 마음 놓고 웃고 울고 성장할 수 있었습니다. 그 모든 수고와 사랑에 감사하며, 공동체 모두의 마음을 담아 이 상을 드립니다. 목사님, 계셔서 참 다행이었습니다.' },
+  { id: 'v-rehearsal', name: '리허설용 투표상', rehearsal: true, candidates: [
+    { src: 'photos/vote-rehearsal-a.svg', caption: 'A' },
+    { src: 'photos/vote-rehearsal-b.svg', caption: 'B' },
+    { src: 'photos/vote-rehearsal-c.svg', caption: 'C' } ],
+    citation: '리허설용 상장 문구입니다. 투표 열기부터 결과 발표, 상장 문구 보기까지 연습해 보세요. 본 행사에서는 누르지 않아요.' }   // 리허설 전용
 ];
 
 // 인터미션 · 마르투스 제목학원 사진

@@ -1,0 +1,5 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 800" width="600" height="800">
+<defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="hsl(280,40%,28%)"/><stop offset="1" stop-color="hsl(280,50%,14%)"/></linearGradient></defs>
+<rect width="600" height="800" fill="url(#g)"/><circle cx="36" cy="194" r="90" fill="hsl(280,60%,55%)" opacity=".3"/><circle cx="475" cy="334" r="116" fill="hsl(280,60%,61%)" opacity=".3"/><circle cx="531" cy="239" r="141" fill="hsl(280,60%,64%)" opacity=".3"/><circle cx="511" cy="4" r="144" fill="hsl(280,60%,57%)" opacity=".3"/><circle cx="468" cy="670" r="95" fill="hsl(280,60%,68%)" opacity=".3"/><circle cx="564" cy="85" r="150" fill="hsl(280,60%,63%)" opacity=".3"/><circle cx="322" cy="776" r="89" fill="hsl(280,60%,71%)" opacity=".3"/>
+<text x="300" y="380" text-anchor="middle" font-family="sans-serif" font-size="120" font-weight="700" fill="#f1ebe2">B</text>
+<text x="300" y="450" text-anchor="middle" font-family="sans-serif" font-size="34" fill="#f3b443">리허설용 후보</text></svg>
