@@ -48,6 +48,8 @@ export const AWARDS_PART2 = [
     { src: 'photos/p2-3-c.svg', caption: 'C' } ],
     citation: '위 사람은 2026년 한 해 동안 카메라 앞에 설 때마다 예상치 못한 표정과 포즈로 사진 담당자의 웃음을 책임졌습니다. 진지한 순간에도, 단체 사진 속 한구석에서도 찍히는 족족 짤이 되어 공동체에 큰 웃음을 주었기에 이 상을 드립니다. 원본 삭제 요청은 받지 않습니다.' },
   { id: 'v-member', name: '마르투스 평생 회원권 발급상', special: true, recipients: [], recipientNote: '2026 새가족 수료자 · 수료 예정자', photo: '',
+    gallery: [
+    'photos/member-01.jpg', 'photos/member-02.jpg', 'photos/member-03.jpg', 'photos/member-04.jpg', 'photos/member-05.jpg', 'photos/member-06.jpg', 'photos/member-07.jpg', 'photos/member-08.jpg', 'photos/member-09.jpg', 'photos/member-10.jpg', 'photos/member-11.jpg', 'photos/member-12.jpg', 'photos/member-13.jpg', 'photos/member-14.jpg', 'photos/member-15.jpg', 'photos/member-16.jpg', 'photos/member-17.jpg', 'photos/member-18.jpg' ],
     citation: '위 사람은 2026년 새가족 과정을 수료(또는 수료 예정)하여 마르투스의 정식 식구가 되었습니다. 이에 마르투스 평생 회원권을 발급하며, 공동체에 온 것을 진심으로 환영합니다. 본 회원권은 환불과 반품이 불가하며 2027년에도 자동 연장됨을 알려 드립니다.' }
 ];
 

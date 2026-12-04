@@ -303,6 +303,10 @@ body {
 .lv-pick { position: sticky; bottom: calc(12px + env(safe-area-inset-bottom, 0px)); z-index: 5; width: 100%; box-sizing: border-box; padding: 12px 16px; border-radius: 12px; background: var(--cream); color: var(--red-deep); font-size: .9rem; text-align: left; box-shadow: 0 8px 24px rgba(0, 0, 0, .35); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .lv-pick b { color: var(--red-deep); }
 .lv-cite { margin: 4px 0 0; padding: 14px 16px; border-radius: 12px; background: rgba(243, 180, 67, .1); border: 1px solid var(--line); font-size: .92rem; line-height: 1.75; text-align: left; color: var(--cream); }
+.lv-marq { width: calc(100% + 36px); margin: 0 -18px; overflow: hidden; }
+.lv-track { display: flex; gap: 8px; width: max-content; animation: lvpano calc(var(--n) * 3.5s) linear infinite; }
+.lv-track img { height: 150px; width: auto; border-radius: 8px; }
+@keyframes lvpano { to { transform: translateX(-50%); } }
 .lv-toast { position: fixed; left: 50%; bottom: calc(84px + env(safe-area-inset-bottom, 0px)); transform: translate(-50%, 20px); opacity: 0; pointer-events: none; transition: .3s; background: var(--cream); color: var(--red-deep); font: 700 .92rem/1 var(--sans); padding: 13px 20px; border-radius: 999px; box-shadow: 0 8px 24px rgba(0, 0, 0, .35); z-index: 20; white-space: nowrap; }
 .lv-toast.show { opacity: 1; transform: translate(-50%, 0); }
 @media (min-width: 768px) and (min-height: 560px) {
@@ -633,6 +637,6 @@ body {
   show(route());
 })();
 </script>
-<script type="module" src="js/guest.js?v=20261204f"></script>
+<script type="module" src="js/guest.js?v=20261204g"></script>
 </body>
 </html>

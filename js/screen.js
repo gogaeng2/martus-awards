@@ -1,8 +1,8 @@
 // 프로젝터 스크린: 사회자 화면의 조작을 따라 자동으로 바뀝니다. 읽기 전용.
-import { db, ensureAnon, onSnapshot, collection, query, where, stateRef } from './fb.js?v=20261204f';
+import { db, ensureAnon, onSnapshot, collection, query, where, stateRef } from './fb.js?v=20261204g';
 import {
   AWARDS_PART1, AWARDS_PART2, TITLE_PHOTOS, DEFAULT_STATE, GUEST_URL, EXHIBITION_URL, LUCKY_ROLL_MS, FILM, OPENING, PROGRAM, NOTICES, stageOf, esc
-} from './content.js?v=20261204f';
+} from './content.js?v=20261204g';
 
 const main = document.getElementById('main');
 const nowEl = document.getElementById('now');
@@ -186,6 +186,12 @@ function citeView(a, eyebrow, winners) {
 function specialView(a, eyebrow, shown) {
   const who = (a.recipients || []).length ? `<div class="names">${a.recipients.map(n => `<span class="nm">${esc(n)}</span>`).join('')}</div>` : (a.recipientNote ? `<p class="sub">${esc(a.recipientNote)}</p>` : '');
   if (!shown) return `<div class="center open-hero"><div class="eyebrow">${esc(eyebrow)}</div><h1 class="h1" style="font-size:7vmin">${esc(a.name)}</h1><div class="rule"></div><span class="live">곧 발표합니다</span></div>`;
+  if (a.gallery && a.gallery.length) {
+    const strip = a.gallery.map(src => `<img src="${esc(src)}" alt="">`).join('');
+    return `<div class="gal-wrap"><div class="center" style="gap:1.2vmin"><div class="eyebrow">${esc(eyebrow)}</div><h1 class="h1" style="font-size:5.4vmin">${esc(a.name)}</h1><p class="gal-note">${esc(a.recipientNote || '')}</p></div>
+      <div class="marquee" style="--n:${a.gallery.length}"><div class="track">${strip}${strip}</div></div>
+      <p class="cite-text gal-cite">${esc(a.citation || '')}</p></div>`;
+  }
   return `<div class="center open-hero special"><div class="eyebrow">${esc(eyebrow)}</div><h1 class="h1" style="font-size:6.4vmin">${esc(a.name)}</h1>${who}<div class="rule"></div>
     <p class="cite-text">${esc(a.citation || '')}</p><p class="cite-sign">2026 MARTUS Awards · 미디어팀</p></div>`;
 }
