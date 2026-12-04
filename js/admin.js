@@ -3,12 +3,12 @@
 import {
   db, watchUser, googleSignIn, logout, setState, stateRef,
   doc, setDoc, deleteDoc, onSnapshot, collection, query, where, getDocs, writeBatch
-} from './fb.js?v=20261204q';
-import './lightbox.js?v=20261204q';
+} from './fb.js?v=20261204r';
+import './lightbox.js?v=20261204r';
 const ZI = '<svg width="15" height="15" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="7" cy="7" r="4.6"/><path d="M10.6 10.6L14 14M7 5v4M5 7h4"/></svg>';
 import {
   AWARDS_PART1, AWARDS_PART2, TITLE_PHOTOS, OPENING_STEPS, LUCKY_ROLL_MS, FILM, STAGES, DEFAULT_STATE, winnersOf, esc, lines
-} from './content.js?v=20261204q';
+} from './content.js?v=20261204r';
 
 const app = document.getElementById('app');
 const who = document.getElementById('who');
@@ -154,7 +154,7 @@ function titlePanel() {
       ? '들어온 제목 전부가 참석자 휴대폰에 투표 후보로 떠 있어요. 투표 중에는 새 제목을 받지 않아요. 충분히 모이면 ③ 결과 발표를 누르세요.'
       : '스크린에 베스트 제목이 발표됐어요. 다음 사진으로 넘어가거나 럭키드로우로 이동하세요.';
   return `<div class="sec"><span class="lbl">사진</span><div class="row">${TITLE_PHOTOS.map((p, i) => `
-      <button class="line-btn ${i === r ? 'is-on' : ''}" data-act="tround" data-v="${i}" type="button">사진 ${i + 1}</button>`).join('')}</div>
+      <button class="line-btn ${i === r ? 'is-on' : ''}" data-act="tround" data-v="${i}" type="button">${p.label ? esc(p.label) : `사진 ${i + 1}`}</button>`).join('')}</div>
       <p class="hint">사진을 바꾸면 그 사진의 제목 접수부터 다시 시작해요.</p></div>
     <div class="sec"><span class="lbl">진행</span><div class="row">
       <button class="line-btn ${ph === 'write' ? 'is-on' : ''}" data-act="twrite" type="button">① 제목 받기</button>

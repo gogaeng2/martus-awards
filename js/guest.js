@@ -1,9 +1,9 @@
 // 참석자 휴대폰: 시상식장(#hall) 화면. 사회자가 단계를 넘기면 자동으로 바뀝니다.
-import './lightbox.js?v=20261204q';
-import { db, ensureAnon, doc, getDoc, setDoc, onSnapshot, serverTimestamp, stateRef } from './fb.js?v=20261204q';
+import './lightbox.js?v=20261204r';
+import { db, ensureAnon, doc, getDoc, setDoc, onSnapshot, serverTimestamp, stateRef } from './fb.js?v=20261204r';
 import {
   AWARDS_PART1, AWARDS_PART2, TITLE_PHOTOS, TITLE_MAX, NICK_MAX, DEFAULT_STATE, LUCKY_ROLL_MS, EXHIBITION_URL, OPENING, PROGRAM, NOTICES, stageOf, winnersOf, esc, lines
-} from './content.js?v=20261204q';
+} from './content.js?v=20261204r';
 
 const root = document.getElementById('live');
 let state = null, uid = null, started = false, lastKey = '';
@@ -166,8 +166,8 @@ function renderTitle() {
   const r = state.titleRound;
   const photo = TITLE_PHOTOS[r] || TITLE_PHOTOS[0];
   const id = r + '_' + uid;
-  const img = `<button class="lv-zbtn" type="button" data-zoom="${esc(photo.src)}" data-cap="제목학원 · 사진 ${r + 1}" aria-label="사진 크게 보기"><img class="lv-hero" src="${esc(photo.src)}" alt="제목학원 사진 ${r + 1}"><span class="lv-zi">${ZI}</span></button>`;
-  const head = `제목학원 · 사진 ${r + 1}`;
+  const img = `<button class="lv-zbtn" type="button" data-zoom="${esc(photo.src)}" data-cap="제목학원 · ${photo.label ? esc(photo.label) : `사진 ${r + 1}`}" aria-label="사진 크게 보기"><img class="lv-hero" src="${esc(photo.src)}" alt="제목학원 사진 ${r + 1}"><span class="lv-zi">${ZI}</span></button>`;
+  const head = `제목학원 · ${photo.label ? esc(photo.label) : `사진 ${r + 1}`}`;
 
   if (state.titlePhase === 'write') {
     const my = mine.title[id];

@@ -60,7 +60,8 @@ export const TITLE_PHOTOS = [
   { src: 'photos/title-1.jpg' },
   { src: 'photos/title-2.jpg' },
   { src: 'photos/title-3.jpg' },
-  { src: 'photos/title-4.jpg' }
+  { src: 'photos/title-4.jpg' },
+  { src: 'photos/title-rehearsal.svg', label: '리허설용' }   // 리허설 전용 (본 행사 사진 스포 방지)
 ];
 
 // 오프닝 · 개회 선언 페이지에 보일 이름 (비워 두면 그 줄은 안 보여요)

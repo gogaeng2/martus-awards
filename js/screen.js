@@ -1,8 +1,8 @@
 // 프로젝터 스크린: 사회자 화면의 조작을 따라 자동으로 바뀝니다. 읽기 전용.
-import { db, ensureAnon, onSnapshot, collection, query, where, stateRef } from './fb.js?v=20261204q';
+import { db, ensureAnon, onSnapshot, collection, query, where, stateRef } from './fb.js?v=20261204r';
 import {
   AWARDS_PART1, AWARDS_PART2, TITLE_PHOTOS, DEFAULT_STATE, GUEST_URL, EXHIBITION_URL, LUCKY_ROLL_MS, FILM, OPENING, PROGRAM, NOTICES, stageOf, esc, lines
-} from './content.js?v=20261204q';
+} from './content.js?v=20261204r';
 
 const main = document.getElementById('main');
 const nowEl = document.getElementById('now');
@@ -220,7 +220,7 @@ function drawTitle() {
   const r = state.titleRound;
   const photo = TITLE_PHOTOS[r] || TITLE_PHOTOS[0];
   const left = `<div class="title-photo"><div class="ph"><img src="${esc(photo.src)}" alt=""></div>
-    <div class="cap"><span class="eyebrow">Martus 제목학원 · 사진 ${r + 1}</span></div></div>`;
+    <div class="cap"><span class="eyebrow">Martus 제목학원 · ${photo.label ? esc(photo.label) : `사진 ${r + 1}`}</span></div></div>`;
   let right = '';
   if (state.titlePhase === 'write') {
     right = `<div class="title-side"><span class="live">제목 접수 중</span><h1 class="h1">이 사진의 제목은?</h1>
