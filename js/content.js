@@ -47,7 +47,8 @@ export const AWARDS_PART2 = [
   { id: 'v-meme', name: '올해의 짤 제조기상', candidates: [
     { src: 'photos/p2-3-a.jpg', caption: 'A' },
     { src: 'photos/p2-3-b.jpg', caption: 'B' },
-    { src: 'photos/p2-3-c.jpg', caption: 'C' } ],
+    { src: 'photos/p2-3-c.jpg', caption: 'C' },
+    { src: 'photos/p2-3-d.jpg', caption: 'D' } ],
     citation: '위 사람은 2026년 한 해 동안 카메라 앞에 설 때마다 예상치 못한 표정과 포즈로 사진 담당자의 웃음을 책임졌습니다. 진지한 순간에도, 단체 사진 속 한구석에서도 찍히는 족족 짤이 되어 공동체에 큰 웃음을 주었기에 이 상을 드립니다. 원본 삭제 요청은 받지 않습니다.' },
   { id: 'v-pastor', name: '당신이 있어 참 다행이었상', special: true, recipients: ['최장혁 목사님'], photo: '',
     photos: ['photos/pastor-1.jpg', 'photos/pastor-2.jpg', 'photos/pastor-3.jpg'],
