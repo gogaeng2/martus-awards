@@ -8,7 +8,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,500;1,400&family=Noto+Sans+KR:wght@400;500;700&family=Gowun+Dodum&display=swap">
-<link rel="stylesheet" href="css/common.css?v=20261205a">
+<link rel="stylesheet" href="css/common.css?v=20261205b">
 <style>
 /* 프로젝터용 16:9 무대. 모든 크기는 화면 크기(vmin/vw)에 맞춰 커지고 줄어듭니다. */
 html, body { height: 100%; overflow: hidden; }
@@ -101,6 +101,13 @@ html, body { height: 100%; overflow: hidden; }
 .film.started .film-intro { opacity: 0; }
 .sound-btn { position: fixed; left: 2.4vmin; bottom: 2.4vmin; z-index: 40; appearance: none; cursor: pointer; border: 1px solid var(--gold); background: rgba(30, 2, 4, .7); color: var(--gold); border-radius: 99px; padding: 1vmin 2vmin; font: 500 1.7vmin/1 var(--sans); }
 
+.tips { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 3vmin; width: min(100%, 130vmin); }
+.tip { display: flex; flex-direction: column; align-items: center; gap: 2vmin; padding: 3.4vmin 3vmin; border: 1px solid var(--gold); border-radius: 2vmin; background: rgba(30, 2, 4, .4); text-align: center; }
+.tip b { font: 700 4.4vmin/1 var(--sans); color: var(--gold); }
+.tip .path { font: 500 3vmin/1.4 var(--sans); }
+.tip .path i { font-style: normal; color: var(--gold); margin: 0 1.2vmin; }
+.tip .act { font: 700 3.4vmin/1 var(--sans); color: var(--red-deep); background: var(--gold-grad); padding: 1.4vmin 3vmin; border-radius: 99px; }
+
 /* 대기: 로고 + QR */
 .welcome { display: grid; grid-template-columns: auto auto; align-items: center; gap: 9vmin; animation: rise .8s both; }
 .qr-box { display: flex; flex-direction: column; align-items: center; gap: 2vmin; }
@@ -178,7 +185,7 @@ html, body { height: 100%; overflow: hidden; }
   <header class="bar"><span class="mark">MARTUS <i>Awards</i></span><span class="now" id="now"></span></header>
   <main class="main" id="main"><div class="center"><p class="sub">시상식장에 연결하는 중…</p></div></main>
 </div>
-<script src="js/vendor/qrcode.js?v=20261205a"></script>
-<script type="module" src="js/screen.js?v=20261205a"></script>
+<script src="js/vendor/qrcode.js?v=20261205b"></script>
+<script type="module" src="js/screen.js?v=20261205b"></script>
 </body>
 </html>

@@ -87,7 +87,7 @@ export const PROGRAM = [
 ];
 
 // 오프닝 단계 안의 페이지 (사회자 화면에서 순서대로 넘김)
-export const OPENING_STEPS = ['개회 선언 · 인사 · 내빈 소개', '식순 소개', '축전 영상', '안내 말씀'];
+export const OPENING_STEPS = ['개회 선언 · 인사 · 내빈 소개', '식순 소개', '축전 영상', '안내 말씀', '휴대폰 설정'];
 
 // 오프닝 ④ 안내 말씀 (본식에 앞서) — title은 굵게, text는 설명
 export const NOTICES = [
@@ -116,6 +116,12 @@ export const TITLE_VOTE_SEC = 30;
 
 // 제목학원 베스트 제목 상품
 export const TITLE_PRIZE = '1만원 상당 모바일 상품권 (원하는 걸로!)';
+
+// 오프닝 ⑤ 휴대폰 설정 안내 (화면 효과가 멈춰 보일 때)
+export const PHONE_TIPS = [
+  { os: '아이폰', path: ['설정', '손쉬운 사용', '동작'], action: '동작 줄이기 → 끔' },
+  { os: '갤럭시', path: ['설정', '접근성', '시인성 향상'], action: '애니메이션 제거 → 끔' }
+];
 
 export const TITLE_MAX = 30;      // 제목 최대 글자 수
 export const NICK_MAX = 12;       // 닉네임 최대 글자 수

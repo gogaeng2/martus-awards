@@ -1,8 +1,8 @@
 // 프로젝터 스크린: 사회자 화면의 조작을 따라 자동으로 바뀝니다. 읽기 전용.
-import { db, ensureAnon, onSnapshot, collection, query, where, stateRef } from './fb.js?v=20261205a';
+import { db, ensureAnon, onSnapshot, collection, query, where, stateRef } from './fb.js?v=20261205b';
 import {
-  AWARDS_PART1, AWARDS_PART2, TITLE_PHOTOS, DEFAULT_STATE, GUEST_URL, EXHIBITION_URL, LUCKY_ROLL_MS, FILM, OPENING, PROGRAM, NOTICES, stageOf, esc, lines, leftText, TITLE_WRITE_SEC, VOTE_SEC, TITLE_VOTE_SEC, TITLE_PRIZE
-} from './content.js?v=20261205a';
+  AWARDS_PART1, AWARDS_PART2, TITLE_PHOTOS, DEFAULT_STATE, GUEST_URL, EXHIBITION_URL, LUCKY_ROLL_MS, FILM, OPENING, PROGRAM, NOTICES, PHONE_TIPS, stageOf, esc, lines, leftText, TITLE_WRITE_SEC, VOTE_SEC, TITLE_VOTE_SEC, TITLE_PRIZE
+} from './content.js?v=20261205b';
 
 const main = document.getElementById('main');
 const nowEl = document.getElementById('now');
@@ -101,6 +101,10 @@ function draw() {
       if (step === 1) {
         html = `<div class="program"><div class="center" style="gap:1.4vmin"><div class="eyebrow">Order of Ceremony</div><h1 class="h1">오늘의 식순</h1></div>
           <ol class="prog">${PROGRAM.map((p, i) => `<li><span class="pn">${i + 1}</span><div><b>${esc(p.ko)}</b><i>${esc(p.en)}</i><small>${p.items.map(esc).join(' · ')}</small></div></li>`).join('')}</ol></div>`;
+      } else if (step === 4) {
+        html = `<div class="program"><div class="center" style="gap:1.4vmin"><div class="eyebrow">Phone Check</div><h1 class="h1">휴대폰 화면이 멈춰 보인다면</h1><p class="sub">사진이 흐르지 않거나 숫자가 안 움직이면 이 설정을 꺼 주세요</p></div>
+          <div class="tips">${PHONE_TIPS.map(t => `<div class="tip"><b>${esc(t.os)}</b><div class="path">${t.path.map(esc).join('<i>›</i>')}</div><div class="act">${esc(t.action)}</div></div>`).join('')}</div>
+          <p class="sub">설정을 바꾼 뒤 시상식장 화면을 새로고침해 주세요</p></div>`;
       } else if (step === 3) {
         html = `<div class="program"><div class="center" style="gap:1.4vmin"><div class="eyebrow">Before We Begin</div><h1 class="h1">본식에 앞서</h1></div>
           <ol class="prog notice">${NOTICES.map((n, i) => `<li><span class="pn">${i + 1}</span><div><b>${esc(n.title)}</b>${n.text ? `<small>${esc(n.text)}</small>` : ''}</div></li>`).join('')}</ol></div>`;

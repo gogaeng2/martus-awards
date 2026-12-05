@@ -1,9 +1,9 @@
 // 참석자 휴대폰: 시상식장(#hall) 화면. 사회자가 단계를 넘기면 자동으로 바뀝니다.
-import './lightbox.js?v=20261205a';
-import { db, ensureAnon, doc, getDoc, setDoc, onSnapshot, serverTimestamp, stateRef } from './fb.js?v=20261205a';
+import './lightbox.js?v=20261205b';
+import { db, ensureAnon, doc, getDoc, setDoc, onSnapshot, serverTimestamp, stateRef } from './fb.js?v=20261205b';
 import {
-  AWARDS_PART1, AWARDS_PART2, TITLE_PHOTOS, TITLE_MAX, NICK_MAX, DEFAULT_STATE, LUCKY_ROLL_MS, EXHIBITION_URL, OPENING, PROGRAM, NOTICES, stageOf, winnersOf, esc, lines, leftText, TITLE_WRITE_SEC, TITLE_PRIZE
-} from './content.js?v=20261205a';
+  AWARDS_PART1, AWARDS_PART2, TITLE_PHOTOS, TITLE_MAX, NICK_MAX, DEFAULT_STATE, LUCKY_ROLL_MS, EXHIBITION_URL, OPENING, PROGRAM, NOTICES, PHONE_TIPS, stageOf, winnersOf, esc, lines, leftText, TITLE_WRITE_SEC, TITLE_PRIZE
+} from './content.js?v=20261205b';
 
 const root = document.getElementById('live');
 let state = null, uid = null, started = false, lastKey = '';
@@ -82,6 +82,7 @@ function render() {
       const step = state.openingStep || 0;
       const names = (label, list) => list.length ? `<p class="lv-sub"><b class="lv-gold" style="font-size:.8rem;letter-spacing:.12em">${label}</b> ${list.map(n => `<span style="white-space:nowrap">${esc(n)}</span>`).join(' · ')}</p>` : '';
       if (step === 1) html = card('Order of Ceremony', `<ol class="lv-prog">${PROGRAM.map((p, i) => `<li><span class="lv-key">${i + 1}</span><div><b>${esc(p.ko)}</b> <i>${esc(p.en)}</i><small>${p.items.map(esc).join(' · ')}</small></div></li>`).join('')}</ol>`, '오늘의 식순');
+      else if (step === 4) html = card('Phone Check', `<p class="lv-sub">사진이 흐르지 않거나 숫자가 안 움직이면<br>이 설정을 꺼 주세요</p><ol class="lv-prog">${PHONE_TIPS.map((t, i) => `<li><span class="lv-key">${i + 1}</span><div><b>${esc(t.os)}</b><small>${t.path.map(esc).join(' › ')}<br><b class="lv-gold">${esc(t.action)}</b></small></div></li>`).join('')}</ol><p class="lv-sub">바꾼 뒤 이 화면을 새로고침해 주세요</p>`, '휴대폰 화면이 멈춰 보인다면');
       else if (step === 3) html = card('Before We Begin', `<ol class="lv-prog">${NOTICES.map((n, i) => `<li><span class="lv-key">${i + 1}</span><div><b>${esc(n.title)}</b>${n.text ? `<small>${esc(n.text)}</small>` : ''}</div></li>`).join('')}</ol>`, '본식에 앞서');
       else if (step === 2) html = card('Congratulatory Film', `${live}<p class="lv-big">축전 영상</p><p class="lv-sub">스크린을 함께 봐 주세요.</p>`);
       else html = card('Opening Ceremony', `${live}<p class="lv-big">개회를 선언합니다</p><p class="lv-sub">사회자 인사와 내빈 소개가 이어집니다.</p>${names('사회', OPENING.HOSTS)}${names('내빈', OPENING.GUESTS)}${names('미디어팀', OPENING.TEAM || [])}`);
