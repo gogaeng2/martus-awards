@@ -3,12 +3,12 @@
 import {
   db, watchUser, googleSignIn, logout, setState, stateRef,
   doc, setDoc, deleteDoc, onSnapshot, collection, query, where, getDocs, writeBatch
-} from './fb.js?v=20261205b';
-import './lightbox.js?v=20261205b';
+} from './fb.js?v=20261205c';
+import './lightbox.js?v=20261205c';
 const ZI = '<svg width="15" height="15" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="7" cy="7" r="4.6"/><path d="M10.6 10.6L14 14M7 5v4M5 7h4"/></svg>';
 import {
-  AWARDS_PART1, AWARDS_PART2, TITLE_PHOTOS, OPENING_STEPS, LUCKY_ROLL_MS, FILM, STAGES, DEFAULT_STATE, winnersOf, esc, lines, leftText, TITLE_WRITE_SEC, VOTE_SEC, TITLE_VOTE_SEC
-} from './content.js?v=20261205b';
+  AWARDS_PART1, AWARDS_PART2, TITLE_PHOTOS, OPENING_STEPS, openingPage, LUCKY_ROLL_MS, FILM, STAGES, DEFAULT_STATE, winnersOf, esc, lines, leftText, TITLE_WRITE_SEC, VOTE_SEC, TITLE_VOTE_SEC
+} from './content.js?v=20261205c';
 
 const app = document.getElementById('app');
 const who = document.getElementById('who');
@@ -101,17 +101,23 @@ function panel() {
   switch (state.stage) {
     case 'waiting': return head + `<p class="hint">스크린에 입장 QR코드가 떠 있어요. 참석자 휴대폰에는 "곧 시상식이 시작됩니다"가 보여요.<br>시작하면 왼쪽에서 <b>오프닝</b>을 누르세요.</p>`;
     case 'opening': {
-      const st = state.openingStep || 0;
+      const st = state.openingStep || 0, pg = openingPage(st);
       return head + `<div class="sec"><span class="lbl">오프닝 페이지 · 누르면 스크린과 휴대폰이 바뀌어요</span><div class="row">${OPENING_STEPS.map((t, i) => `
         <button class="line-btn ${i === st ? 'is-on' : ''}" data-act="ostep" data-v="${i}" type="button">${'①②③④⑤'[i]} ${esc(t)}</button>`).join('')}</div>
-        ${st === 2 && FILM.src ? `<div class="sec"><span class="lbl">축전 영상 · 스크린에서 재생돼요 (${esc(FILM.length || '')})</span><div class="row">
+        ${pg === 2 && FILM.src ? `<div class="sec"><span class="lbl">축전 영상 · 스크린에서 재생돼요 (${esc(FILM.length || '')})</span><div class="row">
           <button class="gold-btn" data-act="film" data-v="play" type="button">▶ 재생</button>
           <button class="line-btn" data-act="film" data-v="pause" type="button">❚❚ 일시정지</button>
           <button class="line-btn" data-act="film" data-v="restart" type="button">⟲ 처음부터</button>
           <span class="status">${state.film ? ({ play: '재생 명령 보냄', pause: '일시정지 명령 보냄', restart: '처음부터 재생 명령 보냄' })[state.film.type] || '' : ''}</span></div>
           <p class="hint">재생 전에 스크린 노트북에서 왼쪽 아래 <b>소리 켜기</b>를 한 번 눌러 두세요. 안 누르면 소리 없이 재생될 수 있어요.</p></div>` : ''}
         ${st < OPENING_STEPS.length - 1 ? `<div class="row"><button class="gold-btn" data-act="ostep" data-v="${st + 1}" type="button">다음 페이지 →</button></div>` : ''}
-        <p class="hint">${st === 0 ? '개회 선언과 사회자 인사, 내빈 소개 때 띄워 두세요. 사회자·내빈 이름을 정해 주시면 화면에 함께 나와요.' : st === 1 ? '오늘의 식순 6단계가 스크린과 휴대폰에 보여요.' : st === 2 ? '재생을 누르면 스크린에서 축전 영상이 화면 가득 나와요. 영상이 끝나면 다음 페이지(안내 말씀)로 넘기세요.' : st === 3 ? '본식에 앞서 안내 말씀이 보여요. 끝나면 다음 페이지(휴대폰 설정)로 넘기세요.' : '아이폰·갤럭시의 동작 줄이기 끄는 방법이 보여요. 끝나면 왼쪽에서 본식 1부를 누르세요.'}</p></div>`;
+        <p class="hint">${({
+          4: '휴대폰에서 화면 효과가 멈춰 보일 때 끄는 방법이에요. 입장하면서 미리 설정하도록 맨 앞에 띄워 두세요.',
+          0: '개회 선언과 사회자 인사, 내빈 소개 때 띄워 두세요.',
+          1: '오늘의 식순이 스크린과 휴대폰에 보여요.',
+          2: '재생을 누르면 스크린에서 축전 영상이 화면 가득 나와요. 끝나면 다음 페이지로 넘기세요.',
+          3: '본식에 앞서 안내 말씀이 보여요. 끝나면 왼쪽에서 본식 1부를 누르세요.'
+        })[pg]}</p></div>`;
     }
     case 'closing': return head + `<p class="hint">스크린과 휴대폰에 감사 인사가 보여요. 회고 영상은 따로 재생해 주세요.</p>`;
     case 'part1': return head + part1();

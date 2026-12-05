@@ -87,7 +87,12 @@ export const PROGRAM = [
 ];
 
 // 오프닝 단계 안의 페이지 (사회자 화면에서 순서대로 넘김)
-export const OPENING_STEPS = ['개회 선언 · 인사 · 내빈 소개', '식순 소개', '축전 영상', '안내 말씀', '휴대폰 설정'];
+// 페이지 내용(번호 고정): 0 개회 선언 · 1 식순 · 2 축전 영상 · 3 안내 말씀 · 4 휴대폰 설정
+const OPENING_PAGES = ['개회 선언 · 인사 · 내빈 소개', '식순 소개', '축전 영상', '안내 말씀', '휴대폰 설정'];
+// 진행 순서: 휴대폰 설정을 맨 앞에
+export const OPENING_ORDER = [4, 0, 1, 2, 3];
+export const OPENING_STEPS = OPENING_ORDER.map(k => OPENING_PAGES[k]);
+export const openingPage = st => OPENING_ORDER[st || 0] ?? 0;
 
 // 오프닝 ④ 안내 말씀 (본식에 앞서) — title은 굵게, text는 설명
 export const NOTICES = [

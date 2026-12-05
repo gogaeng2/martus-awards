@@ -1,8 +1,8 @@
 // 프로젝터 스크린: 사회자 화면의 조작을 따라 자동으로 바뀝니다. 읽기 전용.
-import { db, ensureAnon, onSnapshot, collection, query, where, stateRef } from './fb.js?v=20261205b';
+import { db, ensureAnon, onSnapshot, collection, query, where, stateRef } from './fb.js?v=20261205c';
 import {
-  AWARDS_PART1, AWARDS_PART2, TITLE_PHOTOS, DEFAULT_STATE, GUEST_URL, EXHIBITION_URL, LUCKY_ROLL_MS, FILM, OPENING, PROGRAM, NOTICES, PHONE_TIPS, stageOf, esc, lines, leftText, TITLE_WRITE_SEC, VOTE_SEC, TITLE_VOTE_SEC, TITLE_PRIZE
-} from './content.js?v=20261205b';
+  AWARDS_PART1, AWARDS_PART2, TITLE_PHOTOS, DEFAULT_STATE, GUEST_URL, EXHIBITION_URL, LUCKY_ROLL_MS, FILM, OPENING, PROGRAM, NOTICES, PHONE_TIPS, openingPage, stageOf, esc, lines, leftText, TITLE_WRITE_SEC, VOTE_SEC, TITLE_VOTE_SEC, TITLE_PRIZE
+} from './content.js?v=20261205c';
 
 const main = document.getElementById('main');
 const nowEl = document.getElementById('now');
@@ -96,7 +96,7 @@ function draw() {
       </div>`;
       break;
     case 'opening': {
-      const step = state.openingStep || 0;
+      const step = openingPage(state.openingStep);
       const names = (label, list) => list.length ? `<div class="names"><span class="nl">${label}</span>${list.map(n => `<span class="nm">${esc(n)}</span>`).join('')}</div>` : '';
       if (step === 1) {
         html = `<div class="program"><div class="center" style="gap:1.4vmin"><div class="eyebrow">Order of Ceremony</div><h1 class="h1">오늘의 식순</h1></div>
