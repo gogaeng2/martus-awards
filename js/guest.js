@@ -1,9 +1,9 @@
 // 참석자 휴대폰: 시상식장(#hall) 화면. 사회자가 단계를 넘기면 자동으로 바뀝니다.
-import './lightbox.js?v=20261205o';
-import { db, ensureAnon, doc, getDoc, setDoc, onSnapshot, serverTimestamp, stateRef } from './fb.js?v=20261205o';
+import './lightbox.js?v=20261205p';
+import { db, ensureAnon, doc, getDoc, setDoc, onSnapshot, serverTimestamp, stateRef } from './fb.js?v=20261205p';
 import {
   AWARDS_PART1, AWARDS_PART2, TITLE_PHOTOS, TITLE_MAX, NICK_MAX, DEFAULT_STATE, LUCKY_ROLL_MS, EXHIBITION_URL, OPENING, PROGRAM, NOTICES, PHONE_TIPS, openingPage, VOTE_SEC, secText, finalCands, stageOf, winnersOf, esc, lines, leftText, TITLE_WRITE_SEC, TITLE_PRIZE
-} from './content.js?v=20261205o';
+} from './content.js?v=20261205p';
 
 const root = document.getElementById('live');
 let state = null, uid = null, started = false, lastKey = '';

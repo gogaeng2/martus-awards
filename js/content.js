@@ -17,12 +17,13 @@ export const AWARDS_PART1 = [
   { id: 'p1-new', name: '주님 저도 제가 낯설었상', candidates: [
     { src: 'photos/new-a1.jpg', caption: '이찬영', gallery: ['photos/new-a1.jpg', 'photos/new-a2.jpg', 'photos/new-a3.jpg', 'photos/new-a4.jpg'] },
     { src: 'photos/new-b1.jpg', caption: '문소연', gallery: ['photos/new-b1.jpg', 'photos/new-b2.jpg', 'photos/new-b3.jpg'] },
-    { src: 'photos/new-c1.jpg', caption: '이민상', gallery: ['photos/new-c1.jpg', 'photos/new-c2.jpg', 'photos/new-c3.jpg'] } ],
+    { src: 'photos/new-c1.jpg', caption: '이민상', gallery: ['photos/new-c1.jpg', 'photos/new-c2.jpg', 'photos/new-c3.jpg'] },
+    { src: 'photos/new-d1.jpg', caption: '정란희', gallery: ['photos/new-d1.jpg', 'photos/new-d2.jpg', 'photos/new-d3.jpg'] } ],
     citation: '위 사람은 작년의 본인이 올해의 본인을 보면 “누구세요?”라고 물을 만큼 극적으로 달라졌습니다. 어색하던 공동체가 어느새 내 자리가 되었고, 구경하던 사역에는 직접 뛰어들었습니다. 그 놀라운 변화를 축하하며, 내년에는 또 얼마나 낯설어질지 기대하는 마음으로 이 상을 드립니다.' },
   { id: 'p1-shine', name: '티나게 빛났상', candidates: [
-    { src: 'photos/p1-3-a.svg', caption: '후보 A' },
-    { src: 'photos/p1-3-b.svg', caption: '후보 B' },
-    { src: 'photos/p1-3-c.svg', caption: '후보 C' } ],
+    { src: 'photos/shine-a1.jpg', caption: '후보 A' },
+    { src: 'photos/shine-b1.jpg', caption: '후보 B' },
+    { src: 'photos/shine-c1.jpg', caption: '후보 C' } ],
     citation: '위 사람은 누가 시키기 전에 먼저 움직이고, 부탁하려고 하면 이미 준비를 마쳐 두었습니다. 사역이 시작되기 전부터 필요한 것을 살피고 다음 순서를 고민하며 묵묵히 자리를 지켰습니다. 본인은 조용히 섬기려 했으나 너무 빛나는 바람에 모두에게 다 티가 났기에 이 상을 드립니다.' },
   { id: 'p1-member', name: '마르투스 평생 회원권 발급상', special: true, recipients: [], recipientNote: '2026 새가족 수료자 · 수료 예정자', photo: '',
     gallery: [
@@ -34,9 +35,8 @@ export const AWARDS_PART1 = [
 export const AWARDS_PART2 = [
   { id: 'v-pictorial', name: '분명 예배였는데 화보상', candidates: [
     { src: 'photos/p2-1-a.jpg', caption: 'A' },
-    { src: 'photos/p2-1-b.jpg', caption: 'B' },
-    { src: 'photos/p2-1-c.jpg', caption: 'C' },
-    { src: 'photos/p2-1-d.jpg?v=2', caption: 'D' } ],
+    { src: 'photos/p2-1-c.jpg', caption: 'B' },
+    { src: 'photos/p2-1-d.jpg?v=2', caption: 'C' } ],
     citation: '위 사람은 2026년 한 해 동안 예배의 자리에 있었을 뿐인데, 찍히는 사진마다 화보가 되어 사진 담당자의 셔터를 쉴 틈 없게 만들었습니다. 찬양하는 순간도, 말씀 듣는 순간도 작품으로 남겼기에 마르투스 공식 표지 모델로 임명하며 이 상을 드립니다.' },
   { id: 'v-testimony', name: '사진이 곧 간증인상', candidates: [
     { src: 'photos/p2-2-a.jpg', caption: 'A' },
