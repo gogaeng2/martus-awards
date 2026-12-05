@@ -309,6 +309,11 @@ body {
 @keyframes lvpano { to { transform: translateX(-50%); } }
 .sl { display: block; text-wrap: pretty; }
 .lv-cite .sl + .sl { margin-top: 6px; }
+.lv-grow { width: 100%; display: flex; flex-direction: column; gap: 6px; transition: opacity .4s; }
+.lv-grow.is-dim { opacity: .35; }
+.lv-glabel { font: 500 .95rem/1 var(--serif); color: var(--gold); text-align: left; }
+.lv-grow .lv-track img { height: 110px; }
+.lv-grow.is-win .lv-track img { outline: 2px solid var(--gold); }
 .lv-toast { position: fixed; left: 50%; bottom: calc(84px + env(safe-area-inset-bottom, 0px)); transform: translate(-50%, 20px); opacity: 0; pointer-events: none; transition: .3s; background: var(--cream); color: var(--red-deep); font: 700 .92rem/1 var(--sans); padding: 13px 20px; border-radius: 999px; box-shadow: 0 8px 24px rgba(0, 0, 0, .35); z-index: 20; white-space: nowrap; }
 .lv-toast.show { opacity: 1; transform: translate(-50%, 0); }
 @media (min-width: 768px) and (min-height: 560px) {
@@ -639,6 +644,6 @@ body {
   show(route());
 })();
 </script>
-<script type="module" src="js/guest.js?v=20261205i"></script>
+<script type="module" src="js/guest.js?v=20261205j"></script>
 </body>
 </html>

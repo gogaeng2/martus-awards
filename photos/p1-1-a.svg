@@ -1,5 +1,0 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 600" width="800" height="600">
-<defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="hsl(60,45%,30%)"/><stop offset="1" stop-color="hsl(300,55%,18%)"/></linearGradient></defs>
-<rect width="800" height="600" fill="url(#g)"/><circle cx="331" cy="154" r="141" fill="hsl(300,70%,75%)" opacity=".35"/><circle cx="49" cy="74" r="177" fill="hsl(300,70%,58%)" opacity=".35"/><circle cx="374" cy="596" r="54" fill="hsl(300,70%,71%)" opacity=".35"/><circle cx="219" cy="38" r="62" fill="hsl(300,70%,68%)" opacity=".35"/><circle cx="428" cy="71" r="101" fill="hsl(300,70%,57%)" opacity=".35"/><circle cx="564" cy="434" r="55" fill="hsl(300,70%,73%)" opacity=".35"/>
-<text x="400" y="290" text-anchor="middle" font-family="sans-serif" font-size="56" font-weight="700" fill="#f1ebe2">후보 사진 A</text>
-<text x="400" y="350" text-anchor="middle" font-family="sans-serif" font-size="28" fill="#f1ebe2" opacity=".75">1부 사진상 1 · 임시</text></svg>

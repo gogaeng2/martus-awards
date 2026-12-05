@@ -1,8 +1,8 @@
 // 프로젝터 스크린: 사회자 화면의 조작을 따라 자동으로 바뀝니다. 읽기 전용.
-import { db, ensureAnon, onSnapshot, collection, query, where, stateRef } from './fb.js?v=20261205i';
+import { db, ensureAnon, onSnapshot, collection, query, where, stateRef } from './fb.js?v=20261205j';
 import {
   AWARDS_PART1, AWARDS_PART2, TITLE_PHOTOS, DEFAULT_STATE, GUEST_URL, EXHIBITION_URL, LUCKY_ROLL_MS, FILM, OPENING, PROGRAM, NOTICES, PHONE_TIPS, openingPage, secText, finalCands, stageOf, esc, lines, leftText, TITLE_WRITE_SEC, VOTE_SEC, TITLE_VOTE_SEC, TITLE_PRIZE
-} from './content.js?v=20261205i';
+} from './content.js?v=20261205j';
 
 const main = document.getElementById('main');
 const nowEl = document.getElementById('now');
@@ -123,6 +123,14 @@ function draw() {
       const w = state.part1Winner;
       if (a.special) { html = specialView(a, 'Part I · 특별상', w != null); break; }
       if (w != null) { html = citeView(a, 'Part I · 미디어팀 선정', [w]); break; }
+      if (a.candidates.some(c => c.gallery)) {
+        html = `<div class="award">
+          <div class="award-head"><div class="eyebrow">Part I · 미디어팀 선정</div><h1 class="h1">${esc(a.name)}</h1></div>
+          <div class="rows">${a.candidates.map(c => { const g = c.gallery || [c.src]; const strip = g.map(x => `<img src="${esc(x)}" alt="">`).join('');
+            return `<div class="grow"><span class="glabel">${esc(c.caption)}</span><div class="marquee mini"><div class="track">${strip}${strip}${g.length < 4 ? strip + strip : ''}</div></div></div>`; }).join('')}</div>
+          <div class="foot"><span class="live">수상작 발표</span></div></div>`;
+        break;
+      }
       html = `<div class="award">
         <div class="award-head"><div class="eyebrow">Part I · 미디어팀 선정</div><h1 class="h1">${esc(a.name)}</h1></div>
         <div class="trio" style="grid-template-columns:repeat(${a.candidates.length},minmax(0,1fr))">${a.candidates.map(c => `
@@ -192,7 +200,7 @@ function citeView(a, eyebrow, winners) {
   const ws = winners.map(i => a.candidates[i]).filter(Boolean);
   return `<div class="cite-wrap">
     <div class="cite"><div class="eyebrow">${esc(eyebrow)}</div><h1 class="h1">${esc(a.name)}</h1></div>
-    <div class="cite-photos n${ws.length}">${ws.map(c => `<figure><div class="ph"><img src="${esc(c.src)}" alt=""></div><figcaption>${esc(c.caption)}</figcaption></figure>`).join('')}</div>
+    ${ws.length === 1 && ws[0].gallery ? `<div class="marquee winner"><div class="track">${(() => { const st = ws[0].gallery.map(x => `<img src="${esc(x)}" alt="">`).join(''); return st + st + (ws[0].gallery.length < 4 ? st + st : ''); })()}</div></div>` : `<div class="cite-photos n${ws.length}">${ws.map(c => `<figure><div class="ph"><img src="${esc(c.src)}" alt=""></div><figcaption>${esc(c.caption)}</figcaption></figure>`).join('')}</div>`}
     <div class="cite"><p class="cite-text">${lines(a.citation)}</p><p class="cite-sign">2026 MARTUS Awards · 미디어팀</p></div></div>`;
 }
 // 특별상: 발표 전에는 상 이름만, 발표하면 받는 분과 상장 문구

@@ -1,9 +1,9 @@
 // 참석자 휴대폰: 시상식장(#hall) 화면. 사회자가 단계를 넘기면 자동으로 바뀝니다.
-import './lightbox.js?v=20261205i';
-import { db, ensureAnon, doc, getDoc, setDoc, onSnapshot, serverTimestamp, stateRef } from './fb.js?v=20261205i';
+import './lightbox.js?v=20261205j';
+import { db, ensureAnon, doc, getDoc, setDoc, onSnapshot, serverTimestamp, stateRef } from './fb.js?v=20261205j';
 import {
   AWARDS_PART1, AWARDS_PART2, TITLE_PHOTOS, TITLE_MAX, NICK_MAX, DEFAULT_STATE, LUCKY_ROLL_MS, EXHIBITION_URL, OPENING, PROGRAM, NOTICES, PHONE_TIPS, openingPage, VOTE_SEC, secText, finalCands, stageOf, winnersOf, esc, lines, leftText, TITLE_WRITE_SEC, TITLE_PRIZE
-} from './content.js?v=20261205i';
+} from './content.js?v=20261205j';
 
 const root = document.getElementById('live');
 let state = null, uid = null, started = false, lastKey = '';
@@ -95,6 +95,12 @@ function render() {
       const a = AWARDS_PART1[state.part1Award] || AWARDS_PART1[0];
       const w = state.part1Winner;
       if (a.special) { html = specialCard(a, 'Part I · 특별상', w != null); break; }
+      if (a.candidates.some(c => c.gallery)) {
+        html = card('Part I · 미디어팀 선정', a.candidates.map((c, i) => { const g = c.gallery || [c.src];
+          return `<div class="lv-grow ${w === i ? 'is-win' : w != null ? 'is-dim' : ''}"><span class="lv-glabel">${w === i ? '★ ' : ''}${esc(c.caption)}</span><div class="lv-marq" style="width:100%;margin:0"><div class="lv-track">${[...g, ...g, ...(g.length < 4 ? [...g, ...g] : [])].map(x => `<img src="${esc(x)}" alt="" loading="lazy" data-zoom="${esc(x)}" data-cap="${esc(a.name)} · ${esc(c.caption)}">`).join('')}</div></div></div>`; }).join('')
+          + `<p class="lv-sub">${w == null ? '수상작 발표를 기다리고 있어요' : '수상을 축하합니다!'}</p>${w != null && a.citation ? `<p class="lv-cite">${lines(a.citation)}</p>` : ''}`, esc(a.name));
+        break;
+      }
       html = card('Part I · 미디어팀 선정', `
         <div class="lv-photos" style="grid-template-columns:repeat(${Math.min(a.candidates.length, 3)},1fr)">${a.candidates.map((c, i) => `
           <figure class="lv-ph ${w === i ? 'is-win' : w != null ? 'is-dim' : ''}">

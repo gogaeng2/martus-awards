@@ -10,9 +10,9 @@
 //   ※ 수상작(정답)은 여기에 적지 않아요. 발표 순간 사회자 화면에서 골라요.
 export const AWARDS_PART1 = [
   { id: 'p1-hexa', name: '사역 육각형 인재상', candidates: [
-    { src: 'photos/p1-1-a.svg', caption: '후보 A' },
-    { src: 'photos/p1-1-b.svg', caption: '후보 B' },
-    { src: 'photos/p1-1-c.svg', caption: '후보 C' } ],
+    { src: 'photos/hexa-a1.jpg', caption: '후보 A', gallery: ['photos/hexa-a1.jpg', 'photos/hexa-a2.jpg', 'photos/hexa-a3.jpg', 'photos/hexa-a4.jpg', 'photos/hexa-a5.jpg'] },
+    { src: 'photos/hexa-b1.jpg', caption: '후보 B', gallery: ['photos/hexa-b1.jpg', 'photos/hexa-b2.jpg', 'photos/hexa-b3.jpg', 'photos/hexa-b4.jpg'] },
+    { src: 'photos/hexa-c1.jpg', caption: '후보 C', gallery: ['photos/hexa-c1.jpg', 'photos/hexa-c2.jpg', 'photos/hexa-c3.jpg'] } ],
     citation: '위 사람은 예배, 팸모임, 행사, 수련회, 봉사, 그리고 단체사진까지 계획된 사역의 자리마다 반갑게 등장하여 참여 능력치 여섯 칸을 꽉 채웠습니다. 이 사람이 나온 사진만 모아도 마르투스 2026 연간 활동 보고서가 완성될 정도이기에 이 상을 드립니다.' },
   { id: 'p1-new', name: '주님 저도 제가 낯설었상', candidates: [
     { src: 'photos/p1-2-a.svg', caption: '후보 A' },
