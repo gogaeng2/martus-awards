@@ -112,7 +112,7 @@ export const FILM = { src: 'videos/congrats.mp4', length: '1분 33초' };
 export const LUCKY_ROLL_MS = 5000;
 
 // 제목학원 제목 받는 시간(초) — 사회자 화면에서 +30초 연장 가능
-export const TITLE_WRITE_SEC = 90;
+export const TITLE_WRITE_SEC = 60;
 // 제목 받기 시작 후 이 시간이 지나야 투표를 열 수 있음(초)
 export const TITLE_MIN_WRITE_SEC = 40;
 
