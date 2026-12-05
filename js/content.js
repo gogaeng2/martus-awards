@@ -17,7 +17,7 @@ export const AWARDS_PART1 = [
   { id: 'p1-new', name: '주님 저도 제가 낯설었상', candidates: [
     { src: 'photos/new-a1.jpg', caption: '이찬영', gallery: ['photos/new-a1.jpg', 'photos/new-a2.jpg', 'photos/new-a3.jpg', 'photos/new-a4.jpg'] },
     { src: 'photos/new-b1.jpg', caption: '문소연', gallery: ['photos/new-b1.jpg', 'photos/new-b2.jpg', 'photos/new-b3.jpg'] },
-    { src: 'photos/new-c1.jpg', caption: '이민상', gallery: ['photos/new-c1.jpg', 'photos/new-c2.jpg', 'photos/new-c3.jpg'] },
+    { src: 'photos/new-c1.jpg', caption: '이민상', gallery: ['photos/new-c1.jpg', 'photos/new-c2.jpg', 'photos/new-c3.jpg?v=2'] },
     { src: 'photos/new-d1.jpg', caption: '정란희', gallery: ['photos/new-d1.jpg', 'photos/new-d2.jpg', 'photos/new-d3.jpg'] } ],
     citation: '위 사람은 작년의 본인이 올해의 본인을 보면 “누구세요?”라고 물을 만큼 극적으로 달라졌습니다. 어색하던 공동체가 어느새 내 자리가 되었고, 구경하던 사역에는 직접 뛰어들었습니다. 그 놀라운 변화를 축하하며, 내년에는 또 얼마나 낯설어질지 기대하는 마음으로 이 상을 드립니다.' },
   { id: 'p1-shine', name: '티나게 빛났상', candidates: [
