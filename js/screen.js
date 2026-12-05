@@ -1,8 +1,8 @@
 // 프로젝터 스크린: 사회자 화면의 조작을 따라 자동으로 바뀝니다. 읽기 전용.
-import { db, ensureAnon, onSnapshot, collection, query, where, stateRef } from './fb.js?v=20261205h';
+import { db, ensureAnon, onSnapshot, collection, query, where, stateRef } from './fb.js?v=20261205i';
 import {
   AWARDS_PART1, AWARDS_PART2, TITLE_PHOTOS, DEFAULT_STATE, GUEST_URL, EXHIBITION_URL, LUCKY_ROLL_MS, FILM, OPENING, PROGRAM, NOTICES, PHONE_TIPS, openingPage, secText, finalCands, stageOf, esc, lines, leftText, TITLE_WRITE_SEC, VOTE_SEC, TITLE_VOTE_SEC, TITLE_PRIZE
-} from './content.js?v=20261205h';
+} from './content.js?v=20261205i';
 
 const main = document.getElementById('main');
 const nowEl = document.getElementById('now');
@@ -138,7 +138,13 @@ function draw() {
       break;
     case 'part2': {
       const a = AWARDS_PART2.find(x => x.id === state.voteAward);
-      if (!a) { html = `<div class="center"><div class="eyebrow">Part II · 현장 투표</div><h1 class="h1">여러분의 한 표로<br>수상작이 결정됩니다</h1><p class="sub">휴대폰의 시상식장 화면을 열어 두세요</p></div>`; break; }
+      if (!a) { html = `<div class="center open-hero" style="gap:3vmin"><div class="eyebrow">Part II</div><h1 class="h1" style="font-size:8vmin">현장 투표 시상</h1><div class="rule"></div>
+        <ol class="prog notice tintro">
+          <li><span class="pn">1</span><div><b>후보 사진을 먼저 공개</b><small>상마다 후보 사진을 소개해 드려요</small></div></li>
+          <li><span class="pn">2</span><div><b>투표 시간 ${VOTE_SEC}초!</b><small>휴대폰에서 마음에 드는 사진을 눌러 주세요</small></div></li>
+          <li><span class="pn">3</span><div><b>한 사람당 한 표</b><small>마감 전까지는 몇 번이든 바꿀 수 있어요</small></div></li>
+          <li><span class="pn">4</span><div><b>수상작만 발표해요</b><small>득표수는 공개하지 않아요 · 공동 1위면 결승전!</small></div></li>
+        </ol><p class="sub">휴대폰 시상식장 화면을 켜 두세요</p></div>`; break; }
       if (a.special) { html = specialView(a, 'Part II · 특별상', !!state.cite); break; }
       const res = state.voteResult && state.voteResult.award === a.id ? state.voteResult : null;
       if (res && state.cite && res.winners.length) { html = citeView(a, 'Part II · 현장 투표', res.winners); break; }

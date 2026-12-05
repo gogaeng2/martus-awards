@@ -1,9 +1,9 @@
 // 참석자 휴대폰: 시상식장(#hall) 화면. 사회자가 단계를 넘기면 자동으로 바뀝니다.
-import './lightbox.js?v=20261205h';
-import { db, ensureAnon, doc, getDoc, setDoc, onSnapshot, serverTimestamp, stateRef } from './fb.js?v=20261205h';
+import './lightbox.js?v=20261205i';
+import { db, ensureAnon, doc, getDoc, setDoc, onSnapshot, serverTimestamp, stateRef } from './fb.js?v=20261205i';
 import {
-  AWARDS_PART1, AWARDS_PART2, TITLE_PHOTOS, TITLE_MAX, NICK_MAX, DEFAULT_STATE, LUCKY_ROLL_MS, EXHIBITION_URL, OPENING, PROGRAM, NOTICES, PHONE_TIPS, openingPage, secText, finalCands, stageOf, winnersOf, esc, lines, leftText, TITLE_WRITE_SEC, TITLE_PRIZE
-} from './content.js?v=20261205h';
+  AWARDS_PART1, AWARDS_PART2, TITLE_PHOTOS, TITLE_MAX, NICK_MAX, DEFAULT_STATE, LUCKY_ROLL_MS, EXHIBITION_URL, OPENING, PROGRAM, NOTICES, PHONE_TIPS, openingPage, VOTE_SEC, secText, finalCands, stageOf, winnersOf, esc, lines, leftText, TITLE_WRITE_SEC, TITLE_PRIZE
+} from './content.js?v=20261205i';
 
 const root = document.getElementById('live');
 let state = null, uid = null, started = false, lastKey = '';
@@ -228,7 +228,13 @@ function specialCard(a, eyebrow, shown) {
 
 function renderVote() {
   const a = AWARDS_PART2.find(x => x.id === state.voteAward);
-  if (!a) return card('Part II · 현장 투표', `${live}<p class="lv-big">곧 투표가 시작돼요</p><p class="lv-sub">후보 사진을 보고 마음에 드는 사진에 투표해 주세요.</p>`);
+  if (!a) return card('Part II', `${live}<p class="lv-big">곧 투표가 시작돼요</p>
+    <ol class="lv-prog">
+      <li><span class="lv-key">1</span><div><b>후보 사진을 먼저 공개</b><small>스크린과 이 화면에 함께 떠요</small></div></li>
+      <li><span class="lv-key">2</span><div><b>투표 시간 ${VOTE_SEC}초!</b><small>마음에 드는 사진을 눌러 주세요</small></div></li>
+      <li><span class="lv-key">3</span><div><b>한 사람당 한 표</b><small>마감 전까지 바꿀 수 있어요</small></div></li>
+      <li><span class="lv-key">4</span><div><b>수상작만 발표</b><small>득표수는 공개하지 않아요 · 공동 1위면 결승전</small></div></li>
+    </ol>`, '현장 투표 시상');
   if (a.special) return specialCard(a, 'Part II · 특별상', !!state.cite);
   const res = state.voteResult && state.voteResult.award === a.id ? state.voteResult : null;
   const myv = mine.vote[a.id + '_' + uid];

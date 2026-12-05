@@ -3,12 +3,12 @@
 import {
   db, watchUser, googleSignIn, logout, setState, stateRef,
   doc, setDoc, deleteDoc, onSnapshot, collection, query, where, getDocs, writeBatch
-} from './fb.js?v=20261205h';
-import './lightbox.js?v=20261205h';
+} from './fb.js?v=20261205i';
+import './lightbox.js?v=20261205i';
 const ZI = '<svg width="15" height="15" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="7" cy="7" r="4.6"/><path d="M10.6 10.6L14 14M7 5v4M5 7h4"/></svg>';
 import {
   AWARDS_PART1, AWARDS_PART2, TITLE_PHOTOS, OPENING_STEPS, openingPage, LUCKY_ROLL_MS, FILM, STAGES, DEFAULT_STATE, winnersOf, esc, lines, leftText, secText, finalCands, TITLE_MIN_WRITE_SEC, TITLE_WRITE_SEC, VOTE_SEC, TITLE_VOTE_SEC
-} from './content.js?v=20261205h';
+} from './content.js?v=20261205i';
 
 const app = document.getElementById('app');
 const who = document.getElementById('who');
@@ -200,9 +200,9 @@ function luckyPanel() {
 
 function part2() {
   const a = AWARDS_PART2.find(x => x.id === state.voteAward);
-  const pick = `<div class="sec"><span class="lbl">발표할 상</span><div class="row">${AWARDS_PART2.map(x => `
+  const pick = `<div class="sec"><span class="lbl">발표할 상</span><div class="row"><button class="line-btn ${!state.voteAward ? 'is-on' : ''}" data-act="vintro" type="button">⓪ 투표 방법 설명</button>${AWARDS_PART2.map(x => `
       <button class="line-btn ${x.id === state.voteAward ? 'is-on' : ''}" data-act="vaward" data-v="${esc(x.id)}" type="button">${x.special ? '★ ' : ''}${x.rehearsal ? '🧪 ' : ''}${esc(x.name)}</button>`).join('')}</div></div>`;
-  if (!a) return pick + '<p class="hint">상을 고르면 스크린에 후보 사진이 떠요. 투표는 "투표 열기"를 눌러야 시작돼요.</p>';
+  if (!a) return pick + '<p class="hint">스크린에 <b>현장 투표 방법</b>이 떠 있어요. 설명이 끝나면 첫 번째 상을 고르세요. 상을 고르면 후보 사진이 먼저 뜨고, 투표는 ① 투표 열기를 눌러야 시작돼요.</p>';
   const idx = AWARDS_PART2.findIndex(x => x.id === a.id);
   const next = AWARDS_PART2[idx + 1] && !AWARDS_PART2[idx + 1].rehearsal ? `<button class="gold-btn" data-act="vaward" data-v="${esc(AWARDS_PART2[idx + 1].id)}" type="button">다음 상으로 →</button>` : '';
   if (a.special) return pick + `<div class="sec"><span class="lbl">특별상 · 투표 없음 · 받는 분: ${esc((a.recipients || []).join(', ') || a.recipientNote || '')}</span>
@@ -231,7 +231,7 @@ async function act(name, v) {
     case 'login': return googleSignIn().catch(e => toast(e.code === 'auth/popup-blocked' ? '팝업이 막혔어요. 팝업을 허용해 주세요.' : '로그인하지 못했어요'));
     case 'logout': return logout();
     case 'init': return setDoc(stateRef(), DEFAULT_STATE);
-    case 'stage': return setState(v === 'opening' ? { stage: v, openingStep: 0 } : { stage: v });
+    case 'stage': return setState(v === 'opening' ? { stage: v, openingStep: 0 } : v === 'part2' && state.stage !== 'part2' && !state.voteResult ? { stage: v, voteAward: '' } : { stage: v });
     case 'ostep': return setState({ openingStep: +v });
     case 'film': return setState({ film: { type: v, seq: Date.now() } });
     case 'p1award': return setState({ part1Award: +v, part1Winner: null });
@@ -265,6 +265,7 @@ async function act(name, v) {
     }
     case 'undraw': return setState({ lucky: state.lucky.slice(0, -1) });
     case 'clearlucky': return setState({ lucky: [] });
+    case 'vintro': return setState({ voteAward: '', voteOpen: false, voteResult: null, cite: false, voteFinal: null });
     case 'vaward': return setState({ voteAward: v, voteOpen: false, voteResult: null, cite: false, voteFinal: null });
     case 'tfinal': {
       // 공동 1위 제목만 남기고 이 사진의 투표를 지운 뒤 결승 투표
