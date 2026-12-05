@@ -1,8 +1,8 @@
 // 프로젝터 스크린: 사회자 화면의 조작을 따라 자동으로 바뀝니다. 읽기 전용.
-import { db, ensureAnon, onSnapshot, collection, query, where, stateRef } from './fb.js?v=20261205c';
+import { db, ensureAnon, onSnapshot, collection, query, where, stateRef } from './fb.js?v=20261205d';
 import {
-  AWARDS_PART1, AWARDS_PART2, TITLE_PHOTOS, DEFAULT_STATE, GUEST_URL, EXHIBITION_URL, LUCKY_ROLL_MS, FILM, OPENING, PROGRAM, NOTICES, PHONE_TIPS, openingPage, stageOf, esc, lines, leftText, TITLE_WRITE_SEC, VOTE_SEC, TITLE_VOTE_SEC, TITLE_PRIZE
-} from './content.js?v=20261205c';
+  AWARDS_PART1, AWARDS_PART2, TITLE_PHOTOS, DEFAULT_STATE, GUEST_URL, EXHIBITION_URL, LUCKY_ROLL_MS, FILM, OPENING, PROGRAM, NOTICES, PHONE_TIPS, openingPage, secText, finalCands, stageOf, esc, lines, leftText, TITLE_WRITE_SEC, VOTE_SEC, TITLE_VOTE_SEC, TITLE_PRIZE
+} from './content.js?v=20261205d';
 
 const main = document.getElementById('main');
 const nowEl = document.getElementById('now');
@@ -45,7 +45,7 @@ function apply() {
   for (const k of Object.keys(want)) if (!subs[k]) subs[k] = want[k]();
 
   const key = JSON.stringify([state.stage, state.openingStep, state.part1Award, state.part1Winner, state.titleRound, state.titlePhase, state.titleEnds, state.titleVoteEnds,
-    state.finalists, state.titleResult, state.voteAward, state.voteOpen, state.voteResult, state.cite, state.voteEnds]);
+    state.finalists, state.titleResult, state.voteAward, state.voteOpen, state.voteResult, state.cite, state.voteEnds, state.voteFinal, state.titleFinal]);
   if (key !== layout) { layout = key; draw(); }
   update();
   handleFilm();
@@ -144,8 +144,8 @@ function draw() {
       if (res && state.cite && res.winners.length) { html = citeView(a, 'Part II · 현장 투표', res.winners); break; }
       const total = res ? res.counts.reduce((x, y) => x + y, 0) : 0;
       html = `<div class="award">
-        <div class="award-head"><div class="eyebrow">Part II · 현장 투표</div><h1 class="h1">${esc(a.name)}</h1></div>
-        <div class="trio ${res ? 'revealed' : ''}" style="grid-template-columns:repeat(${a.candidates.length},minmax(0,1fr))">${a.candidates.map((c, i) => {
+        <div class="award-head"><div class="eyebrow">Part II · 현장 투표${state.voteFinal && state.voteFinal.award === a.id ? ' · 결승전' : ''}</div><h1 class="h1">${esc(a.name)}</h1>${state.voteFinal && state.voteFinal.award === a.id && !res ? '<span class="live">공동 1위 결승전 · 다시 투표해 주세요</span>' : ''}</div>
+        <div class="trio ${res ? 'revealed' : ''}" style="grid-template-columns:repeat(${finalCands(a, state).length},minmax(0,1fr))">${finalCands(a, state).map(([c, i]) => {
           const win = res && res.winners.includes(i);
           return `<figure class="cand ${win ? 'win' : ''}">
             <div class="ph"><img src="${esc(c.src)}" alt=""></div><figcaption>${esc(c.caption)}</figcaption>
@@ -225,7 +225,7 @@ function drawTitle() {
     return `<div class="center open-hero" style="gap:3vmin"><div class="eyebrow">Intermission</div><h1 class="h1" style="font-size:8vmin">마르투스 제목학원</h1><div class="rule"></div>
       <ol class="prog notice tintro">
         <li><span class="pn">1</span><div><b>스크린 사진을 보고</b><small>휴대폰 시상식장 화면에 닉네임과 제목을 적어 주세요</small></div></li>
-        <li><span class="pn">2</span><div><b>제한 시간 ${TITLE_WRITE_SEC / 60}분</b><small>제목은 사진마다 한 사람당 하나, 다시 내면 수정돼요</small></div></li>
+        <li><span class="pn">2</span><div><b>제한 시간 ${secText(TITLE_WRITE_SEC)}</b><small>제목은 사진마다 한 사람당 하나, 다시 내면 수정돼요</small></div></li>
         <li><span class="pn">3</span><div><b>들어온 제목 모두 투표</b><small>가장 마음에 드는 제목에 한 표씩</small></div></li>
         <li><span class="pn">4</span><div><b>베스트 제목 발표!</b><small>모두가 웃을 수 있는 제목으로 부탁해요</small></div></li>
       </ol><p class="prize">🎁 베스트 제목 선정자에게 <b>${esc(TITLE_PRIZE)}</b></p><ol hidden>
@@ -244,7 +244,7 @@ function drawTitle() {
     const res = state.titlePhase === 'result' ? state.titleResult : null;
     const by = n => n ? `<small class="by">${esc(n)}</small>` : '';
     if (!res) {
-      right = `<div class="title-side">${state.titlePhase === 'vote' ? `<span class="live">베스트 제목 투표 중</span><div class="tleft" id="tvLeft"></div><h1 class="h1">휴대폰으로 투표해 주세요</h1>` : `<span class="live">투표 마감</span><h1 class="h1">곧 결과를 발표합니다</h1>`}
+      right = `<div class="title-side">${state.titlePhase === 'vote' ? `<span class="live">${state.titleFinal ? '공동 1위 결승전 투표 중' : '베스트 제목 투표 중'}</span><div class="tleft" id="tvLeft"></div><h1 class="h1">휴대폰으로 투표해 주세요</h1>` : `<span class="live">투표 마감</span><h1 class="h1">곧 결과를 발표합니다</h1>`}
         <p class="sub">후보 ${fin.length}개 · 총 <b style="color:var(--gold)" id="tvcount">0</b>표</p>
         <div class="fin-view" id="finView"><div class="track"><div class="finals grid">${fin.map((f, i) => `
           <div class="fin"><span class="n">${i + 1}</span><span>${esc(f.text)}${by(f.name)}</span></div>`).join('')}</div></div></div></div>`;

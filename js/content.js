@@ -112,7 +112,9 @@ export const FILM = { src: 'videos/congrats.mp4', length: '1분 33초' };
 export const LUCKY_ROLL_MS = 5000;
 
 // 제목학원 제목 받는 시간(초) — 사회자 화면에서 +30초 연장 가능
-export const TITLE_WRITE_SEC = 120;
+export const TITLE_WRITE_SEC = 90;
+// 제목 받기 시작 후 이 시간이 지나야 투표를 열 수 있음(초)
+export const TITLE_MIN_WRITE_SEC = 40;
 
 // 2부 현장 투표 시간(초) — 끝나면 자동 마감, 사회자 화면에서 +10초 연장 가능
 export const VOTE_SEC = 10;
@@ -145,7 +147,7 @@ export const DEFAULT_STATE = {
   stage: 'waiting',
   openingStep: 0, film: null, cite: false,
   part1Award: 0, part1Winner: null,
-  titleRound: 0, titlePhase: 'intro', titleEnds: 0, voteEnds: 0, titleVoteEnds: 0, finalists: [], titleResult: null,
+  titleRound: 0, titlePhase: 'intro', titleEnds: 0, voteEnds: 0, titleVoteEnds: 0, titleFinal: false, voteFinal: null, finalists: [], titleResult: null,
   lucky: [], luckyMax: 0,
   voteAward: '', voteOpen: false, voteResult: null
 };
@@ -169,6 +171,17 @@ export function lines(s) {
 export function leftText(ends) {
   const s = Math.max(0, Math.ceil((ends - Date.now()) / 1000));
   return Math.floor(s / 60) + ':' + String(s % 60).padStart(2, '0');
+}
+
+// 초 → '1분 30초'
+export function secText(sec) {
+  const m = Math.floor(sec / 60), s = sec % 60;
+  return (m ? m + '분' : '') + (m && s ? ' ' : '') + (s ? s + '초' : '');
+}
+// 2부 결승전이면 공동 1위 후보만 [사진, 원래 번호]
+export function finalCands(a, state) {
+  const f = state && state.voteFinal && state.voteFinal.award === a.id ? state.voteFinal.idx : null;
+  return a.candidates.map((c, i) => [c, i]).filter(([, i]) => !f || f.includes(i));
 }
 
 export function esc(s) {

@@ -1,9 +1,9 @@
 // 참석자 휴대폰: 시상식장(#hall) 화면. 사회자가 단계를 넘기면 자동으로 바뀝니다.
-import './lightbox.js?v=20261205c';
-import { db, ensureAnon, doc, getDoc, setDoc, onSnapshot, serverTimestamp, stateRef } from './fb.js?v=20261205c';
+import './lightbox.js?v=20261205d';
+import { db, ensureAnon, doc, getDoc, setDoc, onSnapshot, serverTimestamp, stateRef } from './fb.js?v=20261205d';
 import {
-  AWARDS_PART1, AWARDS_PART2, TITLE_PHOTOS, TITLE_MAX, NICK_MAX, DEFAULT_STATE, LUCKY_ROLL_MS, EXHIBITION_URL, OPENING, PROGRAM, NOTICES, PHONE_TIPS, openingPage, stageOf, winnersOf, esc, lines, leftText, TITLE_WRITE_SEC, TITLE_PRIZE
-} from './content.js?v=20261205c';
+  AWARDS_PART1, AWARDS_PART2, TITLE_PHOTOS, TITLE_MAX, NICK_MAX, DEFAULT_STATE, LUCKY_ROLL_MS, EXHIBITION_URL, OPENING, PROGRAM, NOTICES, PHONE_TIPS, openingPage, secText, finalCands, stageOf, winnersOf, esc, lines, leftText, TITLE_WRITE_SEC, TITLE_PRIZE
+} from './content.js?v=20261205d';
 
 const root = document.getElementById('live');
 let state = null, uid = null, started = false, lastKey = '';
@@ -47,7 +47,10 @@ async function load(kind, col, id) {
     mine[kind][id] = s.exists() ? s.data() : null;
   } catch { mine[kind][id] = null; }
 }
+let finalSig = '';
 async function syncMine() {
+  const sig = JSON.stringify([state.titleFinal, state.titleVoteEnds && state.titlePhase, state.voteFinal]);
+  if (sig !== finalSig) { if (finalSig) { mine.titleVote = {}; mine.vote = {}; } finalSig = sig; }
   const jobs = [];
   if (state.stage === 'title') {
     const id = state.titleRound + '_' + uid;
@@ -174,7 +177,7 @@ function renderTitle() {
     return card('Intermission', `${live}<p class="lv-big">곧 제목학원이 시작돼요</p>
       <ol class="lv-prog">
         <li><span class="lv-key">1</span><div><b>스크린 사진을 보고</b><small>여기에 닉네임과 제목을 적어요</small></div></li>
-        <li><span class="lv-key">2</span><div><b>제한 시간 ${TITLE_WRITE_SEC / 60}분</b><small>사진마다 한 사람당 하나, 다시 내면 수정돼요</small></div></li>
+        <li><span class="lv-key">2</span><div><b>제한 시간 ${secText(TITLE_WRITE_SEC)}</b><small>사진마다 한 사람당 하나, 다시 내면 수정돼요</small></div></li>
         <li><span class="lv-key">3</span><div><b>들어온 제목 모두 투표</b><small>베스트 제목을 뽑아요</small></div></li>
       </ol><p class="lv-cite" style="text-align:center">🎁 베스트 제목 선정자에게<br><b class="lv-gold">${esc(TITLE_PRIZE)}</b></p>`, '마르투스 제목학원');
   }
@@ -198,7 +201,7 @@ function renderTitle() {
     const myv = mine.titleVote[id];
     const many = fin.length > 12;
     const picked = myv && fin[myv.choice];
-    return card('Intermission', `${img}${state.titleVoteEnds ? `<p class="lv-big lv-gold" style="margin:0">남은 <span id="gtvLeft">${leftText(state.titleVoteEnds)}</span></p>` : ''}<p class="lv-sub">후보 ${fin.length}개 중 베스트 제목에 투표해 주세요.<br>마감 전까지 다시 눌러 바꿀 수 있어요.</p>
+    return card(state.titleFinal ? 'Intermission · 결승전' : 'Intermission', `${img}${state.titleFinal ? '<p class="lv-big lv-gold">공동 1위 결승전!</p>' : ''}${state.titleVoteEnds ? `<p class="lv-big lv-gold" style="margin:0">남은 <span id="gtvLeft">${leftText(state.titleVoteEnds)}</span></p>` : ''}<p class="lv-sub">후보 ${fin.length}개 중 베스트 제목에 투표해 주세요.<br>마감 전까지 다시 눌러 바꿀 수 있어요.</p>
       ${many ? `<input id="tSearch" class="lv-input lv-search" type="search" placeholder="제목이나 닉네임으로 찾기" autocomplete="off" aria-label="후보 찾기">` : ''}
       <div class="lv-choices ${many ? 'compact' : ''}">${fin.map((f, i) => `
         <button class="lv-choice ${myv && myv.choice === i ? 'is-on' : ''}" data-tvote="${i}" data-q="${esc((f.text + ' ' + (f.name || '')).toLowerCase())}" type="button">
@@ -232,10 +235,11 @@ function renderVote() {
   const total = res ? res.counts.reduce((x, y) => x + y, 0) : 0;
   const w = res ? res.winners : [];
   const status = res ? '투표 결과' : state.voteOpen ? (myv ? '투표했어요! 마감 전까지 바꿀 수 있어요.' : '마음에 드는 사진을 눌러 투표해 주세요') : (myv ? '투표가 마감됐어요. 결과를 기다려 주세요.' : '투표가 아직 열리지 않았어요');
-  return card('Part II · 현장 투표', `
+  return card('Part II · 현장 투표' + (state.voteFinal && state.voteFinal.award === a.id ? ' · 결승전' : ''), `
+    ${state.voteFinal && state.voteFinal.award === a.id && !res ? '<p class="lv-big lv-gold">공동 1위 결승전!<br><small style="font-size:.85rem">다시 한 번 투표해 주세요</small></p>' : ''}
     <p class="lv-sub">${state.voteOpen && !res ? live : ''} ${status}</p>
     ${state.voteOpen && !res && state.voteEnds ? `<p class="lv-big lv-gold" style="margin:0">남은 <span id="gvLeft">${leftText(state.voteEnds)}</span></p>` : ''}
-    <div class="lv-vote">${a.candidates.map((c, i) => {
+    <div class="lv-vote">${finalCands(a, state).map(([c, i]) => {
       return `<div class="lv-vcw"><button type="button" class="lv-vc ${myv && myv.choice === i ? 'is-on' : ''} ${w.includes(i) ? 'is-win' : ''}" data-vote="${i}" ${state.voteOpen && !res ? '' : 'disabled'}>
         <img src="${esc(c.src)}" alt="후보 ${esc(c.caption)}" loading="lazy">
         <span class="lv-vc-bar"><b>${esc(c.caption)}</b>${res ? (w.includes(i) ? '<span>★ 수상</span>' : '') : myv && myv.choice === i ? '<span>내 선택</span>' : ''}</span>
