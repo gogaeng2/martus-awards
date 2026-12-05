@@ -314,6 +314,10 @@ body {
 .lv-glabel { font: 500 .95rem/1 var(--serif); color: var(--gold); text-align: left; }
 .lv-grow .lv-track img { height: 110px; }
 .lv-grow.is-win .lv-track img { outline: 2px solid var(--gold); }
+.lv-slides { position: relative; width: 100%; aspect-ratio: 4 / 3; border-radius: 10px; overflow: hidden; background: var(--red-deep); }
+.lv-slides .sl-img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; opacity: 0; transition: opacity .9s; border-radius: 0; aspect-ratio: auto; }
+.lv-slides .sl-img.on { opacity: 1; }
+.lv-ph.is-win .lv-slides { outline: 3px solid var(--gold); outline-offset: 2px; }
 .lv-toast { position: fixed; left: 50%; bottom: calc(84px + env(safe-area-inset-bottom, 0px)); transform: translate(-50%, 20px); opacity: 0; pointer-events: none; transition: .3s; background: var(--cream); color: var(--red-deep); font: 700 .92rem/1 var(--sans); padding: 13px 20px; border-radius: 999px; box-shadow: 0 8px 24px rgba(0, 0, 0, .35); z-index: 20; white-space: nowrap; }
 .lv-toast.show { opacity: 1; transform: translate(-50%, 0); }
 @media (min-width: 768px) and (min-height: 560px) {
@@ -644,6 +648,6 @@ body {
   show(route());
 })();
 </script>
-<script type="module" src="js/guest.js?v=20261205l"></script>
+<script type="module" src="js/guest.js?v=20261205n"></script>
 </body>
 </html>
