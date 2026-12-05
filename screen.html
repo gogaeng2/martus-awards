@@ -8,7 +8,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,500;1,400&family=Noto+Sans+KR:wght@400;500;700&family=Gowun+Dodum&display=swap">
-<link rel="stylesheet" href="css/common.css?v=20261204w">
+<link rel="stylesheet" href="css/common.css?v=20261205a">
 <style>
 /* 프로젝터용 16:9 무대. 모든 크기는 화면 크기(vmin/vw)에 맞춰 커지고 줄어듭니다. */
 html, body { height: 100%; overflow: hidden; }
@@ -83,14 +83,13 @@ html, body { height: 100%; overflow: hidden; }
 .gal-wrap { position: absolute; inset: 0; display: flex; flex-direction: column; justify-content: center; gap: 3vmin; animation: rise .8s both; }
 .gal-note { margin: 0; font: 500 3vmin/1.3 var(--sans); color: var(--gold); letter-spacing: .04em; }
 .marquee { width: 100vw; margin-left: calc(-6.5vmin); overflow: hidden; mask-image: linear-gradient(90deg, transparent, #000 6%, #000 94%, transparent); }
-.marquee .track { display: flex; gap: 2vmin; width: max-content; animation: pano calc(var(--n) * 4s) linear infinite; }
+.marquee .track { display: flex; gap: 2vmin; width: max-content; will-change: transform; }
 .marquee img { height: 38vh; width: auto; border-radius: 1.4vmin; box-shadow: 0 1.6vmin 4vmin rgba(20, 0, 0, .45); outline: .3vmin solid rgba(243, 180, 67, .55); }
 .sp-photos { display: flex; justify-content: center; gap: 2.4vmin; }
 .sp-photos img { height: 36vh; width: auto; max-width: 30vw; object-fit: cover; border-radius: 1.4vmin; outline: .3vmin solid rgba(243, 180, 67, .6); box-shadow: 0 1.6vmin 4vmin rgba(20, 0, 0, .45); animation: pop .8s both; }
 .sp-photos img:nth-child(2) { animation-delay: .15s; } .sp-photos img:nth-child(3) { animation-delay: .3s; }
 @keyframes pano { to { transform: translateX(-50%); } }
 .gal-cite { text-align: center; max-width: 150vmin; margin: 0 auto; font-size: 2.4vmin; line-height: 1.7; }
-@media (prefers-reduced-motion: reduce) { .marquee { overflow-x: auto; } }
 
 .sl { display: block; white-space: nowrap; }
 .cite-text .sl + .sl { margin-top: .5vmin; }
@@ -179,7 +178,7 @@ html, body { height: 100%; overflow: hidden; }
   <header class="bar"><span class="mark">MARTUS <i>Awards</i></span><span class="now" id="now"></span></header>
   <main class="main" id="main"><div class="center"><p class="sub">시상식장에 연결하는 중…</p></div></main>
 </div>
-<script src="js/vendor/qrcode.js?v=20261204w"></script>
-<script type="module" src="js/screen.js?v=20261204w"></script>
+<script src="js/vendor/qrcode.js?v=20261205a"></script>
+<script type="module" src="js/screen.js?v=20261205a"></script>
 </body>
 </html>

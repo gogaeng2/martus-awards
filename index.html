@@ -304,7 +304,7 @@ body {
 .lv-pick b { color: var(--red-deep); }
 .lv-cite { margin: 4px 0 0; padding: 14px 16px; border-radius: 12px; background: rgba(243, 180, 67, .1); border: 1px solid var(--line); font-size: .92rem; line-height: 1.75; text-align: left; color: var(--cream); }
 .lv-marq { width: calc(100% + 36px); margin: 0 -18px; overflow: hidden; }
-.lv-track { display: flex; gap: 8px; width: max-content; animation: lvpano calc(var(--n) * 3.5s) linear infinite; }
+.lv-track { display: flex; gap: 8px; width: max-content; will-change: transform; }
 .lv-track img { height: 150px; width: auto; border-radius: 8px; }
 @keyframes lvpano { to { transform: translateX(-50%); } }
 .sl { display: block; text-wrap: pretty; }
@@ -639,6 +639,6 @@ body {
   show(route());
 })();
 </script>
-<script type="module" src="js/guest.js?v=20261204w"></script>
+<script type="module" src="js/guest.js?v=20261205a"></script>
 </body>
 </html>

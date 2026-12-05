@@ -1,9 +1,9 @@
 // 참석자 휴대폰: 시상식장(#hall) 화면. 사회자가 단계를 넘기면 자동으로 바뀝니다.
-import './lightbox.js?v=20261204w';
-import { db, ensureAnon, doc, getDoc, setDoc, onSnapshot, serverTimestamp, stateRef } from './fb.js?v=20261204w';
+import './lightbox.js?v=20261205a';
+import { db, ensureAnon, doc, getDoc, setDoc, onSnapshot, serverTimestamp, stateRef } from './fb.js?v=20261205a';
 import {
   AWARDS_PART1, AWARDS_PART2, TITLE_PHOTOS, TITLE_MAX, NICK_MAX, DEFAULT_STATE, LUCKY_ROLL_MS, EXHIBITION_URL, OPENING, PROGRAM, NOTICES, stageOf, winnersOf, esc, lines, leftText, TITLE_WRITE_SEC, TITLE_PRIZE
-} from './content.js?v=20261204w';
+} from './content.js?v=20261205a';
 
 const root = document.getElementById('live');
 let state = null, uid = null, started = false, lastKey = '';
@@ -299,3 +299,22 @@ setInterval(() => { const el = document.getElementById('gLeft'); if (el && state
 setInterval(() => { const el = document.getElementById('gvLeft'); if (el && state?.voteEnds) el.textContent = leftText(state.voteEnds); }, 250);
 
 setInterval(() => { const el = document.getElementById('gtvLeft'); if (el && state?.titleVoteEnds) el.textContent = leftText(state.titleVoteEnds); }, 250);
+
+// 사진 파노라마: 기기의 '동작 줄이기' 설정과 상관없이 흐르도록 직접 움직임
+(function panorama() {
+  let last = performance.now();
+  const off = new WeakMap();
+  function frame(now) {
+    const dt = Math.min(100, now - last); last = now;
+    document.querySelectorAll('.track, .lv-track').forEach(t => {
+      const half = t.scrollWidth / 2; if (!half) return;
+      const speed = t.classList.contains('lv-track') ? 40 : 70; // px/초
+      let x = (off.get(t) || 0) + speed * dt / 1000;
+      if (x >= half) x -= half;
+      off.set(t, x);
+      t.style.transform = `translateX(${-x}px)`;
+    });
+    requestAnimationFrame(frame);
+  }
+  requestAnimationFrame(frame);
+})();

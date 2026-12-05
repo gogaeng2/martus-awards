@@ -1,8 +1,8 @@
 // 프로젝터 스크린: 사회자 화면의 조작을 따라 자동으로 바뀝니다. 읽기 전용.
-import { db, ensureAnon, onSnapshot, collection, query, where, stateRef } from './fb.js?v=20261204w';
+import { db, ensureAnon, onSnapshot, collection, query, where, stateRef } from './fb.js?v=20261205a';
 import {
   AWARDS_PART1, AWARDS_PART2, TITLE_PHOTOS, DEFAULT_STATE, GUEST_URL, EXHIBITION_URL, LUCKY_ROLL_MS, FILM, OPENING, PROGRAM, NOTICES, stageOf, esc, lines, leftText, TITLE_WRITE_SEC, VOTE_SEC, TITLE_VOTE_SEC, TITLE_PRIZE
-} from './content.js?v=20261204w';
+} from './content.js?v=20261205a';
 
 const main = document.getElementById('main');
 const nowEl = document.getElementById('now');
@@ -353,3 +353,22 @@ setInterval(() => { const el = document.getElementById('tLeft'); if (!el || !sta
 setInterval(() => { const el = document.getElementById('vLeft'); if (!el || !state?.voteEnds) return; const t = leftText(state.voteEnds); el.textContent = t === '0:00' ? '마감!' : String(Math.max(0, Math.ceil((state.voteEnds - Date.now()) / 1000))) + '초'; el.classList.toggle('urgent', state.voteEnds - Date.now() < 4000); }, 200);
 
 setInterval(() => { const el = document.getElementById('tvLeft'); if (!el || !state?.titleVoteEnds) return; const t = leftText(state.titleVoteEnds); el.textContent = t === '0:00' ? '마감!' : t; el.classList.toggle('urgent', state.titleVoteEnds - Date.now() < 6000); }, 250);
+
+// 사진 파노라마: 기기의 '동작 줄이기' 설정과 상관없이 흐르도록 직접 움직임
+(function panorama() {
+  let last = performance.now();
+  const off = new WeakMap();
+  function frame(now) {
+    const dt = Math.min(100, now - last); last = now;
+    document.querySelectorAll('.track, .lv-track').forEach(t => {
+      const half = t.scrollWidth / 2; if (!half) return;
+      const speed = t.classList.contains('lv-track') ? 40 : 70; // px/초
+      let x = (off.get(t) || 0) + speed * dt / 1000;
+      if (x >= half) x -= half;
+      off.set(t, x);
+      t.style.transform = `translateX(${-x}px)`;
+    });
+    requestAnimationFrame(frame);
+  }
+  requestAnimationFrame(frame);
+})();
