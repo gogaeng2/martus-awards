@@ -42,7 +42,7 @@ export const AWARDS_PART2 = [
     { src: 'photos/p2-2-a.jpg', caption: 'A' },
     { src: 'photos/p2-2-b.jpg', caption: 'B' },
     { src: 'photos/p2-2-c.jpg', caption: 'C' },
-    { src: 'photos/p2-2-d.jpg', caption: 'D' } ],
+    { src: 'photos/p2-2-d.jpg?v=2', caption: 'D' } ],
     citation: '위 사람은 찬양하는 표정 하나, 기도하는 뒷모습 하나만으로 설교 세 편 분량의 은혜를 전했습니다. 말보다 먼저 하나님을 향한 마음이 보여서 누군가에게는 또 하나의 간증이 되었기에 이 상을 드립니다. 자세한 설명은 생략합니다. 사진이 다 했습니다.' },
   { id: 'v-meme', name: '올해의 짤 제조기상', candidates: [
     { src: 'photos/p2-3-a.jpg', caption: 'A' },
