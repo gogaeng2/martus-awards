@@ -1,8 +1,8 @@
 // 프로젝터 스크린: 사회자 화면의 조작을 따라 자동으로 바뀝니다. 읽기 전용.
-import { db, ensureAnon, onSnapshot, collection, query, where, stateRef } from './fb.js?v=20261205r';
+import { db, ensureAnon, onSnapshot, collection, query, where, stateRef } from './fb.js?v=20261206a';
 import {
-  AWARDS_PART1, AWARDS_PART2, TITLE_PHOTOS, DEFAULT_STATE, GUEST_URL, EXHIBITION_URL, LUCKY_ROLL_MS, FILM, OPENING, PROGRAM, NOTICES, PHONE_TIPS, openingPage, secText, finalCands, stageOf, esc, lines, leftText, TITLE_WRITE_SEC, VOTE_SEC, TITLE_VOTE_SEC, TITLE_PRIZE
-} from './content.js?v=20261205r';
+  AWARDS_PART1, AWARDS_PART2, TITLE_PHOTOS, DEFAULT_STATE, GUEST_URL, EXHIBITION_URL, EXHIBITION_GUIDE, LUCKY_ROLL_MS, FILM, OPENING, PROGRAM, NOTICES, PHONE_TIPS, openingPage, secText, finalCands, stageOf, esc, lines, leftText, TITLE_WRITE_SEC, VOTE_SEC, TITLE_VOTE_SEC, TITLE_PRIZE
+} from './content.js?v=20261206a';
 
 const main = document.getElementById('main');
 const nowEl = document.getElementById('now');
@@ -45,7 +45,7 @@ function apply() {
   for (const k of Object.keys(want)) if (!subs[k]) subs[k] = want[k]();
 
   const key = JSON.stringify([state.stage, state.openingStep, state.part1Award, state.part1Winner, state.titleRound, state.titlePhase, state.titleEnds, state.titleVoteEnds,
-    state.finalists, state.titleResult, state.voteAward, state.voteOpen, state.voteResult, state.cite, state.voteEnds, state.voteFinal, state.titleFinal]);
+    state.finalists, state.titleResult, state.voteAward, state.voteOpen, state.voteResult, state.cite, state.voteEnds, state.voteFinal, state.titleFinal, state.closingStep]);
   if (key !== layout) { layout = key; draw(); }
   update();
   handleFilm();
@@ -161,6 +161,15 @@ function draw() {
     }
     case 'closing': {
       const thanks = `<div class="center open-hero"><div class="eyebrow">Thank you</div><h1 class="word">MARTUS<small>Awards</small></h1><div class="rule"></div><p class="h1" style="font-size:4.4vmin;line-height:1.55">마르투스의 모든 순간이<br>하나님의 때 안에서 아름다웠습니다</p><p class="verse" style="margin-top:1.6vmin">2026 MEDIA TEAM</p></div>`;
+      if (EXHIBITION_URL && state.closingStep === 1) {
+        const G = EXHIBITION_GUIDE;
+        html = `<div class="exh"><div class="exh-left"><div class="eyebrow">Online Exhibition</div><h1 class="h1">온라인 전시관 <span>‘${esc(G.title)}’</span></h1>
+          <ol class="exh-steps">${G.steps.map((x, i) => `<li><span class="pn">${i + 1}</span><div><b>${esc(x.t)}</b><small>${esc(x.d)}</small></div></li>`).join('')}</ol>
+          <ul class="exh-can">${G.can.map(c => `<li>✓ ${esc(c)}</li>`).join('')}</ul>
+          <p class="sub" style="font-size:2vmin">${esc(G.tip)}</p></div>
+          <div class="qr-box"><div class="qr" id="qr" data-url="${esc(EXHIBITION_URL)}"></div><p>휴대폰 카메라로 비추면<br>바로 열려요</p><small>${esc(EXHIBITION_URL.replace(/^https:\/\//, ''))}</small></div></div>`;
+        break;
+      }
       html = EXHIBITION_URL
         ? `<div class="welcome">${thanks}<div class="qr-box"><div class="qr" id="qr" data-url="${esc(EXHIBITION_URL)}"></div><p>온라인 전시관에서<br>올해의 사진을 더 만나 보세요</p><small>팸톡에도 링크를 공유해 드려요</small></div></div>`
         : thanks;

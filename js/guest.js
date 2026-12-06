@@ -1,9 +1,9 @@
 // 참석자 휴대폰: 시상식장(#hall) 화면. 사회자가 단계를 넘기면 자동으로 바뀝니다.
-import './lightbox.js?v=20261205r';
-import { db, ensureAnon, doc, getDoc, setDoc, onSnapshot, serverTimestamp, stateRef } from './fb.js?v=20261205r';
+import './lightbox.js?v=20261206a';
+import { db, ensureAnon, doc, getDoc, setDoc, onSnapshot, serverTimestamp, stateRef } from './fb.js?v=20261206a';
 import {
-  AWARDS_PART1, AWARDS_PART2, TITLE_PHOTOS, TITLE_MAX, NICK_MAX, DEFAULT_STATE, LUCKY_ROLL_MS, EXHIBITION_URL, OPENING, PROGRAM, NOTICES, PHONE_TIPS, openingPage, VOTE_SEC, secText, finalCands, stageOf, winnersOf, esc, lines, leftText, TITLE_WRITE_SEC, TITLE_PRIZE
-} from './content.js?v=20261205r';
+  AWARDS_PART1, AWARDS_PART2, TITLE_PHOTOS, TITLE_MAX, NICK_MAX, DEFAULT_STATE, LUCKY_ROLL_MS, EXHIBITION_URL, EXHIBITION_GUIDE, EXHIBITION_PDF, OPENING, PROGRAM, NOTICES, PHONE_TIPS, openingPage, VOTE_SEC, secText, finalCands, stageOf, winnersOf, esc, lines, leftText, TITLE_WRITE_SEC, TITLE_PRIZE
+} from './content.js?v=20261206a';
 
 const root = document.getElementById('live');
 let state = null, uid = null, started = false, lastKey = '';
@@ -115,6 +115,15 @@ function render() {
       html = renderVote();
       break;
     case 'closing':
+      if (EXHIBITION_URL && state.closingStep === 1) {
+        const G = EXHIBITION_GUIDE;
+        html = card('Online Exhibition', `<a class="lv-btn lv-link" href="${esc(EXHIBITION_URL)}" target="_blank" rel="noopener">온라인 전시관 들어가기 →</a>
+          <ol class="lv-prog">${G.steps.map((x, i) => `<li><span class="lv-key">${i + 1}</span><div><b>${esc(x.t)}</b><small>${esc(x.d)}</small></div></li>`).join('')}</ol>
+          <p class="lv-sub" style="text-align:left;width:100%">${G.can.map(c => `✓ ${esc(c)}`).join('<br>')}</p>
+          <p class="lv-sub">${esc(G.tip)}</p>
+          <a class="lv-sub" style="color:var(--gold)" href="${esc(EXHIBITION_PDF)}" target="_blank" rel="noopener">이용 안내 전체 보기 (PDF)</a>`, `온라인 전시관 ‘${esc(G.title)}’`);
+        break;
+      }
       html = card('Closing', `<p class="lv-big">함께해 주셔서 감사합니다</p><p class="lv-sub">마르투스의 모든 순간이<br>하나님의 때 안에서 아름다웠습니다.</p>${EXHIBITION_URL ? `<a class="lv-btn lv-link" href="${esc(EXHIBITION_URL)}" target="_blank" rel="noopener">온라인 전시관 보러 가기 →</a><p class="lv-sub">시상식 사진 말고도 올해의 사진이 더 있어요.</p>` : ''}<p class="lv-verse">“ 하나님이 모든 것을 지으시되 때를 따라 아름답게 하셨고 ” · 전도서 3:11</p>`);
       break;
     default:

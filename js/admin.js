@@ -3,12 +3,12 @@
 import {
   db, watchUser, googleSignIn, logout, setState, stateRef,
   doc, setDoc, deleteDoc, onSnapshot, collection, query, where, getDocs, writeBatch
-} from './fb.js?v=20261205r';
-import './lightbox.js?v=20261205r';
+} from './fb.js?v=20261206a';
+import './lightbox.js?v=20261206a';
 const ZI = '<svg width="15" height="15" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="7" cy="7" r="4.6"/><path d="M10.6 10.6L14 14M7 5v4M5 7h4"/></svg>';
 import {
   AWARDS_PART1, AWARDS_PART2, TITLE_PHOTOS, OPENING_STEPS, openingPage, LUCKY_ROLL_MS, FILM, STAGES, DEFAULT_STATE, winnersOf, esc, lines, leftText, secText, finalCands, TITLE_MIN_WRITE_SEC, TITLE_WRITE_SEC, VOTE_SEC, TITLE_VOTE_SEC
-} from './content.js?v=20261205r';
+} from './content.js?v=20261206a';
 
 const app = document.getElementById('app');
 const who = document.getElementById('who');
@@ -119,7 +119,14 @@ function panel() {
           3: '본식에 앞서 안내 말씀이 보여요. 끝나면 왼쪽에서 본식 1부를 누르세요.'
         })[pg]}</p></div>`;
     }
-    case 'closing': return head + `<p class="hint">스크린과 휴대폰에 감사 인사가 보여요. 회고 영상은 따로 재생해 주세요.</p>`;
+    case 'closing': {
+      const cs = state.closingStep || 0;
+      return head + `<div class="sec"><span class="lbl">클로징 페이지 · 회고 영상은 따로 재생한 뒤 넘기세요</span><div class="row">
+        <button class="line-btn ${cs === 0 ? 'is-on' : ''}" data-act="cstep" data-v="0" type="button">① 감사 인사</button>
+        <button class="line-btn ${cs === 1 ? 'is-on' : ''}" data-act="cstep" data-v="1" type="button">② 온라인 전시관 이용 안내</button></div>
+        ${cs === 0 ? '<div class="row"><button class="gold-btn" data-act="cstep" data-v="1" type="button">다음 페이지 →</button></div>' : ''}
+        <p class="hint">${cs === 0 ? '감사 인사와 전시관 QR코드가 보여요.' : '전시관 들어가는 법 3단계, 할 수 있는 일, QR코드가 스크린에 크게 떠요. 휴대폰에는 들어가기 버튼과 이용 안내 PDF 링크가 나와요.'}</p></div>`;
+    }
     case 'part1': return head + part1();
     case 'title': return head + titlePanel();
     case 'lucky': return head + luckyPanel();
@@ -231,7 +238,8 @@ async function act(name, v) {
     case 'login': return googleSignIn().catch(e => toast(e.code === 'auth/popup-blocked' ? '팝업이 막혔어요. 팝업을 허용해 주세요.' : '로그인하지 못했어요'));
     case 'logout': return logout();
     case 'init': return setDoc(stateRef(), DEFAULT_STATE);
-    case 'stage': return setState(v === 'opening' ? { stage: v, openingStep: 0 } : v === 'part2' && state.stage !== 'part2' && !state.voteResult ? { stage: v, voteAward: '' } : { stage: v });
+    case 'stage': return setState(v === 'opening' ? { stage: v, openingStep: 0 } : v === 'closing' ? { stage: v, closingStep: 0 } : v === 'part2' && state.stage !== 'part2' && !state.voteResult ? { stage: v, voteAward: '' } : { stage: v });
+    case 'cstep': return setState({ closingStep: +v });
     case 'ostep': return setState({ openingStep: +v });
     case 'film': return setState({ film: { type: v, seq: Date.now() } });
     case 'p1award': return setState({ part1Award: +v, part1Winner: null });

@@ -145,7 +145,7 @@ export const STAGES = [
 
 export const DEFAULT_STATE = {
   stage: 'waiting',
-  openingStep: 0, film: null, cite: false,
+  openingStep: 0, closingStep: 0, film: null, cite: false,
   part1Award: 0, part1Winner: null,
   titleRound: 0, titlePhase: 'intro', titleEnds: 0, voteEnds: 0, titleVoteEnds: 0, titleFinal: false, voteFinal: null, finalists: [], titleResult: null,
   lucky: [], luckyMax: 0,
@@ -156,6 +156,18 @@ export const GUEST_URL = 'https://gogaeng2.github.io/martus-awards/#hall';
 
 // 온라인 전시관 주소 — 정해지면 따옴표 안에 넣어 주세요. 비어 있으면 클로징에 안 보여요.
 export const EXHIBITION_URL = 'https://ubyun.github.io/martus/';
+export const EXHIBITION_PDF = 'docs/exhibition-guide.pdf';
+// 클로징 ② 온라인 전시관 이용 안내 (PDF 요약)
+export const EXHIBITION_GUIDE = {
+  title: '그해, 우리는',
+  steps: [
+    { t: '접속하기', d: 'QR을 비추거나 주소를 열어요 · 로그인 없이 휴대폰·컴퓨터 모두 OK' },
+    { t: '내 양 만들기', d: '닉네임과 양 모습을 고르고 ‘이 모습으로 들어가기’' },
+    { t: '걸으며 관람', d: '조이스틱(휴대폰) · WASD(컴퓨터) · 길을 모르면 왼쪽 위 ‘둘러보기’' }
+  ],
+  can: ['7개 전시실에서 사진 보기', '포토존에서 함께 사진 찍기', '영상 마당에서 청년부 영상 보기', '방명록에 한마디 남기기', '함께 걷고 대화·인사 나누기', '기도의 벽에 기도 남기기'],
+  tip: '실명·연락처 대신 별명을 써 주세요. 카카오톡에서 사진 저장이 안 되면 ‘다른 브라우저로 열기’.'
+};
 
 export function stageOf(id) { return STAGES.find(s => s.id === id) || STAGES[0]; }
 export function winnersOf(counts) {
