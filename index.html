@@ -318,6 +318,8 @@ body {
 .lv-slides .sl-img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; opacity: 0; transition: opacity .9s; border-radius: 0; aspect-ratio: auto; }
 .lv-slides .sl-img.on { opacity: 1; }
 .lv-ph.is-win .lv-slides { outline: 3px solid var(--gold); outline-offset: 2px; }
+.lv-pdf { width: 100%; display: flex; flex-direction: column; gap: 10px; }
+.lv-pdf img { display: block; width: 100%; height: auto; border-radius: 8px; box-shadow: 0 4px 14px rgba(0, 0, 0, .3); }
 .lv-toast { position: fixed; left: 50%; bottom: calc(84px + env(safe-area-inset-bottom, 0px)); transform: translate(-50%, 20px); opacity: 0; pointer-events: none; transition: .3s; background: var(--cream); color: var(--red-deep); font: 700 .92rem/1 var(--sans); padding: 13px 20px; border-radius: 999px; box-shadow: 0 8px 24px rgba(0, 0, 0, .35); z-index: 20; white-space: nowrap; }
 .lv-toast.show { opacity: 1; transform: translate(-50%, 0); }
 @media (min-width: 768px) and (min-height: 560px) {
@@ -648,6 +650,6 @@ body {
   show(route());
 })();
 </script>
-<script type="module" src="js/guest.js?v=20261206a"></script>
+<script type="module" src="js/guest.js?v=20261206b"></script>
 </body>
 </html>

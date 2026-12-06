@@ -3,12 +3,12 @@
 import {
   db, watchUser, googleSignIn, logout, setState, stateRef,
   doc, setDoc, deleteDoc, onSnapshot, collection, query, where, getDocs, writeBatch
-} from './fb.js?v=20261206a';
-import './lightbox.js?v=20261206a';
+} from './fb.js?v=20261206b';
+import './lightbox.js?v=20261206b';
 const ZI = '<svg width="15" height="15" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="7" cy="7" r="4.6"/><path d="M10.6 10.6L14 14M7 5v4M5 7h4"/></svg>';
 import {
-  AWARDS_PART1, AWARDS_PART2, TITLE_PHOTOS, OPENING_STEPS, openingPage, LUCKY_ROLL_MS, FILM, STAGES, DEFAULT_STATE, winnersOf, esc, lines, leftText, secText, finalCands, TITLE_MIN_WRITE_SEC, TITLE_WRITE_SEC, VOTE_SEC, TITLE_VOTE_SEC
-} from './content.js?v=20261206a';
+  AWARDS_PART1, AWARDS_PART2, TITLE_PHOTOS, OPENING_STEPS, openingPage, LUCKY_ROLL_MS, FILM, EXHIBITION_PAGES, STAGES, DEFAULT_STATE, winnersOf, esc, lines, leftText, secText, finalCands, TITLE_MIN_WRITE_SEC, TITLE_WRITE_SEC, VOTE_SEC, TITLE_VOTE_SEC
+} from './content.js?v=20261206b';
 
 const app = document.getElementById('app');
 const who = document.getElementById('who');
@@ -125,7 +125,11 @@ function panel() {
         <button class="line-btn ${cs === 0 ? 'is-on' : ''}" data-act="cstep" data-v="0" type="button">① 감사 인사</button>
         <button class="line-btn ${cs === 1 ? 'is-on' : ''}" data-act="cstep" data-v="1" type="button">② 온라인 전시관 이용 안내</button></div>
         ${cs === 0 ? '<div class="row"><button class="gold-btn" data-act="cstep" data-v="1" type="button">다음 페이지 →</button></div>' : ''}
-        <p class="hint">${cs === 0 ? '감사 인사와 전시관 QR코드가 보여요.' : '전시관 들어가는 법 3단계, 할 수 있는 일, QR코드가 스크린에 크게 떠요. 휴대폰에는 들어가기 버튼과 이용 안내 PDF 링크가 나와요.'}</p></div>`;
+        ${cs === 1 ? `<div class="sec"><span class="lbl">이용 안내 PDF · ${(state.guidePage || 0) + 1} / ${EXHIBITION_PAGES.length}쪽</span><div class="row">
+          <button class="line-btn" data-act="gpage" data-v="${(state.guidePage || 0) - 1}" type="button" ${(state.guidePage || 0) <= 0 ? 'disabled' : ''}>← 이전 쪽</button>
+          <button class="gold-btn" data-act="gpage" data-v="${(state.guidePage || 0) + 1}" type="button" ${(state.guidePage || 0) >= EXHIBITION_PAGES.length - 1 ? 'disabled' : ''}>다음 쪽 →</button></div>
+          <div class="thumbs" style="grid-template-columns:repeat(8,minmax(0,1fr))">${EXHIBITION_PAGES.map((x, i) => `<button class="thumb ${i === (state.guidePage || 0) ? 'is-on' : ''}" data-act="gpage" data-v="${i}" type="button" style="padding:0;cursor:pointer"><img src="${esc(x)}" alt="${i + 1}쪽" style="aspect-ratio:auto"></button>`).join('')}</div></div>` : ''}
+        <p class="hint">${cs === 0 ? '감사 인사와 전시관 QR코드가 보여요.' : '스크린에 이용 안내 PDF가 한 쪽씩 크게 떠요(오른쪽에 QR). 위 버튼으로 쪽을 넘기세요. 휴대폰에는 들어가기 버튼과 PDF 8쪽 전체가 나와요.'}</p></div>`;
     }
     case 'part1': return head + part1();
     case 'title': return head + titlePanel();
@@ -239,7 +243,8 @@ async function act(name, v) {
     case 'logout': return logout();
     case 'init': return setDoc(stateRef(), DEFAULT_STATE);
     case 'stage': return setState(v === 'opening' ? { stage: v, openingStep: 0 } : v === 'closing' ? { stage: v, closingStep: 0 } : v === 'part2' && state.stage !== 'part2' && !state.voteResult ? { stage: v, voteAward: '' } : { stage: v });
-    case 'cstep': return setState({ closingStep: +v });
+    case 'cstep': return setState({ closingStep: +v, guidePage: 0 });
+    case 'gpage': return setState({ guidePage: Math.max(0, Math.min(EXHIBITION_PAGES.length - 1, +v)) });
     case 'ostep': return setState({ openingStep: +v });
     case 'film': return setState({ film: { type: v, seq: Date.now() } });
     case 'p1award': return setState({ part1Award: +v, part1Winner: null });

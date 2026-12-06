@@ -145,7 +145,7 @@ export const STAGES = [
 
 export const DEFAULT_STATE = {
   stage: 'waiting',
-  openingStep: 0, closingStep: 0, film: null, cite: false,
+  openingStep: 0, closingStep: 0, guidePage: 0, film: null, cite: false,
   part1Award: 0, part1Winner: null,
   titleRound: 0, titlePhase: 'intro', titleEnds: 0, voteEnds: 0, titleVoteEnds: 0, titleFinal: false, voteFinal: null, finalists: [], titleResult: null,
   lucky: [], luckyMax: 0,
@@ -157,6 +157,7 @@ export const GUEST_URL = 'https://gogaeng2.github.io/martus-awards/#hall';
 // 온라인 전시관 주소 — 정해지면 따옴표 안에 넣어 주세요. 비어 있으면 클로징에 안 보여요.
 export const EXHIBITION_URL = 'https://ubyun.github.io/martus/';
 export const EXHIBITION_PDF = 'docs/exhibition-guide.pdf';
+export const EXHIBITION_PAGES = [1, 2, 3, 4, 5, 6, 7, 8].map(n => `docs/guide/p-${n}.jpg`);
 // 클로징 ② 온라인 전시관 이용 안내 (PDF 요약)
 export const EXHIBITION_GUIDE = {
   title: '그해, 우리는',

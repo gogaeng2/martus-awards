@@ -8,7 +8,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,500;1,400&family=Noto+Sans+KR:wght@400;500;700&family=Gowun+Dodum&display=swap">
-<link rel="stylesheet" href="css/common.css?v=20261206a">
+<link rel="stylesheet" href="css/common.css?v=20261206b">
 <style>
 /* 프로젝터용 16:9 무대. 모든 크기는 화면 크기(vmin/vw)에 맞춰 커지고 줄어듭니다. */
 html, body { height: 100%; overflow: hidden; }
@@ -119,6 +119,11 @@ html, body { height: 100%; overflow: hidden; }
 .exh-steps small { display: block; font: 400 2.2vmin/1.5 var(--sans); color: var(--cream-dim); }
 .exh-can { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .8vmin 3vmin; font: 500 2.3vmin/1.5 var(--sans); }
 
+.exh2 { width: 100%; height: 100%; display: flex; align-items: center; justify-content: center; gap: 6vmin; animation: rise .6s both; min-height: 0; }
+.pdfpage { height: 100%; min-height: 0; display: flex; align-items: center; }
+.pdfpage img { height: 100%; max-height: 84vh; width: auto; border-radius: 1vmin; box-shadow: 0 2vmin 6vmin rgba(0, 0, 0, .5); }
+.qr-box .pg { font: 500 2.4vmin/1 var(--serif); color: var(--gold); margin-top: 1vmin; font-variant-numeric: tabular-nums; }
+
 /* 축전 영상 */
 .film { position: fixed; inset: 0; z-index: 30; display: grid; place-items: center; pointer-events: none; }
 .film video { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; background: #000; opacity: 0; transition: opacity .6s; }
@@ -211,7 +216,7 @@ html, body { height: 100%; overflow: hidden; }
   <header class="bar"><span class="mark">MARTUS <i>Awards</i></span><span class="now" id="now"></span></header>
   <main class="main" id="main"><div class="center"><p class="sub">시상식장에 연결하는 중…</p></div></main>
 </div>
-<script src="js/vendor/qrcode.js?v=20261206a"></script>
-<script type="module" src="js/screen.js?v=20261206a"></script>
+<script src="js/vendor/qrcode.js?v=20261206b"></script>
+<script type="module" src="js/screen.js?v=20261206b"></script>
 </body>
 </html>
